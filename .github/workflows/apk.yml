@@ -86,7 +86,7 @@ jobs:
           grep -q ' classes.dex$' list.txt || { echo "::error::classes.dex missing"; exit 1; }
           "$BT/apksigner" verify --print-certs RiftboundVN.apk | tee certs.txt
           if [ -n "${RB_KEYSTORE_PATH:-}" ]; then
-            APK_SHA=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk -F': ' '{print $2}' | tr -d ': ' | tr 'A-F' 'a-f')
+            APK_SHA=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk -F': ' '{print $NF}' | tr -d ': ' | tr 'A-F' 'a-f')
             KS_SHA=$(keytool -list -v -keystore "$RB_KEYSTORE_PATH" -storepass android -alias androiddebugkey \
               | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
             echo "APK cert SHA-256:      $APK_SHA"
