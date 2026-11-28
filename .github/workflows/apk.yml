@@ -9,6 +9,7 @@ on:
       - 'data/**'
       - 'img/**'
       - 'icons/**'
+      - 'fonts/**'
       - 'android/**'
       - .github/workflows/apk.yml
   workflow_dispatch:
@@ -38,7 +39,7 @@ jobs:
           A=android/app/src/main/assets
           rm -rf "$A"; mkdir -p "$A"
           cp index.html manifest.webmanifest sw.js "$A/"
-          cp -r data img icons "$A/"
+          cp -r data img icons fonts "$A/"
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp icons/icon-maskable.png android/app/src/main/res/drawable-nodpi/ic_fg.png
           du -sh "$A"; ls "$A"

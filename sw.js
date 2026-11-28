@@ -3,12 +3,14 @@
    - Ảnh thẻ nén (img/*.webp, cùng chỗ với app): lấy bản đã lưu trước, chưa có mới tải rồi lưu
    - Ảnh Riot (set chưa dịch): để trình duyệt tự xử lý, KHÔNG lưu — ảnh không có CORS,
      Chrome sẽ tính mỗi ảnh ~7 MB vào bộ nhớ
-   - Giao diện dùng font hệ thống: không còn tải font ngoài
+   - Font Hextech (Josefin Sans + Lexend, OFL) tự lưu trong fonts/ và nằm trong SHELL → chạy offline, không tải font ngoài
    Khi phát hành bản mới: tăng VER. Khi thêm set dịch: thêm file vào SHELL. */
-const VER = "v6.2";
+const VER = "v6.4";
 const APP = "rb-app-" + VER, IMG = "rb-img";
 const SHELL = ["./", "index.html", "manifest.webmanifest",
   "data/cards.js", "data/glossary.js", "data/banned.js", "data/vi_05_radiance.js", "data/vi_04_vendetta.js", "data/vi_03_unleashed.js", "data/vi_02_spiritforged.js", "data/vi_01_origins.js",
+  "fonts/josefin-sans-vietnamese.woff2", "fonts/josefin-sans-latin-ext.woff2", "fonts/josefin-sans-latin.woff2",
+  "fonts/lexend-vietnamese.woff2", "fonts/lexend-latin-ext.woff2", "fonts/lexend-latin.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

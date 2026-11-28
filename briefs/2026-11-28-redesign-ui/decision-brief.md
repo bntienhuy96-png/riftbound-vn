@@ -85,3 +85,19 @@ Mục tiêu: làm lại giao diện và bố cục cả bản mobile (`index.htm
 
 ## 9. Câu hỏi còn mở
 (Không còn. Người dùng đã chốt brief cùng toàn bộ đề xuất mặc định: font hệ thống, màu nhấn mustard/tangerine, bulk lưu số lượng theo thẻ, export/import dạng `<số lượng> <tên thẻ>`, biến thể gộp theo tên, import hỏi Cộng dồn/Thay thế.)
+
+## Bổ sung 3 (2026-11-28, người dùng chốt qua mockup): style "Kính" → Glassmorphism theo rune
+- Thay vật liệu Liquid glass bằng kính mờ kiểu Mica: blur ~28px + saturate, viền sáng 1px, highlight mép trên, grain nhẹ phủ nền.
+- Màn chi tiết thẻ (mobile toàn màn, desktop panel chi tiết): nền gradient theo màu rune của thẻ, đổi khi chuyển thẻ.
+  - Sáng: pastel rune → màu rune (2 rune: pastel A → rune A → rune B). Kính trắng đục, chữ đen; nút chính nền rune đậm chữ trắng.
+  - Tối: màu rune → đen đặc (2 rune: rune A → rune B → đen). Kính trong, chữ trắng; nút chính nền trắng chữ rune đậm.
+  - Colorless: sáng = trắng đặc, tối = đen đặc.
+- Các màn khác trong style này: nền trung tính (xám nhạt / đen) + grain, cùng vật liệu kính.
+- Giữ khóa `rb_style=glass` để người dùng cũ không mất lựa chọn; nhãn hiển thị đổi thành "Kính mica".
+
+## Bổ sung 4 (2026-11-28, người dùng duyệt mockup): Hextech theo theme Legacy của Showdown Calc
+- Nguồn tham chiếu: E:\RiftboundShowdown\web\showdown-calc.html (theme `legacy`): token `--ink #05080f --panel #0a111d --panel-2 #101a2a --panel-3 #172338 --gold #c7a362 --gold-hi #f2d99c --gold-lo #5e4a29 --fg #ece4d1 --muted #8a90a3`, khung `.frame` (clip-path vát góc `--c`, viền vàng gradient + vệt sáng quét `sweep`, đường viền trong mờ inset), `.glow` (bloom radial "thở" + grain soft-light có mask), `.gem` đá thoi, `.orn` hoa văn mép trên, nút `.btn` / `[aria-pressed=true]` vàng.
+- Hextech LUÔN TỐI: bỏ qua Sáng/Tối (data-theme không ảnh hưởng khi data-style=hextech).
+- Font không chân: Josefin Sans (tiêu đề/nút/nhãn: in hoa, letter-spacing .1–.18em) + Lexend (nội dung). Tự host woff2 trong repo (`fonts/`, OFL), precache trong sw.js, có trong APK.
+- Bloom/gem/tên thẻ trong màn chi tiết lấy màu theo rune của thẻ (dùng chung helper rune với style Kính mica); colorless = vàng trung tính, không bloom.
+- Áp cả mobile và desktop (desktop: panel bento thành khung Legacy).
