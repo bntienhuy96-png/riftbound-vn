@@ -17,7 +17,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode runNo
-        versionName "6.4.${runNo}"
+        versionName "6.5.${runNo}"
     }
 
     signingConfigs {
@@ -50,4 +50,6 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'   // org.json that (Android chi co ban stub khi chay test JVM)
 }

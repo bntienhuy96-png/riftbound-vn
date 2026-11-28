@@ -332,6 +332,23 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .step .x{background:transparent;color:var(--danger);font-size:18px}
 .msg{background:var(--surface);border-radius:var(--radius);padding:12px 14px;font-size:14px;line-height:1.6}
 .msg.warn{background:var(--warn-bg);color:var(--warn-text)}
+/* ---- giá TCGplayer + thẻ chưa dịch + báo bản mới (v6.5) — chỉ dùng biến chung nên theo được mọi phong cách ---- */
+.pp{position:absolute;left:4px;bottom:24px;font-size:11px;font-weight:600;line-height:1.55;padding:0 6px;border-radius:var(--radius-pill);background:var(--scrim);color:var(--on-dark);font-variant-numeric:tabular-nums;pointer-events:none}
+.tile.nonm .pp{bottom:4px}
+.prow{display:flex;align-items:baseline;gap:10px;line-height:1.7;font-variant-numeric:tabular-nums}
+.prow>:first-child{flex:1;min-width:0}
+.price .prow b{min-width:64px;text-align:right}
+.pvnd{color:var(--text-2);font-size:14px}
+.pn{margin-top:6px;font-size:12.5px}
+.plink{display:flex;align-items:center;min-height:44px;margin-top:2px;color:var(--accent-text);font-weight:600;text-decoration:underline;text-underline-offset:3px;width:fit-content}
+.psum{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.bkval{margin:0}
+.bkval .psum{margin-top:0}
+.tag.untr{background:var(--warn-bg);color:var(--warn-text);font-weight:600}
+.txt.en{line-height:1.7}
+#updToast{position:fixed;left:50%;bottom:calc(88px + var(--safeB));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;background:var(--toast-bg);color:var(--on-dark);padding:5px 5px 5px 16px;border-radius:var(--radius-pill);font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
+#updToast button{min-height:36px;padding:0 14px;border-radius:var(--radius-pill);background:#FFFFFF;color:#000000;font-weight:600;font-size:14px;flex:none}
+#updToast button.x{background:transparent;color:var(--on-dark);padding:0;min-width:36px;font-size:16px}
 @media (min-width:640px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   .pad,.top .nb,.lhead>*{max-width:720px;margin-left:auto;margin-right:auto}
@@ -378,6 +395,9 @@ html[data-style=glass] .detail :is(.dinfo,.sec){background:var(--glass-bg);-webk
 html[data-style=glass] .detail .dinfo{border-radius:var(--radius);padding:14px}
 html[data-style=glass] .detail :is(.sec h3,.bnone,.empty,.gback,.gpill button,.dbar button.glass){color:var(--glass-text)}
 html[data-style=glass] .detail .gpill #dPos{color:var(--glass-text)}
+/* khối giá + nhãn "Chưa dịch" trong chi tiết: chữ phụ dùng màu kính (đạt >=4.5:1 trên mọi rune), link gạch chân */
+html[data-style=glass] .detail :is(.pvnd,.pn,.plink){color:var(--glass-text)}
+html[data-style=glass] .detail .tag.untr{background:linear-gradient(var(--warn-bg),var(--warn-bg)) var(--surface)}
 /* chữ nằm thẳng trên gradient (mã thẻ, gợi ý vuốt): sáng dùng #000 để đạt >=4.5:1 ở điểm xấu nhất; tối thêm bóng chữ nhẹ */
 html[data-style=glass] .detail :is(.imgs figcaption,.hint){color:#000000}
 html[data-style=glass][data-theme=dark] .detail :is(.imgs figcaption,.hint){color:#FFFFFF;text-shadow:none;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 10px;width:fit-content;margin-left:auto;margin-right:auto}
@@ -594,6 +614,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
     </header>
     <div class="pad">
       <div class="note" id="bkSum"></div>
+      <div class="pc bkval" id="bkVal" hidden></div>
       <div class="row2"><button id="bkExp">Xuất .txt</button><button id="bkShare" hidden>Chia sẻ</button><button id="bkImp">Nhập .txt</button></div>
       <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
       <div class="msg" id="bkMsg" hidden></div>
@@ -634,26 +655,62 @@ html[data-style=hextech] .bn{color:var(--danger)}
 <div class="zoom" id="zoom" hidden><img id="zImg" alt=""></div>
 <div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
+<div id="updToast" role="status" hidden><span>Đã có bản mới</span><button data-upd="go">Tải lại</button><button class="x" data-upd="x" aria-label="Để sau">✕</button></div>
 
-<!-- dữ liệu -->
-<script src="data/cards.js"></script>
-<script src="data/glossary.js"></script>
-<script src="data/banned.js"></script>
-<script src="data/vi_05_radiance.js"></script>
-<script src="data/vi_04_vendetta.js"></script>
-<script src="data/vi_03_unleashed.js"></script>
-<script src="data/vi_02_spiritforged.js"></script>
-<script src="data/vi_01_origins.js"></script>
-<!-- thêm set dịch: <script src="data/vi_0X_....js"></script> + thêm vào SHELL trong sw.js -->
-
+<!-- dữ liệu: danh sách file đọc từ data/index.json (do workflow sinh); lỗi/offline chưa có bản lưu → dùng danh sách dự phòng dưới đây.
+     Thêm set dịch mới KHÔNG cần sửa HTML: chỉ cần file data/vi_0X_*.js nằm trong data/ (workflow sinh lại index.json). -->
 <script>
+(function(){
+  var FB = { vi: ["data/vi_05_radiance.js", "data/vi_04_vendetta.js", "data/vi_03_unleashed.js", "data/vi_02_spiritforged.js", "data/vi_01_origins.js"],
+             extra: "data/extra_cards.js", prices: "data/prices.json" };
+  var OKP = /^data\/[A-Za-z0-9_.\-]+\.(js|json)$/;
+  function tmo(ms){ return new Promise(function(_, no){ setTimeout(function(){ no(new Error("timeout")); }, ms); }); }
+  function getJSON(u, ms){
+    return Promise.race([fetch(u, { cache: "no-cache" }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), tmo(ms)]);
+  }
+  function loadJS(src){
+    return new Promise(function(ok, no){
+      var s = document.createElement("script"); s.src = src; s.async = false;     // async=false: chạy theo đúng thứ tự chèn
+      s.onload = function(){ ok(src); }; s.onerror = function(){ no(new Error(src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var soft = function(p, what){ return p.catch(function(e){ console.warn("Không nạp được " + what + ": " + e.message); }); };
+  window.RB_PRICES = null;
+  window.rbUpdateReady = function(){ window.__rbUpd = 1; var t = document.getElementById("updToast"); if (t) t.hidden = false; };   // APK gọi khi đã tải xong bản mới
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-upd]"); if (!b) return;
+    if (b.dataset.upd === "go") location.reload(); else document.getElementById("updToast").hidden = true;
+  });
+  var need = ["data/cards.js", "data/glossary.js"].map(loadJS);                    // bắt buộc
+  var opt = [soft(loadJS("data/banned.js"), "banned.js")];
+  var idx = getJSON("data/index.json", 5000).then(function(j){
+    if (!j || !Array.isArray(j.vi) || !j.vi.length || !j.vi.every(function(f){ return OKP.test(f); })) throw new Error("index.json sai định dạng");
+    return { vi: j.vi, extra: OKP.test(j.extra || "") ? j.extra : FB.extra, prices: OKP.test(j.prices || "") ? j.prices : FB.prices };
+  }).catch(function(e){ console.warn("data/index.json: " + e.message + " → dùng danh sách dự phòng"); return FB; });
+  var rest = idx.then(function(ix){
+    var vi = Promise.all(ix.vi.map(function(f){ return soft(loadJS(f), f); }));       // giữ nguyên thứ tự ưu tiên bản dịch như trong index.json
+    var ex = soft(loadJS(ix.extra), ix.extra);
+    var pr = soft(getJSON(ix.prices, 6000).then(function(j){ if (j && j.p && typeof j.p === "object") window.RB_PRICES = j; }), ix.prices);
+    return Promise.all([vi, ex, pr]);
+  });
+  Promise.all(need.concat(opt, [rest])).then(function(){
+    var s = document.createElement("script"); s.textContent = document.getElementById("rbMain").textContent; document.body.appendChild(s);   // chạy app (script thường, cùng phạm vi toàn cục)
+    if (window.__rbUpd) window.rbUpdateReady();
+  }).catch(function(e){
+    var d = document.createElement("div"); d.style.cssText = "padding:48px 24px;text-align:center;font:16px/1.6 system-ui,sans-serif;color:#888";
+    d.innerHTML = "Không tải được dữ liệu thẻ.<br>Kiểm tra mạng rồi <a href=\"\" onclick=\"location.reload();return false\">tải lại</a>."; document.body.appendChild(d); console.error(e);
+  });
+})();
+</script>
+
+<script type="text/plain" id="rbMain">
 /* =========================================================
    2. DATA — thẻ, chỉ mục tên, link ảnh
    ========================================================= */
-const APP_VER = "v6.4 · 3 phong cách (Kính mica, Hextech, Linear) + Bulk · đủ 5 set: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
+const APP_VER = "v6.5 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
 const F = window.RB_FIELDS, CDN = window.RB_CDN;
 const CARDS = window.RB_CARDS.map(a => Object.fromEntries(F.map((k, i) => [k, a[i]])));
-const BY_CODE = new Map(CARDS.map(c => [c.code, c]));
 const VI = window.RB_VI || {}, GLO = window.RB_GLOSSARY, MAC = window.RB_MACROS;
 const BAN = window.RB_BANNED || {};                            // thẻ bị Riot cấm, theo tên
 const banOf = c => BAN[c.name];
@@ -661,13 +718,32 @@ const banLabel = b => b.f === "2v2" ? "BANNED 2v2" : "BANNED";
 const banText = b => `Bị cấm từ ${b.d.split("-").reverse().join("/")} · ${b.f === "2v2" ? "chỉ Constructed 2v2" : "Standard và 2v2 Constructed"}`;
 const SETS = [["RAD","Radiance"],["VEN","Vendetta"],["UNL","Unleashed"],["SFD","Spiritforged"],["OGN","Origins"]];
 const SET_RANK = {OGN:1,OGS:1,SFD:2,UNL:3,VEN:4,RAD:5};
-const DOM = {F:"Fury",C:"Calm",M:"Mind",B:"Body",X:"Chaos",O:"Order",N:"Colorless"};
+const rankOf = s => SET_RANK[s] || 99;                      // set lạ (chưa có trong bảng) xếp sau các set đã biết
+const SETS_KNOWN = SETS.length;                              // các set sau vị trí này là set tiếng Anh thêm tự động
+/* thẻ thêm tự động từ data/extra_cards.js: set mà Riot đã ra nhưng repo gốc chưa dịch → chữ tiếng Anh ("en"), ảnh TCGplayer ("u" là URL đầy đủ).
+   Map theo RB_EXTRA_FIELDS; bỏ qua thẻ trùng mã hoặc thuộc set đã có trong cards.js (repo gốc đã thêm set đó). */
+(function mergeExtra(){
+  const EF = window.RB_EXTRA_FIELDS, EX = window.RB_EXTRA_CARDS;
+  if (!Array.isArray(EF) || !Array.isArray(EX)) return;
+  const known = new Set(CARDS.map(c => c.set === "OGS" ? "OGN" : c.set)), codes = new Set(CARDS.map(c => c.code)), seen = [];
+  EX.forEach(a => {
+    const c = Object.fromEntries(EF.map((k, i) => [k, a[i]]));
+    if (!c.code || codes.has(c.code) || known.has(c.set)) return;
+    c.h = 0; c.untr = 1; c.en = c.en || "";
+    CARDS.push(c); codes.add(c.code);
+    if (!seen.includes(c.set)) seen.push(c.set);
+  });
+  seen.forEach((k, i) => { SET_RANK[k] = 100 + i; SETS.push([k, CARDS.find(c => c.set === k).setName || k]); });
+})();
+const BY_CODE = new Map(CARDS.map(c => [c.code, c]));const DOM = {F:"Fury",C:"Calm",M:"Mind",B:"Body",X:"Chaos",O:"Order",N:"Colorless"};
 const TYPES = ["Unit","Spell","Gear","Legend","Battlefield","Rune","Token"];
 const KB_PER_IMG = 50;                                       // ảnh nén WebP 500px (đo thực tế set Radiance)
-const img  = c => c.h ? `img/${c.code}.webp`                  // set đã dịch: ảnh nén đặt cùng app, lưu offline được
+const isUrl = u => /^https?:\/\//.test(u || "");              // set thêm tự động: "u" là URL ảnh TCGplayer đầy đủ
+const img  = c => isUrl(c.u) ? c.u                            // set tiếng Anh tự thêm: ảnh TCGplayer, cần mạng
+                : c.h ? `img/${c.code}.webp`                  // set đã dịch: ảnh nén đặt cùng app, lưu offline được
                       : CDN + c.u + "?w=500&fm=webp&q=80";     // set chưa dịch: ảnh thu nhỏ từ Riot, cần mạng
 const imgAbs = c => new URL(img(c), location.href).href;
-const full = c => CDN + c.u;                                  // ảnh gốc khi phóng to (không lưu)
+const full = c => isUrl(c.u) ? c.u : CDN + c.u;               // ảnh gốc khi phóng to (không lưu)
 const norm = s => (s || "").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
 const setKey = c => c.set === "OGS" ? "OGN" : c.set;
 const $ = id => document.getElementById(id);
@@ -684,7 +760,7 @@ CARDS.forEach(c => {
   const m = c.name.match(/^(.+), ([^,]+)$/);
   if (m && c.type !== "Unit" && CHAMPS.has(norm(m[2]))) addIdx(m[1], c);
 });
-const byPref = (a, b) => (b.base - a.base) || (SET_RANK[a.set] - SET_RANK[b.set]) || a.code.localeCompare(b.code);
+const byPref = (a, b) => (b.base - a.base) || (rankOf(a.set) - rankOf(b.set)) || a.code.localeCompare(b.code);
 const variantsOf = c => [...(BY_NAME.get(norm(c.name)) || [c])].sort(byPref);
 const fullName = c => (c.type === "Legend" && c.champ ? c.champ + ", " : "") + c.name;
 /* thẻ đại diện cho mỗi tên (biến thể gộp theo tên): khóa norm(tên) → thẻ ưu tiên */
@@ -713,6 +789,56 @@ function keywordsOf(raw){
     if (GLO[k] && !out.includes(k)) out.push(k);
   });
   return out;
+}
+
+/* chữ tiếng Anh của thẻ chưa dịch: [KEYWORD] khớp glossary được tô như keyword, còn lại giữ nguyên */
+const GLO_LC = new Map(Object.keys(GLO).map(k => [k.toLowerCase(), k]));
+const glKey = t => GLO_LC.get(t.toLowerCase()) || GLO_LC.get(t.split(/\s+/)[0].toLowerCase());
+const renderEn = raw => esc(raw || "").replace(/\[([^\]]+)\]/g, (m, t) => glKey(t) ? `<span class="kw">${t}</span>` : m).replace(/\n/g, "<br>");
+const keywordsEn = raw => { const out = []; (String(raw || "").match(/\[([^\]]+)\]/g) || []).forEach(m => { const k = glKey(m.slice(1, -1)); if (k && !out.includes(k)) out.push(k); }); return out; };
+
+/* =========================================================
+   3b. GIÁ — data/prices.json {d, r, p:{mã:[thường, foil]}} (USD, Market TCGplayer); r = VND/USD
+   ========================================================= */
+const PR = window.RB_PRICES && window.RB_PRICES.p ? window.RB_PRICES : null;      // null: chưa nạp được → ẩn mọi chỗ hiện giá
+const PRATE = PR && +PR.r > 0 ? +PR.r : 0;
+const thou = (n, sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+const fmtUSD = x => x >= 100 ? "$" + thou(Math.round(x), ",") : "$" + x.toFixed(2);
+const fmtVND = usd => { if (!PRATE) return ""; if (usd <= 0) return "≈ 0 ₫"; const v = Math.round(usd * PRATE / 1000) * 1000; return v > 0 ? "≈ " + thou(v, ".") + " ₫" : "< 1.000 ₫"; };
+const fmtDate = d => /^\d{4}-\d{2}-\d{2}/.test(d || "") ? d.slice(0, 10).split("-").reverse().join("/") : "";
+const priceOf = code => (PR && PR.p[code]) || null;                // [thường|null, foil|null]
+/* giá một tên thẻ (bulk/deck gộp theo tên): bản thường của bản in gốc; không có thì rẻ nhất trong các bản in cùng tên; không có nữa → null */
+const NAMEP = new Map();
+function namePrice(key){
+  if (NAMEP.has(key)) return NAMEP.get(key);
+  let v = null;
+  if (PR) {
+    const rep = REP.get(key), p0 = rep && PR.p[rep.code];
+    if (p0 && p0[0] != null) v = p0[0];
+    else (BY_NAME.get(key) || []).forEach(x => { const p = norm(x.name) === key && PR.p[x.code]; if (p && p[0] != null && (v === null || p[0] < v)) v = p[0]; });
+  }
+  NAMEP.set(key, v); return v;
+}
+const money = usd => `<b>${fmtUSD(usd)}</b>${PRATE ? ` <span class="pvnd">${fmtVND(usd)}</span>` : ""}`;
+/* tổng giá: items = [[khóa tên, số lượng cần, số lượng đang có]] → giá trị, phần thiếu, số tên chưa có giá */
+function sumPrices(items){
+  let value = 0, miss = 0, none = 0;
+  items.forEach(([k, need, have]) => { const u = namePrice(k); if (u === null) { none++; return; } value += u * need; miss += u * Math.max(0, need - have); });
+  return { value: Math.round(value * 100) / 100, miss: Math.round(miss * 100) / 100, none };
+}
+const tcgLink = c => "https://www.tcgplayer.com/search/riftbound-league-of-legends-trading-card-game/product?q=" + encodeURIComponent(fullName(c));
+function priceBox(c){                                                // khối "Giá TCGplayer" ở chi tiết thẻ
+  if (!PR) return "";
+  const p = priceOf(c.code) || [null, null], row = (t, v) => `<div class="prow"><span>${t}</span>${v == null ? `<b>—</b><span></span>` : `<b>${fmtUSD(v)}</b><span class="pvnd">${fmtVND(v)}</span>`}</div>`;
+  return `<div class="sec price"><h3>Giá TCGplayer · ${c.code.toUpperCase()}</h3>${row("Thường", p[0])}${row("Foil", p[1])}
+    <div class="note pn">Market${fmtDate(PR.d) ? ` · cập nhật ${fmtDate(PR.d)}` : ""} · giá tham khảo thị trường Mỹ</div>
+    <a class="plink" href="${esc(tcgLink(c))}" target="_blank" rel="noopener">Xem trên TCGplayer ↗</a></div>`;
+}
+function priceSum(items, labelA, labelB){                           // hai dòng: giá trị / cần mua thêm (dùng cho deck + bulk)
+  if (!PR) return "";
+  const t = sumPrices(items);
+  return `<div class="psum">${labelA ? `<div class="prow"><span>${labelA}</span><span>${money(t.value)}</span></div>` : ""}${labelB ? `<div class="prow"><span>${labelB}</span><span>${money(t.miss)}</span></div>` : ""}`
+    + `${t.none ? `<div class="note pn">${t.none} thẻ chưa có giá (không tính)</div>` : ""}</div>`;
 }
 
 /* =========================================================
@@ -808,7 +934,7 @@ function drawFilters(){
   $("fType").innerHTML = `<option value="">Mọi loại</option>` + TYPES.map(t => `<option ${ST.type === t ? "selected" : ""}>${t}</option>`).join("");
   $("fVar").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.var === ST.variant));
   const varTxt = { base: "", var: "Biến thể", all: "Tất cả" }[ST.variant];
-  const parts = [ST.set ? SETS.find(s => s[0] === ST.set)[1] : "Mọi set", ST.dom && DOM[ST.dom], ST.type, varTxt, ST.ban && "Bị cấm"].filter(Boolean);
+  const parts = [ST.set ? (SETS.find(s => s[0] === ST.set) || [0, ST.set])[1] : "Mọi set", ST.dom && DOM[ST.dom], ST.type, varTxt, ST.ban && "Bị cấm"].filter(Boolean);
   $("fchips").innerHTML = `<span class="chip open-btn ${$("fpanel").hidden ? "" : "open"}">Lọc ▾</span>` + parts.map(p => `<span class="chip">${esc(p)}</span>`).join("");
   $("fsum").textContent = "";
 }
@@ -822,7 +948,7 @@ function filtered(){
     if (ST.dom && !(c.dom || "").includes(ST.dom)) return false;
     if (ST.ban && !banOf(c)) return false;
     if (q) {
-      const hay = norm(c.name + " " + c.code + " " + (c.champ || "") + " " + (VI[c.name] ? expand(VI[c.name]) : ""));
+      const hay = norm(c.name + " " + c.code + " " + (c.champ || "") + " " + (VI[c.name] ? expand(VI[c.name]) : "") + (c.untr ? " " + c.en : ""));
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -834,12 +960,13 @@ function drawGrid(){
   $("grid").innerHTML = ""; $("vLib").scrollTop = 0;
   moreGrid();
 }
+const tilePrice = c => { const p = priceOf(c.code); return p && p[0] != null ? `<span class="pp">${fmtUSD(p[0])}</span>` : ""; };   // nhãn giá bản thường (USD), góc dưới-trái ảnh
 function moreGrid(){
   const chunk = ST.list.slice(ST.shown, ST.shown + PAGE); if (!chunk.length) return;
   const bk = BULK.all();
   $("grid").insertAdjacentHTML("beforeend", chunk.map((c, i) =>
     `<div class="tile ${c.landscape ? "land" : ""}" data-i="${ST.shown + i}" data-k="${esc(norm(c.name))}">
-       ${banOf(c) ? `<span class="ban">${banLabel(banOf(c))}</span>` : ""}<img class="im" loading="lazy" src="${img(c)}" alt="">${bk[norm(c.name)] ? `<span class="bq">×${bk[norm(c.name)]}</span>` : ""}<div class="nm">${esc(fullName(c))}</div></div>`).join(""));
+       ${banOf(c) ? `<span class="ban">${banLabel(banOf(c))}</span>` : ""}<img class="im" loading="lazy" src="${img(c)}" alt="">${bk[norm(c.name)] ? `<span class="bq">×${bk[norm(c.name)]}</span>` : ""}${tilePrice(c)}<div class="nm">${esc(fullName(c))}</div></div>`).join(""));
   ST.shown += chunk.length;
 }
 function paintBadges(){                                      // cập nhật số bulk trên lưới mà không vẽ lại / mất vị trí cuộn
@@ -905,9 +1032,10 @@ function drawDetail(){
   const doms = (c.dom || "").split("").filter(Boolean).map(d => `<span class="tag"><i class="dot d-${d}"></i>${DOM[d]}</span>`).join("");
   let body;
   if (c.type === "Rune") body = `<div class="empty">Rune không có nội dung chữ — dùng để tạo Power cho domain ${DOM[c.dom] || ""}.</div>`;
+  else if (c.untr) body = `<div class="txt en" lang="en">${c.en ? renderEn(c.en) : `<span class="empty">Chưa có chữ cho thẻ này.</span>`}</div>`;
   else if (raw === undefined) body = `<div class="empty">Set ${c.setName} chưa được dịch.</div>`;
   else body = `<div class="txt">${renderText(raw, c.dom)}</div>`;
-  const kws = raw ? keywordsOf(raw) : [];
+  const kws = c.untr ? keywordsEn(c.en) : raw ? keywordsOf(raw) : [];
   runeBg($("detail"), c.dom);
   $("dPos").textContent = `${DT.i + 1} / ${DT.codes.length}`;
   $("dPrev").disabled = DT.i === 0; $("dNext").disabled = DT.i === DT.codes.length - 1;
@@ -919,10 +1047,11 @@ function drawDetail(){
     <div class="hint">${DT.codes.length > 1 ? "Vuốt trái/phải để chuyển thẻ · " : ""}Chạm ảnh để phóng to</div>
     <div class="body"><div class="dinfo">
       <h2>${esc(fullName(c))}</h2>
-      <div class="meta">${banOf(c) ? `<span class="tag bant">${banLabel(banOf(c))}</span>` : ""}<span class="tag">${c.setName}</span><span class="tag">${c.type}</span>${doms}${stats.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+      <div class="meta">${banOf(c) ? `<span class="tag bant">${banLabel(banOf(c))}</span>` : ""}<span class="tag">${c.setName}</span>${c.untr ? `<span class="tag untr">Chưa dịch</span>` : ""}<span class="tag">${c.type}</span>${doms}${stats.map(s => `<span class="tag">${s}</span>`).join("")}</div>
       <div class="bulkline" id="dBulk"></div>
       ${banOf(c) ? `<div class="bn" style="font-size:13px;margin-top:8px">${banText(banOf(c))}</div>` : ""}</div>
-      <div class="sec"><h3>Nội dung thẻ</h3>${body}</div>
+      ${priceBox(c)}
+      <div class="sec"><h3>Nội dung thẻ${c.untr ? " (tiếng Anh · chưa dịch)" : ""}</h3>${body}</div>
       ${kws.length ? `<div class="sec"><h3>Keyword</h3>${kws.map(k => `<div class="kwrow"><span class="kw">${k}</span> — ${esc(GLO[k])}</div>`).join("")}</div>` : ""}
     </div>`;
   paintDetailBulk();
@@ -1120,6 +1249,7 @@ function deckBody(sec, layout){                              // dùng cho màn x
   const total = Object.values(sec).flat().reduce((a, r) => a + r.qty, 0), miss = B.tot - B.have;
   const prog = `<div class="pc"><div class="pt"><b>Có ${B.have}/${B.tot} trong bulk</b>${miss ? `<span>thiếu ${miss}</span>` : B.tot ? `<span class="fullc">Đủ bulk</span>` : ""}</div>`
     + `<div class="pbar"><i style="width:${B.tot ? Math.round(100 * B.have / B.tot) : 0}%"></i></div>`
+    + priceSum([...B.need].map(([k, n]) => [k, n, B.bk[k] || 0]), "Giá trị deck", "Cần mua thêm")
     + `<div class="note" style="margin-top:8px">${total} lá${banned.length ? ` · <span class="bn">${banned.length} lá bị cấm: ${banned.map(esc).join(", ")}</span>` : ""}</div></div>`;
   return { html: prog + html, codes };
 }
@@ -1200,6 +1330,8 @@ function drawBulk(){
   const keys = Object.keys(o).filter(k => o[k] > 0).sort((a, b) => bulkName(a).localeCompare(bulkName(b)));
   const shown = keys.filter(k => !q || norm(bulkName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
   $("bkSum").textContent = keys.length ? `${keys.length} thẻ khác nhau · ${keys.reduce((a, k) => a + o[k], 0)} bản` : "Bulk trống. Thêm thẻ bằng nút \"Vào bulk\" trong chi tiết thẻ, hoặc nhập file .txt.";
+  const vals = keys.filter(k => REP.has(k)).map(k => [k, o[k], 0]);
+  $("bkVal").innerHTML = keys.length ? priceSum(vals, "Giá trị bộ sưu tập", "") : ""; $("bkVal").hidden = !keys.length || !PR;
   $("bkList").hidden = !shown.length;
   $("bkList").innerHTML = shown.map(k => { const c = REP.get(k); return `<div class="brow" data-k="${esc(k)}">
     <img loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${c ? c.code : ""}">
@@ -1321,7 +1453,7 @@ async function drawSettings(keepProg){
     </div>
     <div class="box"><h3>Tải trước ảnh để xem offline</h3>
       <div class="note">Nên dùng Wi-Fi. Mỗi ảnh khoảng ${KB_PER_IMG} KB.</div>
-      <div class="sets">${SETS.map(([k, nm]) => counts[k]
+      <div class="sets">${SETS.slice(0, SETS_KNOWN).map(([k, nm]) => counts[k]
         ? `<button data-pre="${k}"><span>${nm}</span><span>${counts[k]} ảnh · ~${Math.round(counts[k] * KB_PER_IMG / 1024)} MB</span></button>`
         : `<button disabled><span>${nm}</span><span>có khi dịch set này</span></button>`).join("")}</div>
       <div class="note">Set chưa dịch vẫn xem được ảnh khi có mạng, nhưng chưa lưu offline.</div>
@@ -1331,6 +1463,9 @@ async function drawSettings(keepProg){
       <button class="pri" id="sInstall" hidden>Cài app</button>
       <div class="note">Android (Chrome): menu ⋮ → "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng".<br>iPhone (Safari): nút Chia sẻ → "Thêm vào MH chính".</div>
     </div>
+    ${PR ? `<div class="box"><h3>Giá thẻ</h3>
+      <div>Giá cập nhật ${fmtDate(PR.d) || "—"}${PRATE ? ` · 1 USD = ${thou(Math.round(PRATE), ".")} ₫` : ""}</div>
+      <div class="note">Giá Market của TCGplayer (thị trường Mỹ) qua tcgcsv.com · tỷ giá open.er-api.com. Chỉ để tham khảo.</div></div>` : ""}
     <div class="box"><h3>Thông tin</h3>
       <div class="note">Phiên bản ${APP_VER}<br>Đã dịch: ${done.join(", ") || "chưa có"}<br>Danh sách cấm: cập nhật ${window.RB_BANNED_UPDATED || "—"} theo thông báo chính thức của Riot (đợt mới nhất có hiệu lực 23/11/2026).<br>Ảnh thẻ và nội dung gốc thuộc Riot Games. Bản dịch tiếng Việt để tham khảo khi chơi.</div>
     </div>`;

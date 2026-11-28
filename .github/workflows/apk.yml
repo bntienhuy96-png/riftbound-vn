@@ -7,6 +7,10 @@ on:
       - sw.js
       - manifest.webmanifest
       - 'data/**'
+      # dữ liệu sinh hằng ngày KHÔNG build APK mới (APK tự tải bản mới qua version.json); phải đứng SAU 'data/**'
+      - '!data/prices.json'
+      - '!data/extra_cards.js'
+      - '!data/index.json'
       - 'img/**'
       - 'icons/**'
       - 'fonts/**'
@@ -32,17 +36,28 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Copy web app into assets
         shell: bash
         run: |
           set -euo pipefail
+          # sinh lại data/index.json + version.json từ chính các file sẽ đóng gói → sha256 khớp 100% với assets
+          python3 tools/build_index.py
           A=android/app/src/main/assets
           rm -rf "$A"; mkdir -p "$A"
-          cp index.html manifest.webmanifest sw.js "$A/"
+          cp index.html manifest.webmanifest sw.js version.json "$A/"
           cp -r data img icons fonts "$A/"
+          test -s "$A/version.json" && test -s "$A/data/prices.json" && test -s "$A/data/index.json"
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp icons/icon-maskable.png android/app/src/main/res/drawable-nodpi/ic_fg.png
           du -sh "$A"; ls "$A"
+
+      - name: Unit test (JVM) — logic tự cập nhật
+        shell: bash
+        run: gradle -p android testDebugUnitTest --no-daemon
 
       - name: Decode signing key
         shell: bash
@@ -85,6 +100,9 @@ jobs:
           grep -q ' assets/index.html$' list.txt || { echo "::error::assets/index.html missing"; exit 1; }
           echo "webp images in APK: $(grep -c ' assets/img/.*\.webp$' list.txt || true)"
           grep -q ' classes.dex$' list.txt || { echo "::error::classes.dex missing"; exit 1; }
+          for f in assets/version.json assets/data/prices.json assets/data/index.json assets/data/extra_cards.js; do
+            grep -q " $f\$" list.txt || { echo "::error::$f missing"; exit 1; }
+          done
           "$BT/apksigner" verify --print-certs RiftboundVN.apk | tee certs.txt
           if [ -n "${RB_KEYSTORE_PATH:-}" ]; then
             APK_SHA=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk -F': ' '{print $NF}' | tr -d ': ' | tr 'A-F' 'a-f')
@@ -102,6 +120,7 @@ jobs:
           path: RiftboundVN.apk
 
       - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

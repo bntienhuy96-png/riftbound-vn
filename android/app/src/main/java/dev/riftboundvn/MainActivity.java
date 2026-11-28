@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Bitmap;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -21,9 +22,14 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** WebView chay ban PWA dong goi trong assets, phuc vu qua https://appassets.androidplatform.net/assets/. */
 public class MainActivity extends Activity {
@@ -53,6 +59,9 @@ public class MainActivity extends Activity {
         "}})();";
 
     private WebView web;
+    private WebUpdater updater;
+    private ExecutorService bg;
+    private volatile boolean pageDone, updatePending;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveText;
 
@@ -60,8 +69,27 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
 
+        // tu cap nhat phan web: file da tai nam trong filesDir/web, uu tien hon assets dong goi (origin giu nguyen -> khong mat localStorage)
+        final SharedPreferences prefs = getSharedPreferences("web", MODE_PRIVATE);
+        updater = new WebUpdater(getFilesDir(), new HttpNet(),
+                path -> getAssets().open(path),
+                new WebUpdater.Store() {
+                    @Override public String get() { return prefs.getString("v", null); }
+                    @Override public void put(String v) { prefs.edit().putString("v", v).apply(); }
+                });
+        updater.reconcile();
+        final WebViewAssetLoader.AssetsPathHandler packed = new WebViewAssetLoader.AssetsPathHandler(this);
+        final File webDir = updater.webDir();
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", path -> {
+                    File f = WebUpdater.resolve(webDir, path);
+                    if (f != null && f.isFile()) {
+                        try {
+                            return new WebResourceResponse(mimeOf(path), null, new FileInputStream(f));
+                        } catch (IOException e) { /* roi xuong assets */ }
+                    }
+                    return packed.handle(path);
+                })
                 .build();
 
         web = new WebView(this);
@@ -99,6 +127,13 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageDone = true;
+                if (updatePending && isAppUrl(url)) notifyUpdate();
+            }
+
+            @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
                 if (!docStart && isAppUrl(url)) view.evaluateJavascript(SHIM, null);
@@ -124,6 +159,35 @@ public class MainActivity extends Activity {
         setContentView(web);
 
         if (state == null || web.restoreState(state) == null) web.loadUrl(START_URL);
+
+        // nen: co mang thi tai ban moi; xong thi bao trang hien nut "Tai lai" (khong tu tai lai khi nguoi dung dang thao tac)
+        bg = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "web-updater"); t.setDaemon(true); return t; });
+        bg.execute(() -> {
+            if (updater.run() == WebUpdater.Result.UPDATED) {
+                updatePending = true;
+                runOnUiThread(() -> { if (pageDone) notifyUpdate(); });
+            }
+        });
+    }
+
+    private void notifyUpdate() {
+        updatePending = false;
+        if (web != null && isAppUrl(web.getUrl())) web.evaluateJavascript("window.rbUpdateReady&&window.rbUpdateReady()", null);
+    }
+
+    private static String mimeOf(String path) {
+        String p = path.toLowerCase(java.util.Locale.ROOT);
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js")) return "application/javascript";
+        if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".webmanifest")) return "application/manifest+json";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
     }
 
     private static boolean isAppUrl(String url) {
@@ -204,6 +268,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (bg != null) bg.shutdownNow();
         if (web != null) web.destroy();
         super.onDestroy();
     }
