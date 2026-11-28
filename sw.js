@@ -3,10 +3,10 @@
    - Ảnh thẻ nén (img/*.webp, cùng chỗ với app): lấy bản đã lưu trước, chưa có mới tải rồi lưu
    - Ảnh Riot (set chưa dịch): để trình duyệt tự xử lý, KHÔNG lưu — ảnh không có CORS,
      Chrome sẽ tính mỗi ảnh ~7 MB vào bộ nhớ
-   - Font Google: lưu lại sau lần đầu
+   - Giao diện dùng font hệ thống: không còn tải font ngoài
    Khi phát hành bản mới: tăng VER. Khi thêm set dịch: thêm file vào SHELL. */
-const VER = "v5.7";
-const APP = "rb-app-" + VER, IMG = "rb-img", FONT = "rb-font";
+const VER = "v6.2";
+const APP = "rb-app-" + VER, IMG = "rb-img";
 const SHELL = ["./", "index.html", "manifest.webmanifest",
   "data/cards.js", "data/glossary.js", "data/banned.js", "data/vi_05_radiance.js", "data/vi_04_vendetta.js", "data/vi_03_unleashed.js", "data/vi_02_spiritforged.js", "data/vi_01_origins.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
@@ -16,14 +16,13 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith("rb-app-") && k !== APP).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith("rb-app-") && k !== APP) || k === "rb-font").map(k => caches.delete(k))))   // bỏ cache bản cũ + cache font Google không còn dùng
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request; if (req.method !== "GET") return;
   const u = new URL(req.url);
   if (u.origin === location.origin && u.pathname.includes("/img/")) e.respondWith(cacheFirst(IMG, req));
-  else if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") e.respondWith(cacheFirst(FONT, req));
   else if (u.origin === location.origin) e.respondWith(networkFirst(req));
 });
 
