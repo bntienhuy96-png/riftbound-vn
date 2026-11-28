@@ -1,0 +1,210 @@
+package dev.riftboundvn;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+
+/** WebView chay ban PWA dong goi trong assets, phuc vu qua https://appassets.androidplatform.net/assets/. */
+public class MainActivity extends Activity {
+    private static final String ORIGIN = "https://appassets.androidplatform.net";
+    private static final String START_URL = ORIGIN + "/assets/index.html";
+    private static final int REQ_FILE = 1, REQ_SAVE = 2;
+
+    /** Chay o dau moi tai lieu: chuyen tai file blob va Web Share sang cau noi RBAndroid. */
+    private static final String SHIM =
+        "(function(){if(window.__rbShim)return;window.__rbShim=1;" +
+        "if(!window.RBAndroid)return;" +
+        "var oc=HTMLAnchorElement.prototype.click;" +
+        "HTMLAnchorElement.prototype.click=function(){" +
+          "var h=this.href||'',n=this.getAttribute('download');" +
+          "if(n!==null&&h.indexOf('blob:')===0){" +
+            "fetch(h).then(function(r){return r.text();})" +
+              ".then(function(t){RBAndroid.saveText(n||'riftbound.txt',t);})" +
+              ".catch(function(e){console.error('RBAndroid save',e);});" +
+            "return;}" +
+          "return oc.apply(this,arguments);};" +
+        "if(!navigator.share){" +
+          "navigator.canShare=function(d){return !!d&&(!!(d.files&&d.files.length)||!!d.text||!!d.title||!!d.url);};" +
+          "navigator.share=function(d){d=d||{};" +
+            "var f=d.files&&d.files[0];" +
+            "var p=f?f.text():Promise.resolve([d.text,d.url].filter(Boolean).join('\\n'));" +
+            "return p.then(function(t){RBAndroid.shareText(d.title||(f&&f.name)||'',t);});};" +
+        "}})();";
+
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private String pendingSaveText;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(0xF2, 0xF2, 0xF7));
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);      // localStorage: bulk, deck, cai dat
+        s.setAllowFileAccess(false);       // assets di qua WebViewAssetLoader, khong can file://
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+
+        web.addJavascriptInterface(new Bridge(), "RBAndroid");
+        final boolean docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
+        if (docStart) {
+            WebViewCompat.addDocumentStartJavaScript(web, SHIM, Collections.singleton(ORIGIN));
+        }
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                return loader.shouldInterceptRequest(req.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (isAppUrl(u.toString())) return false;
+                // link ngoai app: mo bang trinh duyet
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, u));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Không mở được liên kết", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (!docStart && isAppUrl(url)) view.evaluateJavascript(SHIM, null);
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE);
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    cb.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "Không có ứng dụng chọn file", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+        });
+
+        setContentView(web);
+
+        if (state == null || web.restoreState(state) == null) web.loadUrl(START_URL);
+    }
+
+    private static boolean isAppUrl(String url) {
+        return url != null && (url.equals(ORIGIN) || url.startsWith(ORIGIN + "/"));
+    }
+
+    /** Cau noi JS -> Android; chi chay khi trang hien tai thuoc origin appassets. */
+    private class Bridge {
+        @JavascriptInterface
+        public void saveText(final String name, final String text) {
+            runOnUiThread(() -> {
+                if (!isAppUrl(web.getUrl())) return;
+                pendingSaveText = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try {
+                    startActivityForResult(i, REQ_SAVE);
+                } catch (ActivityNotFoundException e) {
+                    pendingSaveText = null;
+                    Toast.makeText(MainActivity.this, "Không lưu được file", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(final String title, final String text) {
+            runOnUiThread(() -> {
+                if (!isAppUrl(web.getUrl())) return;
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                if (title != null && !title.isEmpty()) i.putExtra(Intent.EXTRA_SUBJECT, title);
+                startActivity(Intent.createChooser(i, title != null && !title.isEmpty() ? title : null));
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_FILE) {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                fileCallback = null;
+            }
+            return;
+        }
+        if (req == REQ_SAVE) {
+            String text = pendingSaveText;
+            pendingSaveText = null;
+            Uri uri = (res == RESULT_OK && data != null) ? data.getData() : null;
+            if (uri == null || text == null) return;
+            try (OutputStream os = getContentResolver().openOutputStream(uri, "wt")) {
+                if (os == null) throw new java.io.IOException("no stream");
+                os.write(text.getBytes(StandardCharsets.UTF_8));
+                Toast.makeText(this, "Đã lưu", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "Không lưu được file", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    @Override
+    public void onBackPressed() {
+        // app dung history.pushState cho lop chi tiet/sheet: Back cua Android lui mot buoc
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+}
