@@ -29,7 +29,10 @@
     var t = (m === "auto" ? (q.matches ? "dark" : "light") : m);
     document.documentElement.dataset.theme = t;
     document.documentElement.dataset.style = s;
-    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute("content", TC[s][t === "dark" ? 1 : 0]);
+    var col = TC[s][t === "dark" ? 1 : 0];
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute("content", col);
+    /* APK Android: đồng bộ màu thanh trạng thái/điều hướng hệ thống */
+    try { window.RBAndroid && window.RBAndroid.setBars && window.RBAndroid.setBars(col, t === "dark"); } catch (e) {}
   }
   window.RB_THEME = { get: function(){ return m; }, set: function(v){ m = v; try { localStorage.setItem("rb_theme", v); } catch (e) {} apply(); } };
   window.RB_STYLE = { get: function(){ return s; }, set: function(v){ s = okStyle(v); try { localStorage.setItem("rb_style", s); } catch (e) {} apply(); } };
@@ -708,7 +711,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
 /* =========================================================
    2. DATA — thẻ, chỉ mục tên, link ảnh
    ========================================================= */
-const APP_VER = "v6.5 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
+const APP_VER = "v6.6 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
 const F = window.RB_FIELDS, CDN = window.RB_CDN;
 const CARDS = window.RB_CARDS.map(a => Object.fromEntries(F.map((k, i) => [k, a[i]])));
 const VI = window.RB_VI || {}, GLO = window.RB_GLOSSARY, MAC = window.RB_MACROS;

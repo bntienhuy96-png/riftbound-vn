@@ -3,11 +3,16 @@ package dev.riftboundvn;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -18,6 +23,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -93,13 +99,18 @@ public class MainActivity extends Activity {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(0xF2, 0xF2, 0xF7));
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        web.setBackgroundColor(night ? Color.BLACK : Color.rgb(0xF2, 0xF2, 0xF7));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);      // localStorage: bulk, deck, cai dat
         s.setAllowFileAccess(false);       // assets di qua WebViewAssetLoader, khong can file://
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        // trang tu lo mau sang/toi: khong de WebView tu lam toi
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, false);
+        }
 
         web.addJavascriptInterface(new Bridge(), "RBAndroid");
         final boolean docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
@@ -210,6 +221,31 @@ public class MainActivity extends Activity {
                 } catch (ActivityNotFoundException e) {
                     pendingSaveText = null;
                     Toast.makeText(MainActivity.this, "Không lưu được file", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        /** Dat mau + mau icon thanh trang thai/dieu huong theo nen hien tai cua trang. */
+        @JavascriptInterface
+        public void setBars(final String color, final boolean darkBg) {
+            final int c;
+            try { c = Color.parseColor(color); } catch (Exception e) { return; }
+            runOnUiThread(() -> {
+                if (web == null || !isAppUrl(web.getUrl())) return;
+                Window w = getWindow();
+                w.setStatusBarColor(c);
+                w.setNavigationBarColor(c);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    WindowInsetsController ic = w.getInsetsController();
+                    if (ic != null) {
+                        int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        ic.setSystemBarsAppearance(darkBg ? 0 : m, m);
+                    }
+                } else {
+                    View d = w.getDecorView();
+                    int f = d.getSystemUiVisibility();
+                    int m = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    d.setSystemUiVisibility(darkBg ? (f & ~m) : (f | m));
                 }
             });
         }

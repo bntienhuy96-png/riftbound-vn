@@ -17,7 +17,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode runNo
-        versionName "6.5.${runNo}"
+        versionName "6.6.${runNo}"
     }
 
     signingConfigs {
