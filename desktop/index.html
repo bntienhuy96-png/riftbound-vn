@@ -219,6 +219,18 @@ input::placeholder,textarea::placeholder{color:var(--text-2)}
 .cards figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex:1 1 150px;max-width:300px}
 .cards img{display:block;width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
 .cards.multi figure.on img{outline:3px solid var(--accent);outline-offset:2px}
+/* chọn bản in (v6.8): ảnh là nút chọn (aria-pressed) · kính lúp ở góc trên phải mở lớp phóng to */
+.cards figure{position:relative}
+.cards .vsel{display:block;width:100%;min-height:0;padding:0;margin:0;border:0;background:none;border-radius:var(--radius);cursor:pointer}
+.cards .vsel:hover,.cards .vsel:active,.cards .zbtn:hover,.cards .zbtn:active{filter:none}
+.cards .vsel:focus-visible,.cards .zbtn:focus-visible{outline:2px dashed var(--text);outline-offset:4px}
+.cards .zbtn{position:absolute;top:0;right:0;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.cards .zbtn i{width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.62);color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.cards .zbtn:hover i{background:rgba(0,0,0,.85)}
+.cards .zbtn svg{display:block}
+.zoom{position:fixed;inset:0;z-index:55;background:var(--scrim-strong);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.zoom[hidden]{display:none}
+.zoom img{max-width:100%;max-height:100%;border-radius:var(--radius)}
 .cards figcaption{font-size:11px;color:var(--text-2);font-family:var(--font-mono)}
 .page h2{font-size:22px;margin:16px 0 8px;font-weight:700;letter-spacing:-.01em}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
@@ -658,6 +670,7 @@ html[data-style=hextech] #styleSeg button{letter-spacing:.02em;font-size:10.5px;
 </div>
 <div id="printArea"></div>
 <div class="mbg" id="mbg" hidden><div class="modal" id="modal"></div></div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-label="Ảnh phóng to"><img id="zImg" alt=""><button type="button" id="zoomX" class="ghost" aria-label="Đóng" style="position:absolute;top:14px;right:14px;color:#FFFFFF">✕</button></div>
 <div id="toast" hidden></div>
 
 <!-- dữ liệu: danh sách file dịch đọc từ ../data/index.json; lỗi/offline chưa có bản lưu → danh sách dự phòng dưới đây -->
@@ -951,8 +964,18 @@ function runeBg(el, dom){
   set("--ra", a && `var(--r${a}-a)`); set("--rd", a && `var(--r${a}-d)`); set("--rp", a && `var(--r${a}-p)`);
   set("--rb", a && (b ? `var(--r${b}-a)` : `var(--r${a}-d)`));
 }
+const ZOOM_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`;
+function openZoom(code){                                   // lớp phóng to: ảnh gốc (Riot / TCGplayer), lỗi mạng → ảnh nén đang hiện
+  const c = CARDS.find(x => x.code === code); if (!c) return;
+  const z = $("zImg"); z.onerror = () => { z.onerror = null; z.src = c.img; };
+  z.src = c.hi || c.img; $("zoom").hidden = false; $("zoomX").focus();
+}
+function closeZoom(){ if ($("zoom").hidden) return; $("zoom").hidden = true; const b = document.querySelector(`.cards .zbtn[data-zoom="${$("zoom").dataset.from}"]`); if (b) b.focus(); }
+$("zoom").onclick = closeZoom;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("zoom").hidden) closeZoom(); });
 function showCard(code){
   const c = CARDS.find(x => x.code === code); if (!c) return;
+  const af = document.activeElement, refocus = af && af.classList && af.classList.contains("vsel");   // bàn phím: giữ tiêu điểm trên ảnh vừa chọn sau khi vẽ lại
   ST.sel = code;
   document.querySelectorAll(".tile").forEach(t => t.classList.toggle("sel", t.dataset.code === code));
   const vars = [...(BY_NAME.get(norm(c.name)) || [c])].sort(byPref);
@@ -970,7 +993,9 @@ function showCard(code){
   $("spread").innerHTML = `
     <div class="cards ${vars.length > 1 ? "multi" : ""}" id="cardRow">${vars.map(v => `
       <figure class="${v.code === c.code ? "on" : ""}${v.landscape ? " land" : ""}" data-code="${v.code}" style="${v.landscape ? "flex-basis:100%;max-width:100%" : ""}">
-        <img src="${v.img}" alt="${esc(v.name)}"><figcaption>${v.code.toUpperCase()} · ${esc(v.variant)} · ${esc(v.rarity)}</figcaption>
+        <button type="button" class="vsel" aria-pressed="${v.code === c.code}" aria-label="${vars.length > 1 ? "Chọn bản in " : "Ảnh "}${v.code.toUpperCase()} · ${esc(v.variant)}"><img src="${v.img}" alt="${esc(v.name)}"></button>
+        <button type="button" class="zbtn" data-zoom="${v.code}" aria-label="Phóng to"><i aria-hidden="true">${ZOOM_SVG}</i></button>
+        <figcaption>${v.code.toUpperCase()} · ${esc(v.variant)} · ${esc(v.rarity)}</figcaption>
       </figure>`).join("")}</div>
     <div class="page"><div class="dinfo">
       <h2>${esc(c.name)}</h2>
@@ -984,6 +1009,7 @@ function showCard(code){
   $("spread").scrollTop = 0;
   $("aBulk").onclick = () => { const n = BULK.add(c, 1); toast(`Đã thêm vào bulk — hiện có ×${n}`); refreshViews(); };
   $("aDeck").onclick = () => pickDeckFor(c);
+  if (refocus) { const b = document.querySelector(`.cards figure[data-code="${code}"] .vsel`); if (b) b.focus(); }
 }
 function pickDeckFor(c){
   const decks = DECKS.all();
@@ -1326,6 +1352,7 @@ function paintStyle(){ document.querySelectorAll("#styleSeg button").forEach(b =
 document.querySelectorAll("#styleSeg button").forEach(b => b.onclick = () => { RB_STYLE.set(b.dataset.st); paintStyle(); });
 paintStyle();
 document.addEventListener("click", e => {
+  const zb = e.target.closest(".cards .zbtn"); if (zb) { $("zoom").dataset.from = zb.dataset.zoom; openZoom(zb.dataset.zoom); return; }   // kính lúp: phóng to, không đổi bản đang chọn
   const t = e.target.closest("[data-set],[data-dom],.tile,.cards figure"); if (!t) return;
   if (t.dataset.set) { ST.sets.has(t.dataset.set) ? ST.sets.delete(t.dataset.set) : ST.sets.add(t.dataset.set); ST.shown = 60; ST.sel = null; buildChips(); drawGrid(); }
   else if (t.dataset.dom !== undefined && t.classList.contains("chip")) { ST.dom = t.dataset.dom; ST.shown = 60; buildChips(); drawGrid(); }

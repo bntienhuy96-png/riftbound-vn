@@ -250,6 +250,18 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Phien ban APK dang cai: {"code":<versionCode>,"name":"<versionName>"}; trang web so voi Release moi nhat de bao co ban moi. */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+                return new org.json.JSONObject().put("code", code).put("name", pi.versionName == null ? "" : pi.versionName).toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
         @JavascriptInterface
         public void shareText(final String title, final String text) {
             runOnUiThread(() -> {

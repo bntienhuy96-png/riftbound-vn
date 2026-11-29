@@ -252,6 +252,17 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .imgs img{width:100%;display:block;aspect-ratio:744/1039;object-fit:cover;background:var(--surface-2);border-radius:var(--radius);box-shadow:var(--shadow)}
 .imgs figure.land img{aspect-ratio:1040/744}
 .imgs figcaption{font-size:11px;color:var(--text-2);font-family:var(--font-mono);text-align:center}
+/* chọn bản in (v6.8): ảnh là nút chọn (aria-pressed) · kính lúp ở góc trên phải (vùng chạm 44px) · chạm 1 lần = chọn, nhấn đúp / kính lúp = phóng to */
+.imgs{touch-action:manipulation}
+.imgs figure{position:relative}
+.imgs .vsel{display:block;width:100%;min-height:0;padding:0;margin:0;border:0;background:none;border-radius:var(--radius);-webkit-tap-highlight-color:transparent}
+.imgs .vsel:active{opacity:1}
+.imgs.multi .vsel[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:3px}
+.imgs .vsel:focus-visible,.imgs .zbtn:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
+.imgs .zbtn{position:absolute;top:0;right:0;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.imgs .zbtn:active{opacity:1}
+.imgs .zbtn i{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.62);color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.imgs .zbtn svg{display:block}
 .hint{font-size:12px;color:var(--text-2);padding:0 16px;text-align:center}
 .body{padding:14px 16px}
 .body h2{font-size:24px;letter-spacing:-.01em;margin:0 0 8px;font-weight:700}
@@ -349,9 +360,12 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .bkval .psum{margin-top:0}
 .tag.untr{background:var(--warn-bg);color:var(--warn-text);font-weight:600}
 .txt.en{line-height:1.7}
-#updToast{position:fixed;left:50%;bottom:calc(88px + var(--safeB));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;background:var(--toast-bg);color:var(--on-dark);padding:5px 5px 5px 16px;border-radius:var(--radius-pill);font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
-#updToast button{min-height:36px;padding:0 14px;border-radius:var(--radius-pill);background:#FFFFFF;color:#000000;font-weight:600;font-size:14px;flex:none}
-#updToast button.x{background:transparent;color:var(--on-dark);padding:0;min-width:36px;font-size:16px}
+#updToast,#apkToast{position:fixed;left:50%;bottom:calc(88px + var(--safeB));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;background:var(--toast-bg);color:var(--on-dark);padding:5px 5px 5px 16px;border-radius:var(--radius-pill);font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
+#apkToast{bottom:calc(140px + var(--safeB));width:max-content}
+#apkToast span{white-space:nowrap}
+#updToast button,#apkToast a,#apkToast button{min-height:36px;padding:0 14px;border-radius:var(--radius-pill);background:#FFFFFF;color:#000000;font-weight:600;font-size:14px;flex:none}
+#apkToast a{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+#updToast button.x,#apkToast button.x{background:transparent;color:var(--on-dark);padding:0;min-width:36px;font-size:16px}
 @media (min-width:640px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   .pad,.top .nb,.lhead>*{max-width:720px;margin-left:auto;margin-right:auto}
@@ -658,6 +672,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
 <div class="zoom" id="zoom" hidden><img id="zImg" alt=""></div>
 <div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
+<div id="apkToast" role="status" hidden><span id="apkMsg"></span><a id="apkGo" href="#" target="_blank" rel="noopener">Tải về</a><button class="x" id="apkX" aria-label="Để sau">✕</button></div>
 <div id="updToast" role="status" hidden><span>Đã có bản mới</span><button data-upd="go">Tải lại</button><button class="x" data-upd="x" aria-label="Để sau">✕</button></div>
 
 <!-- dữ liệu: danh sách file đọc từ data/index.json (do workflow sinh); lỗi/offline chưa có bản lưu → dùng danh sách dự phòng dưới đây.
@@ -711,7 +726,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
 /* =========================================================
    2. DATA — thẻ, chỉ mục tên, link ảnh
    ========================================================= */
-const APP_VER = "v6.7 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
+const APP_VER = "v6.8 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins";
 const F = window.RB_FIELDS, CDN = window.RB_CDN;
 const CARDS = window.RB_CARDS.map(a => Object.fromEntries(F.map((k, i) => [k, a[i]])));
 const VI = window.RB_VI || {}, GLO = window.RB_GLOSSARY, MAC = window.RB_MACROS;
@@ -1010,7 +1025,7 @@ let qT; $("q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { ST.q =
 /* =========================================================
    7. CHI TIẾT THẺ — ảnh trên (vuốt ngang), bản dịch dưới, thanh nút ở đáy
    ========================================================= */
-const DT = { codes: [], i: 0 };
+const DT = { codes: [], i: 0, sel: null };      // sel: mã bản in đang chọn để xem giá (null = thẻ đang mở)
 /* nền chi tiết theo rune (style Kính mica, dùng chung với bản máy tính): đặt --ra/--rd/--rp/--rb lên phần tử nền,
    thẻ không rune (N/rỗng) → class "cl". Biến trỏ tới bảng --rX-a/-d/-p trong CSS; style khác không đọc các biến này */
 function runeBg(el, dom){
@@ -1022,7 +1037,7 @@ function runeBg(el, dom){
   set("--rb", a && (b ? `var(--r${b}-a)` : `var(--r${a}-d)`));
 }
 function openDetail(codes, i){
-  DT.codes = codes; DT.i = i;
+  DT.codes = codes; DT.i = i; DT.sel = null;
   if ($("detail").hidden) { $("detail").hidden = false; document.body.style.overflow = "hidden"; openLayer("detail"); }
   slide(0, 0); drawDetail(); preloadNear();
 }
@@ -1032,8 +1047,12 @@ function paintDetailBulk(){
   const n = BULK.qty(c);
   el.innerHTML = n ? `<span class="btag ok">Có trong bulk ×${n}</span>` : `<span class="bnone">Chưa có trong bulk</span>`;
 }
+const ZOOM_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`;
+/* bản in đang chọn ở chi tiết (xem giá): mặc định = thẻ đang mở; đổi thẻ (vuốt / mở thẻ khác) → về mặc định */
+const selVariant = c => (DT.sel && variantsOf(c).find(v => v.code === DT.sel)) || c;
 function drawDetail(){
   const c = curCard(); if (!c) return;
+  const sel = selVariant(c);
   const vars = variantsOf(c), raw = VI[c.name];
   const stats = [c.e !== "" ? `Energy ${c.e}` : "", c.p !== "" ? `Power ${c.p}` : "", c.m !== "" ? `Might ${c.m}` : ""].filter(Boolean);
   const doms = (c.dom || "").split("").filter(Boolean).map(d => `<span class="tag"><i class="dot d-${d}"></i>${DOM[d]}</span>`).join("");
@@ -1047,17 +1066,19 @@ function drawDetail(){
   $("dPos").textContent = `${DT.i + 1} / ${DT.codes.length}`;
   $("dPrev").disabled = DT.i === 0; $("dNext").disabled = DT.i === DT.codes.length - 1;
   $("dBody").innerHTML = `
-    <div class="imgs ${vars.length === 1 ? "one" : ""}">${vars.map(v => `
+    <div class="imgs ${vars.length === 1 ? "one" : "multi"}">${vars.map(v => `
       <figure class="${v.landscape ? "land" : ""}" data-code="${v.code}">
-        <img src="${img(v)}" alt="${esc(v.name)}"><figcaption>${v.code.toUpperCase()} · ${esc(v.variant)} · ${esc(v.rarity)}</figcaption>
+        <button type="button" class="vsel" data-sel="${v.code}" aria-pressed="${v.code === sel.code}" aria-label="${vars.length > 1 ? "Chọn bản in " : "Ảnh "}${v.code.toUpperCase()} · ${esc(v.variant)}"><img src="${img(v)}" alt="${esc(v.name)}"></button>
+        <button type="button" class="zbtn" data-zoom="${v.code}" aria-label="Phóng to"><i aria-hidden="true">${ZOOM_SVG}</i></button>
+        <figcaption>${v.code.toUpperCase()} · ${esc(v.variant)} · ${esc(v.rarity)}</figcaption>
       </figure>`).join("")}</div>
-    <div class="hint">${DT.codes.length > 1 ? "Vuốt trái/phải để chuyển thẻ · " : ""}Chạm ảnh để phóng to</div>
+    <div class="hint">${DT.codes.length > 1 ? "Vuốt trái/phải để chuyển thẻ · " : ""}${vars.length > 1 ? "Chạm ảnh để xem giá bản in · " : ""}Chạm đúp hoặc nút kính lúp để phóng to</div>
     <div class="body"><div class="dinfo">
       <h2>${esc(fullName(c))}</h2>
       <div class="meta">${banOf(c) ? `<span class="tag bant">${banLabel(banOf(c))}</span>` : ""}<span class="tag">${c.setName}</span>${c.untr ? `<span class="tag untr">Chưa dịch</span>` : ""}<span class="tag">${c.type}</span>${doms}${stats.map(s => `<span class="tag">${s}</span>`).join("")}</div>
       <div class="bulkline" id="dBulk"></div>
       ${banOf(c) ? `<div class="bn" style="font-size:13px;margin-top:8px">${banText(banOf(c))}</div>` : ""}</div>
-      ${priceBox(c)}
+      ${priceBox(sel)}
       <div class="sec"><h3>Nội dung thẻ${c.untr ? " (tiếng Anh · chưa dịch)" : ""}</h3>${body}</div>
       ${kws.length ? `<div class="sec"><h3>Keyword</h3>${kws.map(k => `<div class="kwrow"><span class="kw">${k}</span> — ${esc(GLO[k])}</div>`).join("")}</div>` : ""}
     </div>`;
@@ -1094,7 +1115,7 @@ function goCard(step){                                      // step = -1 thẻ t
   const w = $("detail").clientWidth;
   slide(-step * w * 0.6, SW.out, 0, SW.easeOut);             // 1. thẻ cũ trượt ra + mờ dần
   setTimeout(async () => {
-    DT.i = j; drawDetail();                                  // 2. vẽ thẻ mới (đang trong suốt) ở phía đối diện
+    DT.i = j; DT.sel = null; drawDetail();                   // 2. vẽ thẻ mới (đang trong suốt) ở phía đối diện
     slide(step * w * 0.3, 0, 0);
     await waitImg(120);
     requestAnimationFrame(() => requestAnimationFrame(() => slide(0, SW.in, 1)));   // 3. trượt vào + hiện dần
@@ -1129,12 +1150,45 @@ $("dNext").onclick = () => goCard(1);
   el.addEventListener("touchend", end, { passive: true });
   el.addEventListener("touchcancel", () => { if (mode === "x") slide(0, SW.in, 1); mode = ""; }, { passive: true });
 })();
-$("dBody").onclick = e => {
-  const f = e.target.closest("figure"); if (!f) return;
-  const c = BY_CODE.get(f.dataset.code), z = $("zImg");
+function openZoom(code){
+  const c = BY_CODE.get(code); if (!c || !$("zoom").hidden) return;
+  const z = $("zImg");
   z.onerror = () => { z.onerror = null; z.src = img(c); };      // mất mạng → dùng ảnh đã lưu
   z.src = full(c); $("zoom").hidden = false; openLayer("zoom");
+}
+function pickVariant(code){                                  // chọn bản in: viền + khối giá đổi theo bản đó (không vẽ lại cả màn hình, ảnh không nháy)
+  const c = curCard(), v = c && variantsOf(c).find(x => x.code === code); if (!v) return;
+  DT.sel = v.code === c.code ? null : v.code;
+  $("dBody").querySelectorAll(".vsel").forEach(b => b.setAttribute("aria-pressed", b.dataset.sel === v.code));
+  const box = $("dBody").querySelector(".sec.price");
+  if (box) box.outerHTML = priceBox(v);
+}
+$("dBody").onclick = e => {
+  const z = e.target.closest(".zbtn"); if (z) { openZoom(z.dataset.zoom); return; }
+  const s = e.target.closest(".vsel"); if (s) pickVariant(s.dataset.sel);       // chạm 1 lần = chọn bản in, KHÔNG phóng to
 };
+/* nhấn đúp (2 lần chạm ≤300ms, mỗi lần không dịch >10px, cùng một ảnh) = phóng to. Chặn click ảo của lần chạm thứ hai để lớp phóng to không đóng ngay */
+(() => {
+  const el = $("dBody");
+  let g = null, last = null;                                  // g: lần chạm đang diễn ra · last: lần chạm nhả gần nhất {t, code}
+  el.addEventListener("touchstart", e => {
+    const f = e.target.closest(".vsel"), t = e.touches[0];
+    g = f && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, mv: 0, code: f.dataset.sel } : null;
+    if (!g) last = null;
+  }, { passive: true });
+  el.addEventListener("touchmove", e => {
+    if (!g) return; const t = e.touches[0];
+    g.mv = Math.max(g.mv, Math.abs(t.clientX - g.x), Math.abs(t.clientY - g.y));
+  }, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (!g) return; const tap = g; g = null;
+    if (tap.mv > 10) { last = null; return; }
+    const now = Date.now();
+    if (last && last.code === tap.code && now - last.t <= 300) { last = null; e.preventDefault(); openZoom(tap.code); return; }
+    last = { t: now, code: tap.code };
+  }, { passive: false });
+  el.addEventListener("touchcancel", () => { g = null; last = null; }, { passive: true });
+})();
 $("zoom").onclick = () => history.back();
 /* --- thêm vào bulk / deck từ chi tiết thẻ --- */
 $("dAddBulk").onclick = () => {
@@ -1470,6 +1524,7 @@ async function drawSettings(keepProg){
       <button class="pri" id="sInstall" hidden>Cài app</button>
       <div class="note">Android (Chrome): menu ⋮ → "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng".<br>iPhone (Safari): nút Chia sẻ → "Thêm vào MH chính".</div>
     </div>
+    ${apkBox()}
     ${PR ? `<div class="box"><h3>Giá thẻ</h3>
       <div>Giá cập nhật ${fmtDate(PR.d) || "—"}${PRATE ? ` · 1 USD = ${thou(Math.round(PRATE), ".")} ₫` : ""}</div>
       <div class="note">Giá Market của TCGplayer (thị trường Mỹ) qua tcgcsv.com · tỷ giá open.er-api.com. Chỉ để tham khảo.</div></div>` : ""}
@@ -1487,12 +1542,54 @@ let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
 
 /* =========================================================
+   11b. BÁO CÓ APK MỚI — chỉ trong app Android (cầu nối RBAndroid.appVersion). Hỏi Release mới nhất của fork (tag "apk-<số>"),
+   tối đa 1 lần/24h; số > versionCode đang cài → toast + dòng ở Cài đặt (link tải APK, mở bằng trình duyệt). Lỗi/offline → im lặng.
+   ========================================================= */
+const APK = { api: "https://api.github.com/repos/bntienhuy96-png/riftbound-vn/releases/latest",
+              dl: "https://github.com/bntienhuy96-png/riftbound-vn/releases/latest/download/RiftboundVN.apk", ttl: 24 * 3600 * 1000 };
+const apkCur = () => { try { const a = window.RBAndroid; if (!a || typeof a.appVersion !== "function") return null; const j = JSON.parse(a.appVersion()); return +j.code > 0 ? { code: +j.code, name: String(j.name || "") } : null; } catch (e) { return null; } };
+const apkState = () => { try { const j = JSON.parse(store.get("rb_apk", "null")); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };   // {t: lần hỏi gần nhất, n: số Release mới nhất, x: số đã bấm ✕}
+const apkNewer = () => { const cur = apkCur(), st = apkState(); return cur && st.n > cur.code ? st.n : 0; };
+function apkBox(){                                                   // hộp "Cập nhật ứng dụng" ở Cài đặt (kể cả khi đang offline: dùng kết quả đã lưu)
+  const n = apkNewer(), cur = apkCur(); if (!n) return "";
+  return `<div class="box" id="apkBox"><h3>Cập nhật ứng dụng</h3><div>Có bản APK mới (#${n}) — <a class="plink" href="${APK.dl}" target="_blank" rel="noopener" style="display:inline-flex">Tải về</a></div>
+    <div class="note">Bản đang cài: #${cur.code}${cur.name ? " (" + esc(cur.name) + ")" : ""}. Tải về rồi mở file để cài đè, dữ liệu trong app được giữ.</div></div>`;
+}
+function apkShow(){
+  const n = apkNewer(), st = apkState();
+  if (n && n > (st.x || 0)) { $("apkMsg").textContent = `Có bản APK mới (#${n})`; $("apkGo").href = APK.dl; $("apkToast").hidden = false; }
+  else $("apkToast").hidden = true;
+  if ($("vSet").classList.contains("on")) drawSettings();
+}
+function apkDismiss(){ const n = apkNewer(); $("apkToast").hidden = true; if (n) store.set("rb_apk", JSON.stringify(Object.assign(apkState(), { x: n }))); }
+$("apkX").onclick = apkDismiss;
+$("apkGo").onclick = () => setTimeout(apkDismiss, 0);
+async function apkCheck(){
+  if (!apkCur()) return;                                             // không phải app Android (hoặc APK cũ chưa có appVersion)
+  const st = apkState();
+  if (st.t && Date.now() - st.t < APK.ttl && Date.now() >= st.t) { apkShow(); return; }       // chưa đủ 24h: dùng kết quả đã lưu
+  const ac = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), 6000);
+  try {
+    const r = await Promise.race([fetch(APK.api, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store", signal: ac ? ac.signal : undefined }),
+                                  new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 6000))]);
+    const next = Object.assign(apkState(), { t: Date.now() });     // đã có phản hồi từ GitHub → tính là một lần hỏi (kể cả lỗi HTTP như hết lượt) để không hỏi dồn
+    let m = null;
+    if (r.ok) { const j = await r.json(); m = /apk-(\d+)/.exec(String((j && j.tag_name) || "")); }
+    if (m) next.n = +m[1];
+    store.set("rb_apk", JSON.stringify(next));
+  } catch (e) { /* mạng lỗi / quá hạn: im lặng, lần mở sau hỏi lại */ }
+  finally { clearTimeout(tm); }
+  apkShow();
+}
+
+/* =========================================================
    12. KHỞI ĐỘNG
    ========================================================= */
 drawFilters(); drawGrid(); drawKw(); drawBulk();
 deckShow("list");
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js");
 setTimeout(trimCache, 3000);
+setTimeout(apkCheck, 2500);
 </script>
 </body>
 </html>
