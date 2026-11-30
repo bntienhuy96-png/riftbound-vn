@@ -880,7 +880,7 @@ const LANG = window.RB_LANG === "en" ? "en" : "vi";
 const I18N = {
 vi: {
   "nav.lib":"Thư viện","nav.deck":"Deck","nav.bulk":"Bulk","nav.kw":"Keyword","nav.set":"Cài đặt",
-  "search.lib":"Tìm tên, mã, keyword…","search.bulk":"Tìm trong bulk…","search.kw":"Tìm keyword…","search.open":"Tìm kiếm","search.close":"Đóng tìm kiếm",
+  "search.lib":"Tìm tên, mã, keyword…","search.bulk":"Tìm trong bulk…","search.kw":"Tìm keyword…","search.open":"Tìm kiếm","search.close":"Xóa chữ / đóng tìm kiếm",
   "f.set":"Set","f.dom":"Miền","f.type":"Loại","f.ver":"Phiên bản","f.base":"Thẻ gốc","f.var":"Biến thể","f.all":"Tất cả",
   "f.anySet":"Mọi set","f.anyDom":"Mọi miền","f.anyType":"Mọi loại","f.banOnly":"Chỉ thẻ bị cấm ({0})","f.banned":"Bị cấm","f.btn":"Lọc ▾",
   "cnt":"{0} thẻ",
@@ -950,7 +950,7 @@ vi: {
 },
 en: {
   "nav.lib":"Library","nav.deck":"Decks","nav.bulk":"Bulk","nav.kw":"Keywords","nav.set":"Settings",
-  "search.lib":"Search name, code, keyword…","search.bulk":"Search bulk…","search.kw":"Search keywords…","search.open":"Search","search.close":"Close search",
+  "search.lib":"Search name, code, keyword…","search.bulk":"Search bulk…","search.kw":"Search keywords…","search.open":"Search","search.close":"Clear text / close search",
   "f.set":"Set","f.dom":"Domain","f.type":"Type","f.ver":"Version","f.base":"Base cards","f.var":"Variants","f.all":"All",
   "f.anySet":"All sets","f.anyDom":"All domains","f.anyType":"All types","f.banOnly":"Banned cards only ({0})","f.banned":"Banned","f.btn":"Filter ▾",
   "cnt":"{0} cards","cnt1":"{0} card",
@@ -1222,7 +1222,13 @@ function searchOpen(open){
   syncDock();
 }
 $("sbtn").onclick = () => searchOpen(true);
-document.querySelectorAll(".sclose").forEach(b => b.onclick = () => searchOpen(false));
+/* nút ✕: có chữ thì XÓA chữ (giữ thanh mở, giữ focus); ô trống thì đóng thanh */
+document.querySelectorAll(".sclose").forEach(b => b.onclick = e => {
+  e.preventDefault();
+  const inp = b.closest(".search").querySelector("input");
+  if (inp && inp.value !== "") { inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.focus(); syncDock(); }
+  else searchOpen(false);
+});
 document.querySelectorAll("#q,#qb,#qk").forEach(i => {
   i.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); searchOpen(false); } });   // Esc/Enter chỉ đóng thanh, giữ chữ
   i.addEventListener("input", syncDock);
