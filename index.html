@@ -2397,11 +2397,13 @@ const SL = (() => {
 /* --- giao diện + camera + vòng quét --- */
 const SIMD_OK = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch (e) { return false; } })();   // lõi OCR vendor là bản SIMD
 const SC_DIR = "vendor/tesseract/";
+/* KHÓA thẻ vừa xử lý: thẻ còn trong khung thì không ghi nhận lại (chu kỳ OCR trên điện thoại dài 3–6 s nên mốc thời gian 2 s không đủ → thẻ bị thêm 3 lần).
+   Mở khóa khi: khung đổi rất nhiều (>60), hoặc khung đổi vừa (>28) + 1 chu kỳ không thấy thẻ, hoặc ≥2 chu kỳ không thấy thẻ, hoặc nhận ra thẻ KHÁC */
 const SC_REARM = 2000;                                           // thẻ vừa xử lý: sau ngần này ms vắng mặt mới được tính lại
 /* các lượt OCR trên khung ngắm (tỉ lệ x,y,w,h trong khung; dw = bề rộng ảnh đưa vào OCR; psm = kiểu bố cục Tesseract).
    Kênh "min" (min(R,G,B), đảo màu): chữ trắng trên thanh tên màu / nền tối nổi rõ, nền sáng/tranh màu thì tối đi */
 const SC_PASS = {
-  name: { x: 0, y: 0.45, w: 1, h: 0.40, dw: 900, psm: "6" },      // dải chứa tên thẻ (thanh tên nằm khoảng 55-75% chiều cao)
+  name: { x: 0, y: 0.45, w: 1, h: 0.40, dw: 660, psm: "6" },      // dải chứa tên thẻ (thanh tên nằm khoảng 55-75% chiều cao)
   foot: { x: 0, y: 0.90, w: 0.58, h: 0.10, dw: 1000, psm: "6" },  // chân thẻ, bên trái: "RAD • 002/167 • EN"
   all:  { x: 0, y: 0, w: 1, h: 1, dw: 640, psm: "11" },           // dự phòng: cả khung, chữ rời rạc
   foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" },
@@ -2614,7 +2616,7 @@ function scanOpen(kind, arg){
     SC.deckId = d.id; SC.deckName = d.name;
   } else { if (!arg || !$(arg)) return; SC.q = arg; }
   SC.kind = kind;
-  SC.open = true; SC.added = 0; SC.recent = []; SC.last = null; SC.cand = { sig: "", n: 0 }; SC.handled.clear();
+  SC.open = true; SC.added = 0; SC.recent = []; SC.last = null; SC.cand = { sig: "", n: 0 }; SC.handled.clear(); SC.lock = null;
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !SC.actx) SC.actx = new AC(); if (SC.actx && SC.actx.state === "suspended") SC.actx.resume(); } catch (e) {}   // tạo trong cử chỉ bấm để được phát tiếng
   $("scan").hidden = false; scPanel(null); scPaint(); scMsg(""); openLayer("scan");
   scanStart();
@@ -2689,18 +2691,39 @@ async function scOcr(reg, p){
     throw e;
   }
 }
+let scSigCv = null;
+function scSig(reg){                                              // chữ ký nhỏ của khung ngắm (8×11 xám) để biết thẻ còn đó hay đã đổi/bỏ đi
+  try {
+    if (!scSigCv) scSigCv = document.createElement("canvas");
+    scSigCv.width = 8; scSigCv.height = 11;
+    const g = scSigCv.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high";
+    g.drawImage($("scVid"), reg.x, reg.y, reg.w, reg.h, 0, 0, 8, 11);
+    const a = g.getImageData(0, 0, 8, 11).data, out = new Array(88);
+    for (let i = 0, j = 0; j < 88; i += 4, j++) out[j] = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
+    return out;
+  } catch (e) { return null; }
+}
+const scSigDiff = (a, b) => { if (!a || !b) return 0; let t = 0; for (let i = 0; i < a.length; i++) t += Math.abs(a[i] - b[i]); return t / a.length; };
+function scLockSet(k){ if (k) SC.lock = { key: k, sig: SC.sig || null, away: 0, moved: false }; }
+function scLockAway(){ const L = SC.lock; if (!L) return; L.away++; if (L.away >= 2 || (L.moved && L.away >= 1)) SC.lock = null; }
 const SC_SKIP_SHARP = 0.03;                                      // khung mờ/phẳng hơn mức này (vd. camera đang hướng xuống bàn, chưa lấy nét) → bỏ qua OCR, khỏi tốn hàng chục giây
 async function scCycle(tok){
   const reg = scRegion(); if (!reg) return;
   const t0c = performance.now(), pm = [], tm = (n, t) => pm.push(n + " " + Math.round(performance.now() - t));
   scBlurStep(reg, Date.now());
-  if (SC.sharp < SC_SKIP_SHARP) { SC.cycMs = 0; SC.skip = true; SC.passMs = ["bỏ qua: khung quá mờ/phẳng"]; if (SC.dbgOn) scDbgPaint(); return; }
+  SC.sig = scSig(reg);
+  if (SC.lock) { const df = scSigDiff(SC.sig, SC.lock.sig); if (df > 60) SC.lock = null; else if (df > 28) SC.lock.moved = true; }
+  if (SC.sharp < SC_SKIP_SHARP) { scLockAway(); SC.cycMs = 0; SC.skip = true; SC.passMs = ["bỏ qua: khung quá mờ/phẳng"]; if (SC.dbgOn) scDbgPaint(); return; }
   SC.skip = false; SC.cycN = (SC.cycN || 0) + 1;
   let t1 = performance.now();
   const tx = { name: await scOcr(reg, SC_PASS.name), code: "" }; tm("tên", t1);
   if (tok !== SC.tok) return;
-  t1 = performance.now(); tx.code = await scOcr(reg, SC_PASS.foot); tm("mã", t1);
-  let d = SL.decide(SC.ix, tx);
+  /* tên đã rõ ràng (≥0.93, cách xa ứng viên thứ hai) ngay sau lượt đầu → quyết luôn, bỏ lượt đọc mã (nửa thời gian chờ) */
+  let d = SL.decide(SC.ix, { name: tx.name, code: "" });
+  if (!(d.status === "sure" && (d.score || 0) >= 0.93)) {
+    t1 = performance.now(); tx.code = await scOcr(reg, SC_PASS.foot); tm("mã", t1);
+    d = SL.decide(SC.ix, tx);
+  }
   /* chỉ đọc thêm (các lượt chậm, nhất là chữ rời rạc psm 11) khi lượt đầu có dấu hiệu là một thẻ: tên giống ≥0.6 hoặc đọc được (một phần) mã; cảnh rác (bàn, bàn phím…) thì bỏ qua → chu kỳ ngắn */
   const promising = () => {
     let m = 0; SL.nameScores(SC.ix, tx.name, 0.55).forEach(v => { if (v > m) m = v; });
@@ -2754,15 +2777,20 @@ async function scLoop(tok){
 function scHandle(d, now){
   /* điện thoại đọc OCR chậm và chữ nhiễu → yêu cầu "2 lượt liên tiếp giống nhau" khiến thẻ nhận ra rồi vẫn không được ghi nhận.
      Nới: chế độ Xác nhận / Quét để tìm (người dùng còn duyệt kết quả) và bằng chứng mạnh (mã thẻ khớp, tên ≥0.93) chỉ cần 1 lượt; còn lại 2 lượt trong 3 lượt gần nhất (chịu mất 1 lượt) */
-  if (d.status === "none" || !d.keys.length) { SC.cand = SC.cand.n > 0 && (SC.cand.miss || 0) < 1 ? { sig: SC.cand.sig, n: SC.cand.n, miss: (SC.cand.miss || 0) + 1 } : { sig: "", n: 0, miss: 0 }; return; }
-  const top = d.keys[0], hs = SC.handled.get(top);
-  if (hs !== undefined && now - hs < SC_REARM) { SC.handled.set(top, now); SC.cand = { sig: "", n: 0, miss: 0 }; return; }
+  const none = d.status === "none" || !d.keys.length, top = none ? "" : d.keys[0];
+  if (SC.lock) {                                                  // thẻ vừa xử lý còn trong khung → bỏ qua cho tới khi khóa được mở
+    if (none) scLockAway();
+    else if (top === SC.lock.key) { SC.lock.away = 0; SC.cand = { sig: "", n: 0, miss: 0 }; return; }
+    else SC.lock = null;                                          // nhận ra thẻ khác
+  }
+  if (none) { SC.cand = SC.cand.n > 0 && (SC.cand.miss || 0) < 1 ? { sig: SC.cand.sig, n: SC.cand.n, miss: (SC.cand.miss || 0) + 1 } : { sig: "", n: 0, miss: 0 }; return; }
   const sig = d.status + ":" + top;
   SC.cand = SC.cand.sig === sig ? { sig, n: SC.cand.n + 1, miss: 0 } : { sig, n: 1, miss: 0 };
   const strong = d.status === "sure" && (d.via === "both" || d.via === "code" || (d.score || 0) >= 0.93);
   const need = d.status === "sure" && (strong || SC.kind === "find" || SC.mode !== "auto") ? 1 : 2;
   if (SC.cand.n < need) return;
   SC.cand = { sig: "", n: 0, miss: 0 };
+  scLockSet(top);                                                 // khóa NGAY khi quyết định (kể cả bảng Xác nhận/chọn) để cùng thẻ không bị xử lý lại ở chu kỳ sau
   if (d.status === "sure") { if (SC.kind === "find") scFind(top); else if (SC.mode === "auto") scAdd(top); else scPanel("confirm", { k: top }); }
   else scPanel("pick", { keys: d.keys });
 }
@@ -2795,7 +2823,7 @@ function scFind(k){
 }
 function scAdd(k){
   const n = scDelta(k, 1); if (n == null) return false;
-  SC.added++; SC.handled.set(k, Date.now()); SC.last = { k, n };
+  SC.added++; scLockSet(k); SC.last = { k, n };
   const r = SC.recent[0]; if (r && r.k === k) r.n++; else { SC.recent.unshift({ k, n: 1 }); SC.recent.length = Math.min(SC.recent.length, 5); }
   if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
   scBeep(); $("scVf").classList.add("hit"); clearTimeout(SC.hitT); SC.hitT = setTimeout(() => $("scVf").classList.remove("hit"), 500);
@@ -2805,7 +2833,7 @@ function scAdd(k){
 function scUndo(){
   const L = SC.last; if (!L) return;
   const n = scDelta(L.k, -1); if (n == null) return;
-  SC.added = Math.max(0, SC.added - 1); SC.last = null; SC.handled.set(L.k, Date.now());   // thẻ còn trong khung: giữ khóa để không bị thêm lại ngay
+  SC.added = Math.max(0, SC.added - 1); SC.last = null; scLockSet(L.k);   // thẻ còn trong khung: giữ khóa để không bị thêm lại ngay
   const i = SC.recent.findIndex(r => r.k === L.k); if (i >= 0) { if (--SC.recent[i].n <= 0) SC.recent.splice(i, 1); }
   scPaint(); scPanel(null); toast(t("sc.undone", bulkName(L.k)));
 }
@@ -2841,8 +2869,8 @@ $("scPanel").onclick = e => {
   if (a === "undo") scUndo();
   else if (a === "more") { if (SC.last && scAdd(SC.last.k)) { /* scAdd đã vẽ lại bảng */ } }
   else if (a === "ok") { const k = P.data.k; scPanel(null); scAdd(k); }
-  else if (a === "pick") { const k = b.dataset.k; P.data.keys.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); if (SC.kind === "find") scFind(k); else scAdd(k); }
-  else if (a === "skip") { const ks = P.data.keys || [P.data.k]; ks.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); }
+  else if (a === "pick") { const k = b.dataset.k; scLockSet(k); scPanel(null); if (SC.kind === "find") scFind(k); else scAdd(k); }
+  else if (a === "skip") { const ks = P.data.keys || [P.data.k]; scLockSet(ks[0]); scPanel(null); }
 };
 function scPaint(){
   $("scMode").innerHTML = ["auto", "confirm"].map(m => `<button type="button" data-sm="${m}" aria-pressed="${SC.mode === m}" class="${SC.mode === m ? "on" : ""}">${t("sc.mode." + m)}</button>`).join("");
