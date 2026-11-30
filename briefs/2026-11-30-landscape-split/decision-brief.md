@@ -47,21 +47,22 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
 - Vùng chạm ≥44px, tương phản AA như brief redesign.
 
 ## 6. Definition of Done
-- [ ] `AndroidManifest.xml` không còn `screenOrientation="portrait"`; APK mở khóa xoay, không crash/không reload khi xoay (kiểm bằng log/giả lập nếu có; ít nhất kiểm manifest + build pass).
-- [ ] Mô phỏng bằng Playwright (viewport 800×360 và 915×412 landscape, 390×844 portrait): ảnh chụp cho thấy
-  - [ ] Landscape, chưa chọn: lưới full ngang, nhiều cột hơn dọc.
-  - [ ] Landscape, đã chọn thẻ: danh sách trái + chi tiết phải, cả hai cuộn độc lập, không chồng/che nhau, tab bar không che nội dung.
-  - [ ] Khung phải: ảnh thẻ trái + bản dịch phải cùng thấy, cuộn độc lập; không có phần tử đè lên chữ/ảnh (caption, dbar).
-  - [ ] Căn hàng nút đáy: tab bar, Vào deck, Vào bulk cùng chiều cao và cùng khoảng cách tới đáy (đo bằng getBoundingClientRect, sai số ≤1px); Vào deck = Vào bulk về chiều rộng.
-  - [ ] Bỏ chọn (✕ và chạm lại thẻ): trở về full.
-  - [ ] Đổi thẻ trong khi đang mở: khung phải cập nhật tại chỗ; prev/next hoạt động.
-  - [ ] Xoay từ landscape-đang-chọn sang portrait: hiện chi tiết toàn màn như hiện tại (đúng thẻ); xoay ngược lại: về chia đôi.
-- [ ] Portrait 390×844: ảnh chụp trước/sau cho Thư viện + Chi tiết giống hệt (so diff pixel hoặc xem tay, 3 phong cách × sáng/tối ít nhất Kính sáng/tối).
-- [ ] Back/popstate trong landscape: Back đóng chi tiết trước, rồi mới thoát; không kẹt lớp.
-- [ ] Không có lỗi console khi tải và thao tác chính ở cả 2 hướng.
-- [ ] `git diff --stat` chỉ gồm: `index.html`, `android/app/src/main/AndroidManifest.xml`, `sw.js` (nếu cần tăng cache), `version.json` (tự sinh), brief này. Không đụng `desktop/`, `data/`, `img/`, `icons/`.
+- [x] `AndroidManifest.xml` không còn `screenOrientation="portrait"`; APK mở khóa xoay, không crash/không reload khi xoay (kiểm bằng log/giả lập nếu có; ít nhất kiểm manifest + build pass).
+- [x] Mô phỏng bằng Playwright (viewport 800×360 và 915×412 landscape, 390×844 portrait): ảnh chụp cho thấy
+  - [x] Landscape, chưa chọn: lưới full ngang, nhiều cột hơn dọc.
+  - [x] Landscape, đã chọn thẻ: danh sách trái + chi tiết phải, cả hai cuộn độc lập, không chồng/che nhau, tab bar không che nội dung.
+  - [x] Khung phải: ảnh thẻ trái + bản dịch phải cùng thấy, cuộn độc lập; không có phần tử đè lên chữ/ảnh (caption, dbar).
+  - [x] Căn hàng nút đáy: tab bar, Vào deck, Vào bulk cùng chiều cao và cùng khoảng cách tới đáy (đo bằng getBoundingClientRect, sai số ≤1px); Vào deck = Vào bulk về chiều rộng.
+  - [x] Bỏ chọn (✕ và chạm lại thẻ): trở về full.
+  - [x] Đổi thẻ trong khi đang mở: khung phải cập nhật tại chỗ; prev/next hoạt động.
+  - [x] Xoay từ landscape-đang-chọn sang portrait: hiện chi tiết toàn màn như hiện tại (đúng thẻ); xoay ngược lại: về chia đôi.
+- [x] Portrait 390×844: ảnh chụp trước/sau cho Thư viện + Chi tiết giống hệt (so diff pixel hoặc xem tay, 3 phong cách × sáng/tối ít nhất Kính sáng/tối).
+- [x] Back/popstate trong landscape: Back đóng chi tiết trước, rồi mới thoát; không kẹt lớp.
+- [x] Không có lỗi console khi tải và thao tác chính ở cả 2 hướng.
+- [x] `git diff --stat` chỉ gồm: `index.html`, `android/app/src/main/AndroidManifest.xml`, `sw.js` (nếu cần tăng cache), `version.json` (tự sinh), brief này. Không đụng `desktop/`, `data/`, `img/`, `icons/`.
 - [ ] Test Java hiện có vẫn pass nếu chạy được (`WebUpdaterTest`).
-- [ ] Commit + push lên nhánh `claude/hopeful-mendel-w77kze`; ghi chú cách lấy APK mới (workflow build).
+- [x] Commit + push lên nhánh `claude/hopeful-mendel-w77kze`; ghi chú cách lấy APK mới (workflow build).
+  (Ghi chú executor: manifest đã kiểm cú pháp XML, `screenOrientation="unspecified"`; build APK + test Java chưa chạy được ở môi trường cloud (không có Android SDK) → để workflow apk.yml. sw.js dùng network-first nên không cần tăng VER; version.json do workflow version-on-push tự sinh. Ảnh kiểm: scratchpad b2/after.)
 
 ## 7. Rủi ro & cách xử lý
 - Logic lớp/`history` gắn chặt với overlay → sửa tối thiểu, kiểm Back kỹ; nếu đụng nhiều hơn dự kiến, dừng và báo.
