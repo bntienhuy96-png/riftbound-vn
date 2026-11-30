@@ -324,6 +324,8 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-info .sc-camb em{font-style:normal}
 .sc-grow{flex:1 1 0;min-height:0;pointer-events:none}
 .sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
+.sc-dbg{margin:6px 0 0;padding:6px 10px;border-radius:12px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:30vh;overflow:auto;pointer-events:auto;user-select:text;color:#fff}
+.sc-dbg[hidden]{display:none}
 .sc-msg:empty{display:none}
 .sc-msg.err{background:var(--danger-bg);color:var(--on-danger)}
 .sc-panel{background:var(--surface);color:var(--text);border-radius:var(--radius-lg);padding:10px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
@@ -925,6 +927,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
     </div>
     <div class="sc-info"><span class="sc-dark" id="scTarget"></span><span class="sc-dark" id="scCnt"></span><button type="button" id="scCam" class="sc-camb sc-dark" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M9.2 11.6a3 3 0 0 1 5.2-.9M14.8 13.4a3 3 0 0 1-5.2.9"/><path d="M14.6 9.6l-.2 1.2-1.2-.2M9.4 15.4l.2-1.2 1.2.2"/></svg><em id="scCamN"></em></button></div>
     <div class="sc-msg" id="scMsg" role="status" aria-live="polite"></div>
+    <pre class="sc-dbg sc-dark" id="scDbg" hidden></pre>
     <div class="sc-grow"></div>
     <div class="sc-panel" id="scPanel" hidden></div>
     <div class="sc-recent" id="scRecent" aria-live="off"></div>
@@ -2401,7 +2404,8 @@ const SC_PASS = {
   name: { x: 0, y: 0.45, w: 1, h: 0.40, dw: 900, psm: "6" },      // dải chứa tên thẻ (thanh tên nằm khoảng 55-75% chiều cao)
   foot: { x: 0, y: 0.90, w: 0.58, h: 0.10, dw: 1000, psm: "6" },  // chân thẻ, bên trái: "RAD • 002/167 • EN"
   all:  { x: 0, y: 0, w: 1, h: 1, dw: 640, psm: "11" },           // dự phòng: cả khung, chữ rời rạc
-  foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" }
+  foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" },
+  full: { x: 0, y: 0, w: 1, h: 1, dw: 1600, psm: "11" }           // dự phòng cuối: TOÀN khung hình camera (thẻ to/nhỏ hơn khung ngắm, camera góc rộng/tele)
 };
 const SC = {
   open: false, kind: "add", q: "", deckId: "", deckName: "", tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
@@ -2668,8 +2672,30 @@ async function scCycle(tok){
     tx.name += "\n" + await scOcr(reg, SC_PASS.all); tx.code += "\n" + await scOcr(reg, SC_PASS.foot2);
     d = SL.decide(SC.ix, tx);
   }
+  if (d.status !== "sure" && tok === SC.tok) {                  // vẫn chưa chắc → đọc TOÀN khung hình (thẻ không khớp khung ngắm, vd camera 2 góc rộng/tele)
+    const v = $("scVid"), full = { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+    if (full.w > 40 && full.h > 40) { const ft = await scOcr(full, SC_PASS.full); tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx); }
+  }
+  SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
   if (tok === SC.tok && SC.open) scHandle(d, Date.now());
 }
+/* ---- chẩn đoán (bật/tắt: chạm 3 lần liên tiếp vào dòng hướng dẫn) — để gửi ảnh chụp khi nhận diện không ra ---- */
+function scDbgPaint(){
+  const el = $("scDbg"); if (!el || el.hidden) return;
+  const v = $("scVid"), tr = SC.track, L = [];
+  let st = {}; try { st = (tr && tr.getSettings()) || {}; } catch (e) {}
+  const lab = (SC.devs && SC.devs[SC.camIdx] && SC.devs[SC.camIdx].label) || "";
+  L.push("video " + v.videoWidth + "x" + v.videoHeight + " · track " + (st.width || "?") + "x" + (st.height || "?") + "@" + (st.frameRate ? Math.round(st.frameRate) : "?") + " · zoom " + (st.zoom || 1));
+  L.push("camera " + (SC.camIdx + 1) + "/" + ((SC.devs && SC.devs.length) || 0) + " " + lab + " · focus " + (st.focusMode || "?") + " · nét " + (SC.sharp ? (+SC.sharp).toFixed(3) : "-"));
+  const D = SC.dbg;
+  if (D) {
+    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · kết quả " + (D.d ? D.d.status : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
+    L.push("TÊN: " + String(D.tx.name || "").replace(/\s+/g, " ").trim().slice(0, 160));
+    L.push("MÃ: " + String(D.tx.code || "").replace(/\s+/g, " ").trim().slice(0, 120));
+  } else L.push("(chưa có lượt OCR nào)");
+  el.textContent = L.join("\n");
+}
+(function(){ let n = 0, t0 = 0; $("scMsg").addEventListener("click", () => { const now = Date.now(); n = now - t0 < 1200 ? n + 1 : 1; t0 = now; if (n >= 3) { n = 0; SC.dbgOn = !SC.dbgOn; $("scDbg").hidden = !SC.dbgOn; if (SC.dbgOn) scDbgPaint(); } }); })();
 async function scLoop(tok){
   while (tok === SC.tok && SC.open) {
     const t0 = performance.now();
