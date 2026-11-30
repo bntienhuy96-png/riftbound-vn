@@ -7,19 +7,20 @@ Style "Kính" (mica) hiện có viền sáng dày: `--glass-bw:1px` (viền) c�
 ## 2. Scope
 ### In scope
 - Style Kính (`html[data-style=glass]`), sáng và tối, ở `index.html` (mobile/APK) và `desktop/index.html`.
-- Giảm `--glass-bw` từ 1px xuống 0.5px (hairline, dùng cùng `--hair` của app).
-- Giảm highlight mép trên: `inset 0 1px 0 …` → `inset 0 .5px 0 …` ở các token `--glass-hi` của style Kính (sáng + tối).
-- Giữ nguyên màu/độ trong suốt của viền (không đổi alpha) để chỉ đổi độ dày; nếu trên máy DPR thấp 0.5px bị mất nét thì dùng 0.75px.
+- **Phương án C đã chọn (mockup `mockup3`)**: viền kính 0.5px thật + vạch sáng mép trên 0.5px sáng hơn viền.
+- Cách làm: Chrome/WebView làm tròn `border` < 1px lên 1px nên KHÔNG dùng `border:.5px`. Với các phần tử kính (`.glass`, `.gback/.gpill::before`, ô tìm kiếm Bulk/Keyword, `.detail .dinfo/.sec` và tương đương ở desktop) đặt `border-width:0` và vẽ bằng `box-shadow` inset:
+  `inset 0 0 0 .5px rgba(255,255,255,RING), inset 0 .5px 0 rgba(255,255,255,TOP), var(--glass-shadow)`
+  với RING/TOP = 0.5/1.0 (sáng), 0.16/0.7 (tối). Cấu hình qua token (ví dụ `--glass-ring`, `--glass-top`) để chỉnh một chỗ.
+- Giữ nguyên blur, nền, bóng ngoài, bo góc.
 
 ### Out of scope
-- Hextech, Linear; màu nền, blur, bóng, bo góc, grain.
-- Viền thường (`--line`) của các style không phải kính.
+- Hextech, Linear; màu nền, blur, grain; viền thường (`--line`) của style khác.
 - `data/`, `img/`, `icons/`, `android/`.
 
 ## 3. Quyết định đã chốt
-1. Chỉ đổi độ dày, không đổi màu/alpha (người dùng chỉ nói "dày").
-2. Sửa ở token (`--glass-bw`, `--glass-hi`) để mọi thành phần mica đổi cùng lúc, không sửa từng selector.
-3. Áp cả mobile và desktop để hai bản nhất quán.
+1. Phương án C (người dùng chọn): top sáng/1.0 và tối/0.7, viền quanh sáng/0.5 và tối/0.16.
+2. Dùng inset box-shadow thay `border` để đạt 0.5px thật trên mọi WebView.
+3. Áp cả mobile và desktop để nhất quán.
 
 ## 4. Phương án đã loại
 - Giảm alpha viền: loại vì làm viền mờ chứ không mỏng.
@@ -29,14 +30,15 @@ Style "Kính" (mica) hiện có viền sáng dày: `--glass-bw:1px` (viền) c�
 Không đổi gì khác ngoài các token trên; giữ phong cách code hiện tại.
 
 ## 6. Definition of Done
-- [ ] `--glass-bw` ở style Kính = .5px (hoặc .75px nếu .5px mất nét) trong cả 2 file; mọi `--glass-hi` style Kính dùng mép trên ≤ .5px.
+- [ ] Các phần tử kính trong cả 2 file dùng viền inset-shadow .5px + vạch top .5px theo C; không còn `border:1px` kính.
 - [ ] Ảnh chụp Playwright trước/sau (Thư viện, Chi tiết thẻ, tab bar, ô tìm kiếm) ở Kính sáng + Kính tối, mobile 390×844 và desktop 1440×900: viền thấy mỏng hơn rõ rệt, không mất viền.
 - [ ] Hextech và Linear không đổi (so ảnh chụp).
 - [ ] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html` (+ `version.json`/`sw.js` nếu quy trình yêu cầu).
 - [ ] Không lỗi console.
 
 ## 7. Rủi ro
-- Viền .5px có thể gần như biến mất trên màn DPR 1 → dùng .75px làm dự phòng.
+- Màn DPR 1: .5px có thể mất nét → chấp nhận (hairline), hoặc nâng alpha viền.
+- Bỏ `border` làm nội dung lệch 1px → chấp nhận, kiểm bằng ảnh chụp không vỡ bố cục.
 
 ## 8. Hướng dẫn cho executor
 - Chỉ sửa 2 file HTML ở các token nêu trên; gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.

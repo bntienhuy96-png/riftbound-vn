@@ -10,7 +10,7 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
 - Mở khóa xoay trong APK (bỏ `screenOrientation=portrait`; dùng `fullSensor`/`unspecified` theo cảm biến), WebView không bị tạo lại khi xoay (đã có `configChanges`).
 - CSS `@media (orientation: landscape)` (+ điều kiện chiều rộng đủ) trong `index.html` cho màn Thư viện:
   - Chưa chọn thẻ: danh sách full ngang như hiện tại, lưới nhiều cột hơn theo `auto-fill`.
-  - Chọn thẻ: danh sách thu về ~55-60% bên trái, chi tiết thẻ hiện bên phải (~40-45%) — dùng lại chính nội dung `#dBody` + thanh `dbar` hiện có.
+  - Chọn thẻ: danh sách thu về ~42% bên trái, khung chi tiết ~58% bên phải. **Trong khung phải chia đôi: ảnh thẻ ở trái (~38%), bản dịch/thông tin/giá ở phải (cuộn độc lập)** — dùng lại nội dung `#dBody` + thanh `dbar` hiện có (quyết định của người dùng: phương án B).
   - Bỏ chọn (nút đóng/quay lại, hoặc chạm lại thẻ đang chọn): chi tiết ẩn, danh sách trở lại full.
   - Nút trước/sau (dPrev/dNext) vẫn dùng được trong khung phải; chọn thẻ khác thì khung phải cập nhật tại chỗ (không chồng lớp).
 - Xoay máy khi đang mở chi tiết: dọc ⇄ ngang giữ nguyên thẻ đang xem, không mất vị trí cuộn/tìm kiếm/lọc.
@@ -32,6 +32,7 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
 3. Tái sử dụng DOM `#detail` / `#dBody` (đổi từ lớp toàn màn hình thành khung cạnh phải bằng CSS ở landscape), thay vì viết lại — giảm rủi ro và giữ nguyên nội dung/kiểu chi tiết mobile.
 4. Lịch sử (back): ở landscape, chọn thẻ không đẩy lớp chồng; nút Back hệ thống đóng chi tiết (quay về danh sách full) rồi mới thoát. Cần sửa logic `openLayer/popstate` tối thiểu.
 5. Bỏ chọn: nút ✕/quay lại ở đầu khung phải + chạm lại thẻ đang chọn.
+7. Khung chi tiết ngang: lưới 2 cột trong `#dBody` (ảnh | `.body`), mỗi cột `overflow-y:auto`; `dbar` (Vào deck/Vào bulk) chỉ nằm dưới cột chữ; chú thích bản in (`figcaption`) nằm dưới ảnh, không chồng lên ảnh; khoảng trống trên đầu khung giảm để thấy nhiều nội dung hơn. Mockup tham chiếu: `briefs/2026-11-30-landscape-split/mockup/*-2-da-chon-B.png` (bản mockup chỉ là CSS tạm, còn thô: caption chồng ảnh, dbar đè chữ — executor phải sửa các lỗi này).
 6. APK: `android:screenOrientation="unspecified"` (hoặc bỏ thuộc tính) để tôn trọng cài đặt tự xoay của hệ thống; người dùng khóa xoay thì vẫn ở dọc.
 
 ## 4. Phương án đã cân nhắc nhưng loại
@@ -49,6 +50,7 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
 - [ ] Mô phỏng bằng Playwright (viewport 800×360 và 915×412 landscape, 390×844 portrait): ảnh chụp cho thấy
   - [ ] Landscape, chưa chọn: lưới full ngang, nhiều cột hơn dọc.
   - [ ] Landscape, đã chọn thẻ: danh sách trái + chi tiết phải, cả hai cuộn độc lập, không chồng/che nhau, tab bar không che nội dung.
+  - [ ] Khung phải: ảnh thẻ trái + bản dịch phải cùng thấy, cuộn độc lập; không có phần tử đè lên chữ/ảnh (caption, dbar).
   - [ ] Bỏ chọn (✕ và chạm lại thẻ): trở về full.
   - [ ] Đổi thẻ trong khi đang mở: khung phải cập nhật tại chỗ; prev/next hoạt động.
   - [ ] Xoay từ landscape-đang-chọn sang portrait: hiện chi tiết toàn màn như hiện tại (đúng thẻ); xoay ngược lại: về chia đôi.
