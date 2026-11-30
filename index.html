@@ -292,6 +292,13 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-vf{position:relative;aspect-ratio:63/88;width:min(78vw,calc((100dvh - 414px - var(--safeT) - var(--safeB)) * 63 / 88));border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.9)}
 .sc-vf.hit{border-color:var(--success)}
 .sc-ring{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35);animation:scRing .9s ease-out forwards;z-index:3}
+.sc-ctl{position:absolute;pointer-events:auto}
+.sc-zoom{top:100%;left:50%;margin-top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:44px;padding:0 2px;border-radius:var(--radius-pill);white-space:nowrap}
+.sc-zoom[hidden]{display:none}
+.sc-zoom button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.sc-zoom .sc-zrw{width:112px;height:44px;display:flex;align-items:center}
+.sc-zoom input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:#fff;touch-action:none}
+.sc-zoom b{flex:none;min-width:40px;padding-right:8px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 @keyframes scRing{0%{transform:scale(1.5);opacity:.2}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.92);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sc-ring{animation:scRingF .9s linear forwards}@keyframes scRingF{0%,80%{opacity:1}100%{opacity:0}}}
 .sc-vf i{position:absolute;width:22px;height:22px;border:3px solid #fff;opacity:.95}
@@ -310,7 +317,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-top .sc-snd[aria-pressed=false]{opacity:.55}
 .sc-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
 .sc-info span{padding:5px 12px;border-radius:var(--radius-pill)}
-.sc-grow{flex:1 1 0;min-height:0}
+.sc-grow{flex:1 1 0;min-height:0;pointer-events:none}
 .sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
 .sc-msg:empty{display:none}
 .sc-msg.err{background:var(--danger-bg);color:var(--on-danger)}
@@ -342,6 +349,10 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
   .sc-vf{width:min(40vw,calc((100dvh - 28px - var(--safeT) - var(--safeB)) * 63 / 88))}
   .sc-side{left:auto;width:min(44vw,330px);padding-right:calc(12px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);overflow-y:auto}
   .sc-grow{display:none}
+  .sc-zoom{top:50%;left:auto;right:100%;margin:0 10px 0 0;transform:translateY(-50%);flex-direction:column;height:auto;width:44px;padding:2px 0;border-radius:22px}
+  .sc-zoom .sc-zrw{width:44px;height:112px;position:relative}
+  .sc-zoom input[type=range]{position:absolute;left:50%;top:50%;width:112px;margin:-22px 0 0 -56px;transform:rotate(-90deg)}
+  .sc-zoom b{min-width:0;padding:0 0 4px;font-size:12px}
   .sc-msg{align-self:stretch;max-width:none}
   .scan.pn .sc-msg{display:none}
 }
@@ -896,7 +907,9 @@ html[data-style=hextech] .bn{color:var(--danger)}
 <!-- lớp quét thẻ bằng camera (v7.3): OCR chạy trong máy, không gửi ảnh đi đâu -->
 <div class="scan" id="scan" hidden role="dialog" aria-modal="true" aria-labelledby="scTitle">
   <video id="scVid" playsinline muted autoplay></video>
-  <div class="sc-stage"><div class="sc-vf" id="scVf"><i></i><i></i><i></i><i></i></div></div>
+  <div class="sc-stage"><div class="sc-vf" id="scVf"><i></i><i></i><i></i><i></i>
+    <div class="sc-ctl sc-zoom sc-dark" id="scZoom" role="group" hidden><button type="button" id="scZm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><div class="sc-zrw"><input type="range" id="scZr" min="1" max="2" step="0.1" value="1"></div><button type="button" id="scZp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button><b id="scZv" aria-live="off">1×</b></div>
+  </div></div>
   <div class="sc-side">
     <h2 id="scTitle" class="sr" data-i18n="sc.title">Quét thẻ</h2>
     <div class="sc-top">
@@ -1046,6 +1059,7 @@ vi: {
   "sc.denied":"Chưa được cấp quyền camera. Hãy bật quyền Camera cho ứng dụng trong Cài đặt của máy rồi mở lại. Bulk vẫn dùng bình thường.","sc.nocam":"Không tìm thấy camera trên thiết bị này.","sc.camErr":"Không mở được camera: {0}",
   "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
   "sh.value":"Giá trị bulk chung",
+  "sc.zoomOut":"Thu nhỏ","sc.zoomIn":"Phóng to","sc.zoom":"Zoom",
   "sc.findBtn":"Quét thẻ để tìm","sc.findTitle":"Quét để tìm",
   "sc.deckBtn":"Quét thẻ vào deck","sc.to.deck":"Vào deck: {0}","sc.foundD":"Nhận ra thẻ — thêm vào deck?","sc.deckGone":"Không tìm thấy deck này.",
   "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Không rõ",
@@ -1127,6 +1141,7 @@ en: {
   "sc.denied":"Camera permission was not granted. Turn on Camera access for this app in your device settings and reopen. Bulk still works as usual.","sc.nocam":"No camera was found on this device.","sc.camErr":"Could not open the camera: {0}",
   "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
   "sh.value":"Shared bulk value",
+  "sc.zoomOut":"Zoom out","sc.zoomIn":"Zoom in","sc.zoom":"Zoom",
   "sc.findBtn":"Scan a card to search","sc.findTitle":"Scan to search",
   "sc.deckBtn":"Scan cards into deck","sc.to.deck":"To deck: {0}","sc.foundD":"Card found — add to deck?","sc.deckGone":"This deck was not found.",
   "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Unknown",
@@ -2414,7 +2429,7 @@ function scKillWorker(){                                          // gỡ worker
   if (f) f.then(done, done); else done();
 }
 function scStopCam(){
-  clearTimeout(SC.focT); clearTimeout(SC.ringT); SC.track = null; SC.caps = {}; SC.poi = false;
+  clearTimeout(SC.focT); clearTimeout(SC.ringT); SC.track = null; SC.caps = {}; SC.poi = false; SC.zr = null; SC.zBusy = false; SC.zWant = null; $("scZoom").hidden = true;
   const ring = document.querySelector("#scan .sc-ring"); if (ring) ring.remove();
   const st = SC.stream; SC.stream = null;
   if (st) st.getTracks().forEach(x => { try { x.stop(); } catch (e) {} });
@@ -2451,6 +2466,34 @@ $("scan").addEventListener("click", e => {                        // chạm vùn
   if (!SC.open || e.target.closest("button,input,#scPanel,.sc-ctl,.sc-recent,.sc-info,.sc-msg,.sc-top")) return;
   scTapFocus(e.clientX, e.clientY);
 });
+/* ---- zoom: nút −/+ + thanh trượt theo capabilities.zoom {min,max,step}; nhớ lựa chọn (rb_sczoom); máy không hỗ trợ thì ẩn ---- */
+function scZoomInit(){
+  const z = SC.caps.zoom, box = $("scZoom");
+  SC.zr = null; SC.zBusy = false; SC.zWant = null;
+  if (!z || !isFinite(z.min) || !isFinite(z.max) || !(z.max > z.min)) { box.hidden = true; return; }
+  SC.zr = { min: +z.min, max: +z.max, step: z.step > 0 ? +z.step : 0.1 };
+  const r = $("scZr"); r.min = SC.zr.min; r.max = SC.zr.max; r.step = SC.zr.step;
+  const sv = parseFloat(store.get("rb_sczoom", ""));
+  box.hidden = false; scZoomSet(isFinite(sv) ? sv : 1, true, isFinite(sv));
+}
+function scZoomSet(v, init, apply){
+  const zr = SC.zr; if (!zr) return;
+  v = Math.min(zr.max, Math.max(zr.min, +v));
+  v = zr.min + Math.round((v - zr.min) / zr.step) * zr.step;       // bám theo bước của thiết bị
+  v = Math.round(Math.min(zr.max, Math.max(zr.min, v)) * 1000) / 1000;
+  if (!init && v === SC.zv) return;                               // không đổi: khỏi gọi lại
+  SC.zv = v; $("scZr").value = v; $("scZv").textContent = (Math.round(v * 100) / 100) + "×";
+  if (!init) store.set("rb_sczoom", String(v));
+  if (!init || apply) scZoomApply(v);
+}
+function scZoomApply(v){                                          // gộp các lần kéo thanh trượt: luôn áp giá trị mới nhất, không chồng lời gọi
+  SC.zWant = v; if (SC.zBusy) return; SC.zBusy = true;
+  const go = () => { const w = SC.zWant; SC.zWant = null; scApply({ zoom: w }).then(() => { if (SC.zWant != null && SC.zWant !== w) go(); else SC.zBusy = false; }); };
+  go();
+}
+$("scZm").onclick = () => { if (SC.zr) scZoomSet(SC.zv - SC.zr.step); };
+$("scZp").onclick = () => { if (SC.zr) scZoomSet(SC.zv + SC.zr.step); };
+$("scZr").oninput = e => scZoomSet(e.target.value);
 const scErrText = e => {
   const n = (e && e.name) || "";
   if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return t("sc.denied");
@@ -2497,7 +2540,7 @@ async function scanStart(){
   SC.track = stream.getVideoTracks()[0] || null; SC.caps = scTrackCaps(SC.track);
   let st = {}; try { st = SC.track.getSettings() || {}; } catch (e) {}
   SC.poi = "pointsOfInterest" in SC.caps || "pointsOfInterest" in st;     // máy có hỗ trợ chọn điểm lấy nét?
-  scFocusInit();
+  scFocusInit(); scZoomInit();
   scMsg(t("sc.loading"));
   try { await scLoadOcr(tok); }
   catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
@@ -2666,6 +2709,7 @@ function scPaint(){
   $("scTarget").textContent = fd || SC.kind === "deck" ? ttl : t(SC.to === "shared" ? "sc.to.shr" : "sc.to.priv");
   $("scCnt").textContent = t("sc.count", SC.added);
   $("scSnd").setAttribute("aria-pressed", String(SC.snd));
+  $("scZm").setAttribute("aria-label", t("sc.zoomOut")); $("scZp").setAttribute("aria-label", t("sc.zoomIn")); $("scZr").setAttribute("aria-label", t("sc.zoom")); $("scZoom").setAttribute("aria-label", t("sc.zoom"));
   const R = $("scRecent"); R.setAttribute("aria-label", t("sc.recent"));
   R.innerHTML = SC.recent.map(r => `<div><b>${esc(bulkName(r.k))}</b><em>+${r.n}</em></div>`).join("");
 }
