@@ -377,6 +377,25 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .vseg button{position:relative;flex:1;min-height:30px;height:30px;padding:0 14px;border-radius:var(--radius-pill);background:transparent;color:var(--text);font-size:14px;white-space:nowrap}
 .vseg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .vseg button.on{background:var(--seg-active);box-shadow:var(--shadow-sm);font-weight:600}
+/* dock dưới (v7.1): nút tròn tìm kiếm + pill Lưới/Danh sách, 2 viên kính riêng, nằm kế bên tab bar (ngang) hoặc ngay trên tab bar (dọc / chia đôi);
+   ô tìm kiếm trên đầu màn ẩn, bấm nút mới mở thành thanh nổi (body.sopen) */
+#dock{position:fixed;z-index:5;right:14px;bottom:calc(80px + var(--safeB));height:44px;display:flex;align-items:center;gap:8px;pointer-events:none}
+#dock[hidden]{display:none}
+#dock>*{pointer-events:auto}
+#dock .sbtn{position:relative;flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;color:var(--text)}
+#dock .sbtn.filtered::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+#dock .vseg{width:190px;height:44px}
+#dock .vseg button{height:38px;min-height:38px;padding:0}
+#dock .vseg button::after{top:-3px;bottom:-3px}
+body.dockon .view{padding-bottom:calc(138px + var(--safeB))}
+@media (min-width:640px) and (orientation:portrait){ #dock{right:max(14px,calc(50% - 260px))} }
+.view .search{display:none}
+body.sopen .view.on .search{display:block;position:absolute;left:12px;right:12px;top:calc(8px + var(--safeT));z-index:7}
+.view .search input{padding-right:44px}
+.view .search input::-webkit-search-cancel-button{display:none}   /* đã có nút ✕ đóng riêng */
+body.sopen :is(#fchips,.view.on .nb){visibility:hidden}   /* thanh tìm kiếm nổi che hàng chip */
+.sclose{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+.search .sclose svg{position:static;transform:none;color:inherit}
 /* biến thể viên thuốc của .seg (Deck: Danh sách/Lưới; Cài đặt: EN|VIE) */
 .seg.pill{border-radius:var(--radius-pill);padding:3px}
 .seg.pill button{border-radius:var(--radius-pill)}
@@ -634,7 +653,13 @@ html[data-style=hextech] .bn{color:var(--danger)}
   .vseg button{height:38px;min-height:38px;padding:0 18px}
   .vseg button::after{top:-3px;bottom:-3px}
   #kwList.kwg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-  .nav{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-width:none;margin:0;bottom:calc(10px + var(--safeB));height:56px;padding:4px;align-items:center}
+  /* tab bar thu lại (≤520px, bám trái), chừa chỗ cho nút tìm kiếm 56 + pill 200 + khe 8 + lề 12 bên phải */
+  .nav{left:calc(12px + env(safe-area-inset-left,0px));right:auto;width:min(520px,calc(100% - 36px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 264px));max-width:none;margin:0;bottom:calc(10px + var(--safeB));height:56px;padding:4px;align-items:center}
+  #dock{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + var(--safeB));height:56px}
+  #dock .sbtn{width:56px;height:56px}
+  #dock .vseg{width:200px;height:56px;padding:4px}
+  #dock .vseg button{height:48px;min-height:48px;font-size:15px}
+  body.dockon:not(.split) .view{padding-bottom:calc(84px + var(--safeB))}
   .nav button{min-height:46px;height:46px}
   /* nhiều cột khi đủ rộng: Cài đặt 2 cột; danh sách (deck/bulk/keyword) tự chia cột */
   #setPane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
@@ -642,7 +667,11 @@ html[data-style=hextech] .bn{color:var(--danger)}
   .vlist>*{background:var(--surface);border-radius:var(--radius);overflow:hidden;border-top:0}
   #kwList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:8px}
   body.split .app{width:50%;padding-right:0}
-  body.split .nav{left:calc(8px + env(safe-area-inset-left,0px));right:calc(50% + 8px);max-width:none;margin:0}
+  body.split .nav{left:calc(8px + env(safe-area-inset-left,0px));right:calc(50% + 8px);width:auto;max-width:none;margin:0}
+  body.split #dock{right:calc(50% + 8px);bottom:calc(76px + var(--safeB));height:44px}
+  body.split #dock .sbtn{width:44px;height:44px}
+  body.split #dock .vseg{width:190px;height:44px;padding:3px}
+  body.split #dock .vseg button{height:38px;min-height:38px;font-size:14px}
   body.split .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
   body.split .detail{left:50%;overflow:hidden;border-left:var(--hair) solid var(--line);padding-right:env(safe-area-inset-right,0px)}
   html[data-style] body.split .detail .top{padding:calc(4px + var(--safeT)) 8px 0}
@@ -664,8 +693,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view on" id="vLib">
     <header class="top float lhead" id="lhead">
       <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="q" placeholder="Tìm tên, mã, keyword…" data-i18n-ph="search.lib" autocomplete="off"></div>
-        <div class="vseg glass" data-vm role="group"></div></div>
+        <input type="search" id="q" placeholder="Tìm tên, mã, keyword…" data-i18n-ph="search.lib" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="chips" id="fchips"></div>
     </header>
     <div class="fpanel" id="fpanel" hidden>
@@ -700,8 +728,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vBulk">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1 data-i18n="bk.title">Bulk</h1><span class="r"></span></div>
-      <div class="sbar"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"></div><div class="vseg" data-vm role="group"></div></div>
+      <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     </header>
     <div class="pad">
       <div class="note" id="bkSum"></div>
@@ -716,8 +744,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vKw">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1 data-i18n="kw.title">Keyword</h1><span class="r"></span></div>
-      <div class="sbar"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="qk" placeholder="Tìm keyword…" data-i18n-ph="search.kw" autocomplete="off"></div><div class="vseg" data-vm role="group"></div></div>
+      <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="qk" placeholder="Tìm keyword…" data-i18n-ph="search.kw" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     </header>
     <div class="pad" id="kwList"></div>
   </section>
@@ -733,6 +761,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
     <button data-v="vKw"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span data-i18n="nav.kw">Keyword</span></button>
     <button data-v="vSet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span data-i18n="nav.set">Cài đặt</span></button>
   </nav>
+  <!-- dock dưới (v7.1): nút tìm kiếm + pill Lưới/Danh sách dùng chung cho Thư viện, Bulk, Keyword -->
+  <div id="dock" hidden><button type="button" id="sbtn" class="sbtn glass" aria-label="Tìm kiếm" data-i18n-al="search.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><div class="vseg glass" data-vm role="group"></div></div>
 </div>
 
 <!-- ---- lớp chi tiết + phóng to ---- -->
@@ -806,7 +836,7 @@ const LANG = window.RB_LANG === "en" ? "en" : "vi";
 const I18N = {
 vi: {
   "nav.lib":"Thư viện","nav.deck":"Deck","nav.bulk":"Bulk","nav.kw":"Keyword","nav.set":"Cài đặt",
-  "search.lib":"Tìm tên, mã, keyword…","search.bulk":"Tìm trong bulk…","search.kw":"Tìm keyword…",
+  "search.lib":"Tìm tên, mã, keyword…","search.bulk":"Tìm trong bulk…","search.kw":"Tìm keyword…","search.open":"Tìm kiếm","search.close":"Đóng tìm kiếm",
   "f.set":"Set","f.dom":"Miền","f.type":"Loại","f.ver":"Phiên bản","f.base":"Thẻ gốc","f.var":"Biến thể","f.all":"Tất cả",
   "f.anySet":"Mọi set","f.anyDom":"Mọi miền","f.anyType":"Mọi loại","f.banOnly":"Chỉ thẻ bị cấm ({0})","f.banned":"Bị cấm","f.btn":"Lọc ▾",
   "cnt":"{0} thẻ",
@@ -863,7 +893,7 @@ vi: {
 },
 en: {
   "nav.lib":"Library","nav.deck":"Decks","nav.bulk":"Bulk","nav.kw":"Keywords","nav.set":"Settings",
-  "search.lib":"Search name, code, keyword…","search.bulk":"Search bulk…","search.kw":"Search keywords…",
+  "search.lib":"Search name, code, keyword…","search.bulk":"Search bulk…","search.kw":"Search keywords…","search.open":"Search","search.close":"Close search",
   "f.set":"Set","f.dom":"Domain","f.type":"Type","f.ver":"Version","f.base":"Base cards","f.var":"Variants","f.all":"All",
   "f.anySet":"All sets","f.anyDom":"All domains","f.anyType":"All types","f.banOnly":"Banned cards only ({0})","f.banned":"Banned","f.btn":"Filter ▾",
   "cnt":"{0} cards","cnt1":"{0} card",
@@ -1080,7 +1110,7 @@ function openLayer(name){ LAYERS.push(name); history.pushState({ l: LAYERS.lengt
 /* màn ngang: chi tiết mở từ Thư viện hiện thành khung phải cạnh danh sách (body.split); dọc / mở từ Deck, Bulk… vẫn là lớp toàn màn hình */
 const LAND = window.matchMedia("(orientation: landscape) and (min-width: 600px)");
 let detailFromLib = false;
-function syncSplit(){ document.body.classList.toggle("split", LAND.matches && !$("detail").hidden && detailFromLib); }
+function syncSplit(){ document.body.classList.toggle("split", LAND.matches && !$("detail").hidden && detailFromLib); syncDock(); }
 LAND.addEventListener("change", syncSplit);
 window.addEventListener("popstate", () => {
   const top = LAYERS.pop();
@@ -1095,12 +1125,39 @@ function showView(id){
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
   if (id === "vSet") drawSettings();
   if (id === "vBulk") drawBulk();
+  document.body.classList.remove("sopen"); syncDock();                  // đổi màn: đóng thanh tìm kiếm, dock theo màn mới
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => {
   if (document.body.classList.contains("split")) history.back();       // chia đôi: đổi tab thì đóng khung chi tiết trước
   if (b.classList.contains("on")) { $(b.dataset.v).scrollTo({ top: 0, behavior: "smooth" }); return; }   // bấm lại tab đang mở → lên đầu trang
   showView(b.dataset.v);
 });
+/* dock (v7.1): chỉ hiện ở Thư viện/Bulk/Keyword và khi không có chi tiết toàn màn (chia đôi vẫn hiện, nằm nửa trái).
+   Nút 🔍 mở thanh tìm kiếm nổi; ô đang có chữ → nút hiện chấm "đang lọc" (thanh vẫn đóng được) */
+const SEARCH_ID = { vLib: "q", vBulk: "qb", vKw: "qk" };
+const curSearch = () => { const v = document.querySelector(".view.on"); return v && SEARCH_ID[v.id]; };
+function syncDock(){
+  const id = curSearch(), body = document.body;
+  const on = !!id && ($("detail").hidden || body.classList.contains("split"));
+  body.classList.toggle("dockon", on);
+  $("dock").hidden = !on || body.classList.contains("sopen");
+  $("sbtn").classList.toggle("filtered", !!id && $(id).value.trim() !== "");
+}
+function searchOpen(open){
+  const id = curSearch();
+  if (open && !id) return;
+  document.body.classList.toggle("sopen", !!open);
+  if (open) { filterOpen(false); $(id).focus(); }
+  else if (document.activeElement && document.activeElement.matches("#q,#qb,#qk")) document.activeElement.blur();
+  syncDock();
+}
+$("sbtn").onclick = () => searchOpen(true);
+document.querySelectorAll(".sclose").forEach(b => b.onclick = () => searchOpen(false));
+document.querySelectorAll("#q,#qb,#qk").forEach(i => {
+  i.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); searchOpen(false); } });   // Esc/Enter chỉ đóng thanh, giữ chữ
+  i.addEventListener("input", syncDock);
+});
+document.addEventListener("pointerdown", e => { if (document.body.classList.contains("sopen") && !e.target.closest(".search,#sbtn")) searchOpen(false); });
 let toastT;
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2400); }
 let sheetHandler = null;
@@ -1846,7 +1903,7 @@ async function apkCheck(){
 /* =========================================================
    12. KHỞI ĐỘNG
    ========================================================= */
-paintVseg(); drawFilters(); drawGrid(); drawKw(); drawBulk();
+paintVseg(); drawFilters(); drawGrid(); drawKw(); drawBulk(); syncDock();
 deckShow("list");
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js");
 setTimeout(trimCache, 3000);

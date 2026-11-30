@@ -32,15 +32,15 @@ Sau bản full-width, ở màn ngang tab bar bị quá dài và thanh Lưới/Da
 - Dùng `env(safe-area-inset-*)`.
 
 ## 6. Definition of Done
-- [ ] Màn ngang 844×390 và 915×412, Thư viện/Bulk/Keyword chưa chia đôi: tab bar rộng ≤520px, bám trái; nút 🔍 và pill nằm cùng hàng với tab bar, bên phải; tab bar, nút 🔍, pill cùng cao 56px và cùng cách đáy 10px (±1px); không phần tử nào đè nhau (đo `getBoundingClientRect`).
-- [ ] Màn ngang chia đôi: nhóm 🔍 + pill nằm trong nửa trái, ngay trên tab bar, không đè chi tiết bên phải; hàng nút đáy (tab bar, Vào deck, Vào bulk) vẫn 56px/10px.
-- [ ] Màn dọc 390×844: nhóm 🔍 + pill căn phải ngay trên tab bar (cao 44px, cách 10px), không che nội dung quan trọng; tab bar giữ như bản gốc.
-- [ ] Ô tìm kiếm phía trên không còn hiện ở Thư viện/Bulk/Keyword; bấm 🔍 mở thanh tìm kiếm, gõ chữ lọc đúng như trước, đóng được; trạng thái "đang lọc" được báo; `#q/#qb/#qk` vẫn hoạt động.
-- [ ] Pill Lưới/Danh sách ở dock hoạt động và đồng bộ 3 màn, lưu qua tải lại; không còn pill trùng trong header; Deck không bị ảnh hưởng.
-- [ ] Deck, Cài đặt, chi tiết toàn màn: không hiện dock.
-- [ ] Ảnh chụp Playwright: Thư viện, Bulk, Keyword × (ngang, chia đôi, dọc) × (sáng, tối) ở style Kính (và Linear: chụp 1 màn kiểm).
-- [ ] Không lỗi console; tab bar vẫn chuyển màn được; chia đôi, Back, xoay vẫn đúng.
-- [ ] `git diff --stat` chỉ gồm `index.html` + brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] Màn ngang 844×390 và 915×412, Thư viện/Bulk/Keyword chưa chia đôi: tab bar rộng ≤520px, bám trái; nút 🔍 và pill nằm cùng hàng với tab bar, bên phải; tab bar, nút 🔍, pill cùng cao 56px và cùng cách đáy 10px (±1px); không phần tử nào đè nhau (đo `getBoundingClientRect`).
+- [x] Màn ngang chia đôi: nhóm 🔍 + pill nằm trong nửa trái, ngay trên tab bar, không đè chi tiết bên phải; hàng nút đáy (tab bar, Vào deck, Vào bulk) vẫn 56px/10px.
+- [x] Màn dọc 390×844: nhóm 🔍 + pill căn phải ngay trên tab bar (cao 44px, cách 10px), không che nội dung quan trọng; tab bar giữ như bản gốc.
+- [x] Ô tìm kiếm phía trên không còn hiện ở Thư viện/Bulk/Keyword; bấm 🔍 mở thanh tìm kiếm, gõ chữ lọc đúng như trước, đóng được; trạng thái "đang lọc" được báo; `#q/#qb/#qk` vẫn hoạt động.
+- [x] Pill Lưới/Danh sách ở dock hoạt động và đồng bộ 3 màn, lưu qua tải lại; không còn pill trùng trong header; Deck không bị ảnh hưởng.
+- [x] Deck, Cài đặt, chi tiết toàn màn: không hiện dock.
+- [x] Ảnh chụp Playwright: Thư viện, Bulk, Keyword × (ngang, chia đôi, dọc) × (sáng, tối) ở style Kính (và Linear: chụp 1 màn kiểm).
+- [x] Không lỗi console; tab bar vẫn chuyển màn được; chia đôi, Back, xoay vẫn đúng.
+- [x] `git diff --stat` chỉ gồm `index.html` + brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Dock che hàng thẻ cuối: thêm `padding-bottom` cho danh sách (màn dọc cần chừa cho dock + tab bar).
