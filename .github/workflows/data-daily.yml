@@ -1,5 +1,5 @@
 name: Data daily
-# Mỗi ngày: đồng bộ dữ liệu từ repo gốc, sinh set mới (tiếng Anh), cập nhật giá, sinh data/index.json + version.json.
+# Mỗi ngày: đồng bộ dữ liệu từ repo gốc, sinh set mới (tiếng Anh), cập nhật giá, sinh chữ gốc tiếng Anh của thẻ (en_text.js), sinh data/index.json + version.json.
 on:
   schedule:
     - cron: '30 2 * * *'
@@ -57,6 +57,9 @@ jobs:
 
       - name: Cập nhật giá + tỷ giá
         run: python3 tools/fetch_prices.py
+
+      - name: Sinh chữ gốc tiếng Anh (en_text.js, cho ngôn ngữ EN)
+        run: python3 tools/fetch_en_text.py
 
       - name: Sinh data/index.json + version.json
         run: python3 tools/build_index.py

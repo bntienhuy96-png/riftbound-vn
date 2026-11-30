@@ -79,6 +79,8 @@ def main():
         print("LỖI: không có data/vi_*.js", file=sys.stderr)
         return 1
     index = {"vi": ["data/" + n for n in vi], "extra": "data/extra_cards.js", "prices": "data/prices.json"}
+    if os.path.isfile(os.path.join(C.DATA, "en_text.js")):  # chữ gốc tiếng Anh (ngôn ngữ EN) — tools/fetch_en_text.py
+        index["en"] = "data/en_text.js"
     C.write_atomic(os.path.join(C.DATA, "index.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     files = git_files() if args.from_git else disk_files()
