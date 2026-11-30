@@ -1,9 +1,10 @@
-# Decision Brief: Tổng giá trị bulk (Riêng + Chung) và nút camera "quét để tìm" trong thanh tìm kiếm
+# Decision Brief: Tổng giá trị bulk, camera "quét để tìm", và quét thẻ vào Deck (chia nhóm theo loại)
 Ngày: 2026-11-30 · Trạng thái: DRAFT
 
 ## 1. Bối cảnh & mục tiêu
 1. Bulk Riêng đã có khối "Giá trị bulk" (`#bkVal`, chỉ hiện khi đã tải giá và bulk có thẻ); bulk Chung (phòng Firestore) chưa có. Người dùng muốn thêm tổng giá trị cho bulk, nổi bật ở cả hai.
 2. Thanh tìm kiếm nổi (bấm nút 🔍 cạnh tab bar) cần một nút camera để quét thẻ rồi tìm thẻ đó.
+3. Tab Deck: cũng cần quét thẻ để thêm vào deck (nút 🔍 ở dock được thay bằng nút máy chụp hình), và deck hiển thị chia nhóm theo loại thẻ: Legend, Units, Gears, Spells…
 
 ## 2. Scope
 ### In scope (chỉ mobile `index.html`)
@@ -22,6 +23,13 @@ Ngày: 2026-11-30 · Trạng thái: DRAFT
 - Nút "Quét thẻ" ở tab Bulk (thêm vào bulk) giữ nguyên, không bị ảnh hưởng.
 - Đóng lớp quét bằng ✕/Back trả về thanh tìm kiếm đang mở, không mất chữ cũ.
 
+**C. Quét thẻ vào Deck + chia nhóm theo loại**
+- Ở tab **Deck**, khi đang **xem một deck** (màn xem deck, `dkView`), dock hiện nút **camera** (icon máy chụp hình) **thay cho nút 🔍** (Deck không có tìm kiếm). Ở danh sách deck và màn sửa deck: không hiện nút (giữ như hiện tại).
+- Bấm nút camera → lớp quét ở chế độ **"Quét vào deck"** (tiêu đề ghi tên deck), dùng lại lõi quét: hai chế độ **Tự thêm / Xác nhận**, chống trùng, ổn định ≥2 lượt, danh sách 5 thẻ vừa thêm, **Hoàn tác** (giảm 1 bản đúng thẻ vừa thêm; về 0 thì xóa dòng).
+- Mỗi thẻ quét được **+1 vào deck đang xem** bằng `deckAddText` (đã có; tự đặt đúng mục: Legend, MainDeck, Battlefields, Runes), lưu vào `rb_decks` và vẽ lại màn xem deck ngay; tăng số lượng nếu thẻ đã có.
+- **Chia nhóm theo loại thẻ** ở màn xem deck và bản xem trước khi sửa (`deckBody`): các mục hiển thị theo thứ tự **Legend, Champions (nếu có loại này), Units, Gears, Spells, Battlefields, Runes, Sideboard**; mỗi nhóm có tiêu đề và số lá; thẻ trong MainDeck được tách nhóm theo `card.type` (Unit → Units, Gear → Gears, Spell → Spells, …); thẻ không tìm thấy vào nhóm "Không rõ". Không đổi định dạng văn bản deck đã lưu, xuất .txt, hay cách nhập deck.
+- i18n vi + en cho tên nhóm và chuỗi mới.
+
 ### Out of scope
 - Desktop, Keyword, Java/APK (quyền camera đã có từ trước), dữ liệu giá/`data/`, `tools/`, workflow, luật Firestore, đổi cách tính giá.
 
@@ -36,7 +44,7 @@ Ngày: 2026-11-30 · Trạng thái: DRAFT
 - Nút camera ở Keyword: không liên quan thẻ.
 
 ## 5. Ràng buộc
-- Một file `index.html`, comment tiếng Việt; giữ nguyên dock, pill, chia đôi, bulk chung (Firestore), quét thêm vào bulk, EN/VIE, viền kính, ✕ xóa chữ.
+- Một file `index.html`, comment tiếng Việt; không đổi định dạng lưu deck (`rb_decks`); giữ nguyên dock, pill, chia đôi, bulk chung (Firestore), quét thêm vào bulk, EN/VIE, viền kính, ✕ xóa chữ.
 - Không thêm thư viện; không gọi mạng mới.
 
 ## 6. Definition of Done
@@ -48,6 +56,9 @@ Ngày: 2026-11-30 · Trạng thái: DRAFT
 - [ ] Mơ hồ → bảng chọn, chọn xong điền tên; từ chối camera → báo lỗi, ô tìm không đổi.
 - [ ] ✕ sau khi quét xóa chữ và giữ thanh mở (như hiện tại); chấm "đang lọc" bật.
 - [ ] Quét thêm vào bulk (Tự thêm/Xác nhận/Hoàn tác) vẫn chạy như cũ (kiểm lại nhanh).
+- [ ] Tab Deck, đang xem deck: dock hiện nút camera thay cho 🔍; danh sách deck/màn sửa không có nút.
+- [ ] Camera giả: quét một Unit, một Spell, một Gear, một Legend → vào đúng mục, số lượng đúng, màn xem deck cập nhật, `rb_decks` được lưu; quét lại cùng thẻ → +1; Hoàn tác đúng; ≥10 thẻ mẫu, báo tỉ lệ.
+- [ ] Màn xem deck và bản xem trước chia nhóm Legend / Units / Gears / Spells / Battlefields / Runes / Sideboard (chỉ nhóm có thẻ), tiêu đề + số lá đúng; deck mẫu ≥ 2 deck kiểm bằng tay; xuất .txt và nhập deck không đổi.
 - [ ] i18n vi + en (EN không lộ tiếng Việt ở khối mới và nút/tiêu đề quét tìm).
 - [ ] Ảnh chụp dọc, ngang, chia đôi, sáng/tối; không lỗi console; dock/pill/chia đôi/bulk chung không hỏng.
 - [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
