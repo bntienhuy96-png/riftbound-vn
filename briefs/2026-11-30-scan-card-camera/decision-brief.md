@@ -1,5 +1,5 @@
 # Decision Brief: Quét thẻ bằng camera để thêm vào bulk
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Người dùng muốn thêm thẻ vào bulk nhanh bằng cách mở camera và quét thẻ vật lý. Thẻ không có mã vạch, nên nhận diện bằng cách đọc chữ (tên thẻ ở trên và mã dạng `RAD • 002/167 • EN` ở dưới) ngay trên điện thoại (OCR), rồi khớp với danh sách thẻ trong app.
