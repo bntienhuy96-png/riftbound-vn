@@ -2560,6 +2560,8 @@ function scFind(k){
   SC.pending = true; SC.cand = { sig: "", n: 0 };               // dừng vòng quét trong lúc lớp đang đóng
   if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
   scBeep();
+  /* Thư viện mở sẵn với bộ lọc Set (mặc định RAD): quét thẻ set khác phải bỏ lọc set, nếu không ra "0 thẻ" */
+  if (SC.q === "q" && ST.set && c.set && ST.set !== c.set) { ST.set = ""; store.set("rb_set", ""); drawFilters(); }
   inp.value = c.name; inp.dispatchEvent(new Event("input", { bubbles: true }));
   history.back();
 }
