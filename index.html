@@ -384,6 +384,24 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .vrow .vseg{margin-left:auto;width:176px;height:40px}
 .vrow .vseg button{height:34px;min-height:34px;padding:0}
 .vrow .vseg button::after{top:-5px;bottom:-5px}
+/* pill Riêng | Chung (Bulk): bên trái hàng dưới tiêu đề; pill Lưới/Danh sách vẫn sát phải */
+.vrow .vseg.bkm{margin-left:0;width:auto;flex:0 1 auto;min-width:0}
+.vrow .vseg.bkm button{padding:0 16px}
+/* Bulk chung (phòng) */
+#bkPriv,.sh,#shRoom{display:flex;flex-direction:column;gap:14px}#shRoom[hidden]{display:none}
+.sh .lbl{font-size:13px;color:var(--text-2);line-height:1.5}
+.sh .pc{display:flex;flex-direction:column;gap:10px}
+.sh .in2{display:flex;gap:8px}.sh .in2 button{flex:none}
+.sh #shCodeIn{text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-mono)}
+.sh .rhead{display:flex;align-items:center;gap:8px}
+.sh .rhead .rc{flex:1;min-width:0;text-align:left;background:var(--surface);padding:6px 14px;display:flex;flex-direction:column;gap:0;line-height:1.3;color:var(--text)}
+.sh .rhead .rc b{font-family:var(--font-mono);font-size:20px;letter-spacing:.08em;color:var(--accent-text)}
+.sh .rhead .rc small{font-size:12px;color:var(--text-2);font-weight:400}
+.sh .stat{font-size:13px;color:var(--text-2)}
+.sh .stat.warn{color:var(--warn-text)}
+.shlog .le{padding:9px 14px;font-size:14px;line-height:1.45}
+.shlog .le small{color:var(--text-2);font-size:12.5px}
+.shlog h3{margin:0;padding:10px 14px 6px;font-size:13px;font-weight:600;color:var(--text-2)}
 .vrow>.chips{flex:1 1 auto;min-width:0;padding:0}
 .lhead .vrow{padding-top:8px}
 .top:not(.float) .vrow{margin-top:6px}
@@ -729,17 +747,40 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vBulk">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1 data-i18n="bk.title">Bulk</h1><span class="r"></span></div>
-      <div class="vrow"><div class="vseg glass" data-vm role="group"></div></div>
+      <div class="vrow"><div class="vseg glass bkm" id="bkMode" role="group"></div><div class="vseg glass" data-vm role="group"></div></div>
       <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     </header>
     <div class="pad">
+      <div id="bkPriv">
       <div class="note" id="bkSum"></div>
       <div class="pc bkval" id="bkVal" hidden></div>
       <div class="row2"><button id="bkExp" data-i18n="dk.exp">Xuất .txt</button><button id="bkShare" data-i18n="dk.shr" hidden>Chia sẻ</button><button id="bkImp" data-i18n="bk.imp">Nhập .txt</button></div>
       <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
       <div class="msg" id="bkMsg" hidden></div>
       <div class="group vlist" id="bkList"></div>
+      </div>
+      <!-- bulk chung theo phòng (Firestore) -->
+      <div class="sh" id="bkShr" hidden>
+        <div class="pc" id="shJoin">
+          <div class="lbl" data-i18n="sh.intro">Bulk chung</div>
+          <label class="lbl" for="shNick" data-i18n="sh.nick">Biệt danh</label>
+          <input type="text" id="shNick" maxlength="20" autocomplete="nickname" placeholder="Tên hiển thị" data-i18n-ph="sh.nickPh">
+          <button class="pri" id="shCreate" data-i18n="sh.create">Tạo phòng</button>
+          <div class="lbl" data-i18n="sh.or">hoặc</div>
+          <div class="in2"><input type="text" id="shCodeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã phòng" data-i18n-ph="sh.codePh"><button id="shGo" data-i18n="sh.go">Vào</button></div>
+        </div>
+        <div class="msg" id="shMsg" hidden></div>
+        <div id="shRoom" hidden>
+          <div class="rhead"><button class="rc" id="shCodeBtn" type="button"><small data-i18n="sh.tapCopy">Chạm để sao chép mã</small><b id="shCode"></b></button><button id="shLeave" class="dng" data-i18n="sh.leave">Rời phòng</button></div>
+          <div class="stat" id="shStat"></div>
+          <div class="row2"><button id="shExp" data-i18n="dk.exp">Xuất .txt</button><button id="shShare" data-i18n="dk.shr" hidden>Chia sẻ</button></div>
+          <button id="shCopyIn" data-i18n="sh.copyIn">Chép bulk riêng sang chung</button>
+          <div class="note" id="shSum"></div>
+          <div class="group vlist" id="shList"></div>
+          <div class="group shlog" id="shLog"></div>
+        </div>
+      </div>
     </div>
   </section>
   <!-- ---- keyword ---- -->
@@ -872,6 +913,19 @@ vi: {
   "bk.expEmpty":"Bulk đang trống, chưa có gì để xuất.","bk.shrEmpty":"Bulk đang trống, chưa có gì để chia sẻ.","bk.dl":"Đã tải file riftbound-bulk.txt.",
   "bk.readErr":"Không đọc được file.","bk.unk":"{0} dòng không tìm thấy thẻ, sẽ bỏ qua:","bk.noValid":"File không có thẻ hợp lệ, bulk giữ nguyên.",
   "bk.impTitle":"Nhập bulk","bk.impSub":"{0} thẻ hợp lệ trong \"{1}\"","bk.impSkip":" · {0} dòng bị bỏ qua",
+  "sh.mode.priv":"Riêng","sh.mode.shr":"Chung","sh.modeAria":"Loại bulk",
+  "sh.intro":"Bulk chung: mọi người trong phòng cùng xem và chỉnh một bulk, cập nhật tức thì.","sh.nick":"Biệt danh","sh.nickPh":"Tên hiển thị (tối đa 20 ký tự)",
+  "sh.create":"Tạo phòng","sh.or":"hoặc vào phòng có sẵn","sh.codePh":"Nhập mã phòng","sh.go":"Vào",
+  "sh.needNick":"Hãy nhập biệt danh (1-20 ký tự) trước khi vào phòng.","sh.badCode":"Mã phòng gồm 8 ký tự (chữ và số).","sh.notFound":"Không tìm thấy phòng",
+  "sh.connecting":"Đang kết nối…","sh.offline":"Đang offline","sh.rules":"Chưa cấu hình luật Firestore",
+  "sh.loadErr":"Không tải được dịch vụ bulk chung (kiểm tra mạng). Bulk riêng vẫn dùng bình thường.","sh.err":"Lỗi bulk chung: {0}",
+  "sh.tapCopy":"Chạm để sao chép mã","sh.copied":"Đã sao chép mã phòng","sh.as":"Biệt danh: {0}",
+  "sh.leave":"Rời phòng","sh.leaveQ":"Rời phòng này? Dữ liệu phòng vẫn được giữ, bạn có thể vào lại bằng mã.","sh.live":"Thời gian thực · {0}",
+  "sh.empty":"Bulk chung đang trống. Thêm thẻ bằng nút \"Vào bulk\" trong chi tiết thẻ (khi đang chọn Chung), hoặc chép bulk riêng sang.",
+  "sh.log":"Hoạt động gần đây","sh.logEmpty":"Chưa có hoạt động.","sh.logCopy":"đã chép {0} thẻ",
+  "sh.now":"vừa xong","sh.min":"{0} phút trước","sh.hr":"{0} giờ trước","sh.day":"{0} ngày trước",
+  "sh.copyIn":"Chép bulk riêng sang chung","sh.copyQ":"Cộng {0} thẻ khác nhau ({1} bản) từ bulk riêng vào bulk chung?","sh.copyEmpty":"Bulk riêng đang trống, chưa có gì để chép.","sh.copyDone":"Đã chép {0} thẻ sang bulk chung.",
+  "sh.dl":"Đã tải file riftbound-bulk-shared.txt.","sh.inBulk":"Có trong bulk chung ×{0}","sh.notIn":"Chưa có trong bulk chung","t.addedShared":"Đã thêm vào bulk chung — hiện có ×{0}",
   "bk.add":"Cộng dồn vào bulk hiện có","bk.rep":"Thay thế toàn bộ bulk","bk.cancel":"Hủy","bk.doneAdd":"Đã cộng dồn {0} thẻ.","bk.doneRep":"Đã thay thế bằng {0} thẻ.",
   "kw.title":"Keyword","kw.none":"Không có keyword phù hợp.",
   "s.title":"Cài đặt","s.lang":"Ngôn ngữ · Language","s.langNote":"Đổi cả giao diện và nội dung thẻ. App sẽ tải lại.",
@@ -929,6 +983,19 @@ en: {
   "bk.expEmpty":"Bulk is empty, nothing to export.","bk.shrEmpty":"Bulk is empty, nothing to share.","bk.dl":"Downloaded riftbound-bulk.txt.",
   "bk.readErr":"Could not read the file.","bk.unk":"{0} lines did not match a card and will be skipped:","bk.noValid":"The file has no valid cards; bulk is unchanged.",
   "bk.impTitle":"Import bulk","bk.impSub":"{0} valid cards in \"{1}\"","bk.impSkip":" · {0} lines skipped",
+  "sh.mode.priv":"Private","sh.mode.shr":"Shared","sh.modeAria":"Bulk type",
+  "sh.intro":"Shared bulk: everyone in the room sees and edits one bulk, updated instantly.","sh.nick":"Nickname","sh.nickPh":"Display name (max 20 characters)",
+  "sh.create":"Create room","sh.or":"or join an existing room","sh.codePh":"Enter room code","sh.go":"Join",
+  "sh.needNick":"Enter a nickname (1-20 characters) before joining a room.","sh.badCode":"A room code has 8 characters (letters and digits).","sh.notFound":"Room not found",
+  "sh.connecting":"Connecting…","sh.offline":"You are offline","sh.rules":"Firestore rules are not configured",
+  "sh.loadErr":"Could not load the shared-bulk service (check your connection). Your private bulk still works.","sh.err":"Shared bulk error: {0}",
+  "sh.tapCopy":"Tap to copy the code","sh.copied":"Room code copied","sh.as":"Nickname: {0}",
+  "sh.leave":"Leave room","sh.leaveQ":"Leave this room? Its data is kept; you can rejoin with the code.","sh.live":"Live · {0}",
+  "sh.empty":"The shared bulk is empty. Add cards with the \"Add to bulk\" button in the card detail (while Shared is selected), or copy your private bulk over.",
+  "sh.log":"Recent activity","sh.logEmpty":"No activity yet.","sh.logCopy":"copied {0} cards",
+  "sh.now":"just now","sh.min":"{0} min ago","sh.hr":"{0} h ago","sh.day":"{0} d ago",
+  "sh.copyIn":"Copy private bulk to shared","sh.copyQ":"Add {0} different cards ({1} copies) from your private bulk to the shared bulk?","sh.copyEmpty":"Your private bulk is empty, nothing to copy.","sh.copyDone":"Copied {0} cards to the shared bulk.",
+  "sh.dl":"Downloaded riftbound-bulk-shared.txt.","sh.inBulk":"In shared bulk ×{0}","sh.notIn":"Not in shared bulk","t.addedShared":"Added to shared bulk — now ×{0}",
   "bk.add":"Add to current bulk","bk.rep":"Replace entire bulk","bk.cancel":"Cancel","bk.doneAdd":"Added {0} cards.","bk.doneRep":"Replaced with {0} cards.",
   "kw.title":"Keywords","kw.none":"No matching keywords.",
   "s.title":"Settings","s.lang":"Language","s.langNote":"Changes the interface and the card text. The app will reload.",
@@ -1342,8 +1409,9 @@ function openDetail(codes, i){
 const curCard = () => BY_CODE.get(DT.codes[DT.i]);
 function paintDetailBulk(){
   const c = curCard(), el = $("dBulk"); if (!c || !el) return;
-  const n = BULK.qty(c);
-  el.innerHTML = n ? `<span class="btag ok">${t("dt.inBulk", n)}</span>` : `<span class="bnone">${t("bn.none")}</span>`;
+  const sh = SH.mode === "shared" && !!SH.code;                    // theo pill Riêng | Chung
+  const n = sh ? ((SH.cards[norm(c.name)] || {}).qty || 0) : BULK.qty(c);
+  el.innerHTML = n ? `<span class="btag ok">${t(sh ? "sh.inBulk" : "dt.inBulk", n)}</span>` : `<span class="bnone">${t(sh ? "sh.notIn" : "bn.none")}</span>`;
 }
 const ZOOM_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`;
 /* bản in đang chọn ở chi tiết (xem giá): mặc định = thẻ đang mở; đổi thẻ (vuốt / mở thẻ khác) → về mặc định */
@@ -1493,6 +1561,11 @@ $("zoom").onclick = () => history.back();
 /* --- thêm vào bulk / deck từ chi tiết thẻ --- */
 $("dAddBulk").onclick = () => {
   const c = curCard(); if (!c) return;
+  if (SH.mode === "shared" && SH.code) {                          // pill Chung + đã vào phòng → bulk chung
+    const k = norm(c.name), n = shChange(k, fullName(REP.get(k) || c), 1);
+    if (n != null) toast(t("t.addedShared", n));
+    return;
+  }
   const n = BULK.add(c, 1); toast(t("t.addedBulk", n)); refreshViews();
 };
 $("dAddDeck").onclick = () => {
@@ -1697,7 +1770,20 @@ $("btnSave").onclick = () => {
 /* =========================================================
    9. MÀN BULK — xem, tìm, tăng/giảm/xóa, xuất/nhập .txt
    ========================================================= */
+/* HTML lưới/danh sách dùng chung cho bulk riêng + bulk chung: o = {khóa: số lượng}, keys = đã lọc + sắp xếp */
+function bulkItemsHTML(o, keys, nameOf){
+  if (VIEW === "grid") return keys.map(k => { const c = REP.get(k), op = c ? c.code : "";
+    return `<div class="tile ${c && c.landscape ? "land" : ""}" data-k="${esc(k)}"><img class="im" loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${op}"><span class="qty">×${o[k]}</span>`
+      + `<div class="nm" data-open="${op}">${esc(nameOf(k))}</div><div class="stp"><button data-dec aria-label="${t("bk.dec")}">−</button><button data-inc aria-label="${t("bk.inc")}">+</button></div></div>`; }).join("");
+  return keys.map(k => { const c = REP.get(k); return `<div class="brow" data-k="${esc(k)}">
+    <img loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${c ? c.code : ""}">
+    <div data-open="${c ? c.code : ""}" class="bn2">${esc(nameOf(k))}<br><small>${c ? esc(c.setName) + " · " + esc(c.type) : ""}</small></div>
+    <div class="step"><button data-dec aria-label="${t("bk.dec")}">−</button><b>${o[k]}</b><button data-inc aria-label="${t("bk.inc")}">+</button><button class="x" data-rm aria-label="${t("bk.rm")}">✕</button></div></div>`; }).join("");
+}
 function drawBulk(){
+  const shr = SH.mode === "shared";
+  $("bkPriv").hidden = shr; $("bkShr").hidden = !shr; paintMode();
+  if (shr) { drawShared(); if ($("vBulk").classList.contains("on")) shWarm(); return; }
   const o = BULK.all(), q = norm($("qb").value);
   const keys = Object.keys(o).filter(k => o[k] > 0).sort((a, b) => bulkName(a).localeCompare(bulkName(b)));
   const shown = keys.filter(k => !q || norm(bulkName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
@@ -1706,13 +1792,7 @@ function drawBulk(){
   $("bkVal").innerHTML = keys.length ? priceSum(vals, t("bk.value"), "") : ""; $("bkVal").hidden = !keys.length || !PR;
   $("bkList").hidden = !shown.length;
   $("bkList").className = VIEW === "list" ? "group vlist" : "grid nopad";
-  if (VIEW === "grid") $("bkList").innerHTML = shown.map(k => { const c = REP.get(k), op = c ? c.code : "";
-    return `<div class="tile ${c && c.landscape ? "land" : ""}" data-k="${esc(k)}"><img class="im" loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${op}"><span class="qty">×${o[k]}</span>`
-      + `<div class="nm" data-open="${op}">${esc(bulkName(k))}</div><div class="stp"><button data-dec aria-label="${t("bk.dec")}">−</button><button data-inc aria-label="${t("bk.inc")}">+</button></div></div>`; }).join("");
-  else $("bkList").innerHTML = shown.map(k => { const c = REP.get(k); return `<div class="brow" data-k="${esc(k)}">
-    <img loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${c ? c.code : ""}">
-    <div data-open="${c ? c.code : ""}" class="bn2">${esc(bulkName(k))}<br><small>${c ? esc(c.setName) + " · " + esc(c.type) : ""}</small></div>
-    <div class="step"><button data-dec aria-label="${t("bk.dec")}">−</button><b>${o[k]}</b><button data-inc aria-label="${t("bk.inc")}">+</button><button class="x" data-rm aria-label="${t("bk.rm")}">✕</button></div></div>`; }).join("");
+  $("bkList").innerHTML = bulkItemsHTML(o, shown, bulkName);
   $("bkShare").hidden = !navigator.share;
 }
 $("qb").oninput = drawBulk;
@@ -1748,6 +1828,245 @@ $("bkFile").onchange = async e => {
       closeSheet();
     });
 };
+/* =========================================================
+   9b. BULK CHUNG — phòng theo mã (Firestore). Lớp dữ liệu là "adapter": fsAdapter (Firestore thật, SDK tải lười)
+   và fakeAdapter (trong bộ nhớ, bật bằng ?rbfake) để kiểm thử UI không cần mạng. Dữ liệu:
+   rooms/{mã} {createdAt} · rooms/{mã}/cards/{khóa} {name, qty, by, ts} · rooms/{mã}/log/{id} {nick, name, delta, ts}
+   ========================================================= */
+const FB_VER = "10.12.5";                                      // phiên bản SDK cố định (gstatic)
+const FB_CFG = {                                               // cấu hình web công khai theo thiết kế Firebase; bảo vệ thật sự là firebase/firestore.rules
+  apiKey: "AIzaSyClq0Hx1LVOuP7MeLR0zagghf9uTwHNwjs", authDomain: "bulk-server-c3a41.firebaseapp.com", projectId: "bulk-server-c3a41",
+  storageBucket: "bulk-server-c3a41.firebasestorage.app", messagingSenderId: "851944283489", appId: "1:851944283489:web:a51696caafd02de1beb920"
+};
+const ROOM_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", ROOM_RE = /^[A-HJ-NP-Z2-9]{8}$/;
+const roomFmt = c => c.slice(0, 4) + "-" + c.slice(4);
+const roomNorm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+function newRoomCode(){ const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, b => ROOM_ALPHA[b & 31]).join(""); }   // 32 ký tự → b & 31 đều tuyệt đối
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no({ code: "unavailable" }), ms))]);
+
+/* --- adapter Firestore thật: SDK modular tải lười từ gstatic, chỉ khi mở Chung hoặc đã có rb_room --- */
+const fsAdapter = (() => {
+  let P = null;
+  const load = () => P || (P = withTimeout((async () => {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, S] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]);
+    const app = A.initializeApp(FB_CFG);
+    let db;
+    try { db = S.initializeFirestore(app, { localCache: S.persistentLocalCache({ tabManager: S.persistentMultipleTabManager() }) }); }   // offline: bộ nhớ đệm bền
+    catch (e) { db = S.getFirestore(app); }
+    return { S, db };
+  })(), 20000).catch(e => { P = null; const x = new Error("load"); x.rbLoad = true; x.code = "load"; throw x; }));
+  return {
+    warm: () => load().then(() => {}),
+    async roomExists(code){ const { S, db } = await load(); return (await S.getDoc(S.doc(db, "rooms", code))).exists(); },
+    async createRoom(code){ const { S, db } = await load(); await S.setDoc(S.doc(db, "rooms", code), { createdAt: S.serverTimestamp() }); },
+    watch(code, onCards, onLog, onErr){
+      let off = [], dead = false;
+      load().then(({ S, db }) => {
+        if (dead) return;
+        off.push(S.onSnapshot(S.collection(db, "rooms", code, "cards"), snap => {
+          const m = {}; snap.forEach(d => { const v = d.data(); m[d.id] = { name: String(v.name || d.id), qty: v.qty | 0 }; });
+          onCards(m);
+        }, onErr));
+        off.push(S.onSnapshot(S.query(S.collection(db, "rooms", code, "log"), S.orderBy("ts", "desc"), S.limit(5)), snap => {
+          onLog(snap.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { nick: String(v.nick || ""), name: String(v.name || ""), delta: v.delta | 0, ts: v.ts && v.ts.toMillis ? v.ts.toMillis() : Date.now() }; }));
+        }, onErr));
+      }).catch(onErr);
+      return () => { dead = true; off.forEach(f => f()); };
+    },
+    async change(code, key, name, delta, nick){                // thẻ + nhật ký ghi cùng một batch; increment() nên nhiều người bấm vẫn đúng
+      const { S, db } = await load(), b = S.writeBatch(db);
+      b.set(S.doc(db, "rooms", code, "cards", key), { name, qty: S.increment(delta), by: nick, ts: S.serverTimestamp() }, { merge: true });
+      b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name, delta, ts: S.serverTimestamp() });
+      const done = b.commit(); trim(code); return done;
+    },
+    async copyIn(code, items, nick, total){
+      const { S, db } = await load(); let b = S.writeBatch(db), n = 0, last = null;
+      for (const it of items) {
+        b.set(S.doc(db, "rooms", code, "cards", it.key), { name: it.name, qty: S.increment(it.qty), by: nick, ts: S.serverTimestamp() }, { merge: true });
+        if (++n % 15 === 0) { await b.commit(); b = S.writeBatch(db); }   // luật Firestore giới hạn 20 lần truy cập doc mỗi batch (mỗi ghi có exists()) → chia lô nhỏ
+      }
+      b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "", delta: total, ts: S.serverTimestamp() });   // 1 mục nhật ký "đã chép N thẻ"
+      return b.commit();
+    },
+  };
+  async function trim(code){                                   // best-effort: giữ tối đa ~30 mục nhật ký (thỉnh thoảng mới dọn)
+    if (Math.random() > 0.15) return;
+    try {
+      const { S, db } = await load(), snap = await S.getDocs(S.query(S.collection(db, "rooms", code, "log"), S.orderBy("ts", "desc"), S.limit(60)));
+      snap.docs.slice(30).forEach(d => S.deleteDoc(d.ref).catch(() => {}));
+    } catch (e) {}
+  }
+})();
+
+/* --- adapter giả (kiểm thử): dữ liệu trong bộ nhớ; nhiều trang đồng bộ qua window.__rbFakeSend (gửi) / window.__rbFakeRecv (nhận) do trình kiểm thử nối.
+       window.__rbFakeErr = "permission-denied" … để giả lỗi --- */
+const fakeAdapter = (() => {
+  const rooms = {}, subs = new Set(); let seq = 0;
+  const fail = () => { if (window.__rbFakeErr) throw { code: window.__rbFakeErr }; };
+  const emit = () => subs.forEach(f => f());
+  function apply(m){
+    if (m.t === "room") { rooms[m.code] = rooms[m.code] || { cards: {}, log: [] }; return; }
+    const r = rooms[m.code]; if (!r) return;
+    const bump = (key, name, d) => { const c = r.cards[key] || { name, qty: 0 }, q = c.qty + d; if (q < 0 || q > 9999) return; r.cards[key] = { name, qty: q }; };
+    if (m.t === "card") { bump(m.key, m.name, m.delta); r.log.push({ nick: m.nick, name: m.name, delta: m.delta, ts: m.ts, n: ++seq }); }
+    if (m.t === "copy") { m.items.forEach(it => bump(it.key, it.name, it.qty)); r.log.push({ nick: m.nick, name: "", delta: m.total, ts: m.ts, n: ++seq }); }
+  }
+  const send = m => { apply(m); emit(); if (window.__rbFakeSend) window.__rbFakeSend(m); };
+  window.__rbFakeRecv = m => { apply(m); emit(); };
+  return {
+    warm: async () => { fail(); },
+    async roomExists(code){ fail(); return !!rooms[code]; },
+    async createRoom(code){ fail(); send({ t: "room", code }); },
+    watch(code, onCards, onLog, onErr){
+      const f = () => {
+        const r = rooms[code]; if (!r) return;
+        const m = {}; Object.keys(r.cards).forEach(k => { m[k] = { ...r.cards[k] }; });
+        onCards(m);
+        onLog(r.log.slice().sort((a, b) => b.ts - a.ts || b.n - a.n).slice(0, 5).map(e => ({ nick: e.nick, name: e.name, delta: e.delta, ts: e.ts })));
+      };
+      subs.add(f); setTimeout(() => { try { fail(); f(); } catch (e) { onErr(e); } }, 0);
+      return () => subs.delete(f);
+    },
+    async change(code, key, name, delta, nick){ fail(); send({ t: "card", code, key, name, delta, nick, ts: Date.now() }); },
+    async copyIn(code, items, nick, total){ fail(); send({ t: "copy", code, items, nick, total, ts: Date.now() }); },
+  };
+})();
+const shAd = () => /[?&]rbfake\b/.test(location.search) ? fakeAdapter : fsAdapter;
+
+const SH = {
+  mode: store.get("rb_bulkmode", "priv") === "shared" ? "shared" : "priv",                  // pill Riêng | Chung
+  code: ROOM_RE.test(store.get("rb_room", "")) ? store.get("rb_room", "") : "",             // phòng đang ở (rỗng = chưa vào)
+  nick: store.get("rb_nick", "").slice(0, 20), cards: {}, log: [], ready: false, err: "", off: null, tok: 0, busy: false, warmed: false
+};
+function shErrText(e){
+  const c = (e && e.code) || "";
+  if (c === "permission-denied") return t("sh.rules");
+  if (e && e.rbLoad) return t("sh.loadErr");
+  if (c === "unavailable" || !navigator.onLine) return t("sh.offline");
+  return t("sh.err", esc(c || (e && e.message) || "?"));
+}
+function shMsg(html, warn){ const m = $("shMsg"); m.innerHTML = html; m.hidden = !html; m.classList.toggle("warn", !!warn); }
+function shWarm(){                                             // tải SDK ngay khi mở màn Chung
+  if (SH.warmed) return; SH.warmed = true;
+  shAd().warm().catch(e => { SH.warmed = false; if (!SH.code) shMsg(shErrText(e), true); });
+}
+function paintMode(){
+  $("bkMode").innerHTML = ["priv", "shared"].map(m => `<button type="button" data-bm="${m}" aria-pressed="${SH.mode === m}" class="${SH.mode === m ? "on" : ""}">${t(m === "priv" ? "sh.mode.priv" : "sh.mode.shr")}</button>`).join("");
+  $("bkMode").setAttribute("aria-label", t("sh.modeAria"));
+}
+function setMode(m){
+  if (m === SH.mode) return;
+  SH.mode = m; store.set("rb_bulkmode", m); drawBulk(); paintDetailBulk();
+}
+$("bkMode").onclick = e => { const b = e.target.closest("[data-bm]"); if (b) setMode(b.dataset.bm); };
+function shWatch(){
+  shUnwatch(); const tok = ++SH.tok; SH.ready = false; SH.err = "";
+  SH.off = shAd().watch(SH.code,
+    m => { if (tok !== SH.tok) return; SH.cards = m; SH.ready = true; SH.err = ""; drawShared(); paintDetailBulk(); },
+    l => { if (tok !== SH.tok) return; SH.log = l; paintShLog(); },
+    e => { if (tok !== SH.tok) return; SH.err = shErrText(e); drawShared(); });
+  drawShared();
+}
+function shUnwatch(){ SH.tok++; if (SH.off) SH.off(); SH.off = null; }
+async function shEnter(create){
+  if (SH.busy) return;
+  const nick = $("shNick").value.trim().slice(0, 20);
+  if (!nick) { shMsg(t("sh.needNick"), true); $("shNick").focus(); return; }
+  let code;
+  if (create) code = newRoomCode();
+  else { code = roomNorm($("shCodeIn").value); if (!ROOM_RE.test(code)) { shMsg(t("sh.badCode"), true); $("shCodeIn").focus(); return; } }
+  SH.nick = nick; store.set("rb_nick", nick);
+  SH.busy = true; shMsg(t("sh.connecting")); $("shCreate").disabled = $("shGo").disabled = true;
+  try {
+    const ad = shAd();
+    if (create) await withTimeout(ad.createRoom(code), 12000);
+    else if (!(await withTimeout(ad.roomExists(code), 12000))) { shMsg(t("sh.notFound"), true); return; }
+    SH.code = code; store.set("rb_room", code); shMsg(""); $("shCodeIn").value = "";
+    SH.cards = {}; SH.log = []; shWatch(); paintDetailBulk();
+  } catch (e) { shMsg(shErrText(e), true); }
+  finally { SH.busy = false; $("shCreate").disabled = $("shGo").disabled = false; }
+}
+function shLeave(){
+  if (!confirm(t("sh.leaveQ"))) return;
+  shUnwatch(); SH.code = ""; SH.cards = {}; SH.log = []; SH.err = ""; store.set("rb_room", "");   // chỉ xóa liên kết cục bộ, dữ liệu phòng giữ nguyên
+  drawBulk(); paintDetailBulk();
+}
+function shCopyCode(){
+  const txt = SH.code, ok = () => toast(t("sh.copied"));
+  const old = () => { const a = document.createElement("textarea"); a.value = txt; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) {} a.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, old); else old();
+}
+function shWrite(p){ if (p && p.catch) p.catch(e => { SH.err = shErrText(e); drawShared(); }); }
+function shChange(k, name, delta){                            // trả số lượng dự kiến; qty không âm, tối đa 9999
+  if (!SH.code) return null;
+  const cur = (SH.cards[k] && SH.cards[k].qty) || 0, nx = cur + delta;
+  if (nx < 0 || nx > 9999) return null;
+  shWrite(shAd().change(SH.code, k, name, delta, SH.nick));
+  return nx;
+}
+const shName = k => REP.has(k) ? bulkName(k) : ((SH.cards[k] && SH.cards[k].name) || k);
+function sharedText(){
+  const lines = Object.keys(SH.cards).filter(k => SH.cards[k].qty > 0).sort((a, b) => shName(a).localeCompare(shName(b))).map(k => `${SH.cards[k].qty} ${shName(k)}`);
+  return "Bulk:\n" + lines.join("\n") + (lines.length ? "\n" : "");
+}
+function shAgo(ts){
+  const m = Math.floor((Date.now() - ts) / 60000);
+  return m < 1 ? t("sh.now") : m < 60 ? t("sh.min", m) : m < 1440 ? t("sh.hr", Math.floor(m / 60)) : t("sh.day", Math.floor(m / 1440));
+}
+function paintShLog(){
+  const el = $("shLog"); if (!el) return;
+  el.innerHTML = `<h3>${t("sh.log")}</h3>` + (SH.log.length ? SH.log.slice(0, 5).map(e => {
+    const what = e.name ? `${e.delta > 0 ? "+" : "−"}${Math.abs(e.delta)} ${esc(e.name)}` : t("sh.logCopy", Math.abs(e.delta));
+    return `<div class="le"><b>${esc(e.nick)}</b> ${what} <small>· ${shAgo(e.ts)}</small></div>`; }).join("") : `<div class="le"><small>${t("sh.logEmpty")}</small></div>`);
+}
+function drawShared(){
+  const inRoom = !!SH.code;
+  $("shJoin").hidden = inRoom; $("shRoom").hidden = !inRoom;
+  if (!$("shNick").value && SH.nick && document.activeElement !== $("shNick")) $("shNick").value = SH.nick;
+  if (!inRoom) return;
+  $("shCode").textContent = roomFmt(SH.code);
+  const st = SH.err || (!navigator.onLine ? t("sh.offline") : !SH.ready ? t("sh.connecting") : t("sh.live", esc(SH.nick)));
+  $("shStat").innerHTML = st; $("shStat").classList.toggle("warn", !!SH.err || !navigator.onLine);
+  const o = {}; Object.keys(SH.cards).forEach(k => { if (SH.cards[k].qty > 0) o[k] = SH.cards[k].qty; });
+  const q = norm($("qb").value), keys = Object.keys(o).sort((a, b) => shName(a).localeCompare(shName(b)));
+  const shown = keys.filter(k => !q || norm(shName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
+  $("shSum").textContent = keys.length ? t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0)) : (SH.ready ? t("sh.empty") : "");
+  $("shList").hidden = !shown.length;
+  $("shList").className = VIEW === "list" ? "group vlist" : "grid nopad";
+  $("shList").innerHTML = bulkItemsHTML(o, shown, shName);
+  $("shShare").hidden = !navigator.share;
+  paintShLog();
+}
+$("shList").onclick = e => {
+  const row = e.target.closest(".brow,.tile"); if (!row) return;
+  const k = row.dataset.k, n = (SH.cards[k] && SH.cards[k].qty) || 0;
+  if (e.target.closest("[data-inc]")) shChange(k, shName(k), 1);
+  else if (e.target.closest("[data-dec]")) { if (n <= 1 && row.classList.contains("tile")) { if (!confirm(t("bk.rmConfirm", shName(k)))) return; shChange(k, shName(k), -n); } else shChange(k, shName(k), -1); }
+  else if (e.target.closest("[data-rm]")) { if (!confirm(t("bk.rmConfirm", shName(k)))) return; shChange(k, shName(k), -n); }
+  else { const op = e.target.closest("[data-open]"); if (op && op.dataset.open) openDetail([op.dataset.open], 0); }
+};
+$("shCreate").onclick = () => shEnter(true);
+$("shGo").onclick = () => shEnter(false);
+$("shCodeIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); shEnter(false); } };
+$("shNick").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("shCodeIn").focus(); } };
+$("shCodeBtn").onclick = shCopyCode;
+$("shLeave").onclick = shLeave;
+$("shExp").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.expEmpty")); return; } downloadText("riftbound-bulk-shared.txt", sharedText()); toast(t("sh.dl")); };
+$("shShare").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.shrEmpty")); return; } shareText("riftbound-bulk-shared.txt", sharedText()); };
+$("shCopyIn").onclick = () => {                               // cộng bulk riêng vào bulk chung (xác nhận trước, ghi 1 mục nhật ký)
+  const o = BULK.all(), ks = Object.keys(o).filter(k => o[k] > 0);
+  if (!ks.length) { toast(t("sh.copyEmpty")); return; }
+  const items = ks.map(k => ({ key: k, name: bulkName(k), qty: Math.min(o[k], 9999 - ((SH.cards[k] && SH.cards[k].qty) || 0)) })).filter(it => it.qty > 0);
+  const total = items.reduce((a, it) => a + it.qty, 0);
+  if (!total || !confirm(t("sh.copyQ", items.length, total))) return;
+  shWrite(shAd().copyIn(SH.code, items, SH.nick, total)); toast(t("sh.copyDone", total));
+};
+window.addEventListener("online", () => { if (SH.code) drawShared(); });
+window.addEventListener("offline", () => { if (SH.code) drawShared(); });
+setInterval(() => { if (SH.code && SH.mode === "shared" && $("vBulk").classList.contains("on")) paintShLog(); }, 30000);   // "x phút trước" tự cập nhật
+if (SH.code) setTimeout(() => { if (!SH.off) shWatch(); }, 800);                   // đã có phòng → nối lại, đây là lúc duy nhất SDK được tải mà chưa mở Chung
+
 /* cập nhật mọi nơi đang hiện dữ liệu bulk / deck (không đổi màn đang xem) */
 function refreshViews(){
   paintBadges(); paintDetailBulk();
