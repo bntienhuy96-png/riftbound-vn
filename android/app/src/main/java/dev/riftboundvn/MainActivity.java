@@ -1,5 +1,6 @@
 package dev.riftboundvn;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -7,6 +8,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +16,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -41,7 +44,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final String START_URL = ORIGIN + "/assets/index.html";
-    private static final int REQ_FILE = 1, REQ_SAVE = 2;
+    private static final int REQ_FILE = 1, REQ_SAVE = 2, REQ_CAMERA = 3;
 
     /** Chay o dau moi tai lieu: chuyen tai file blob va Web Share sang cau noi RBAndroid. */
     private static final String SHIM =
@@ -70,6 +73,7 @@ public class MainActivity extends Activity {
     private volatile boolean pageDone, updatePending;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveText;
+    private PermissionRequest pendingCam;   // yeu cau camera cua trang dang cho nguoi dung tra loi hop thoai quyen
 
     @Override
     protected void onCreate(Bundle state) {
@@ -165,6 +169,17 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+
+            /** Quet the: getUserMedia({video}) tu trang app → xin quyen CAMERA cua he thong roi moi cap cho WebView. */
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> handleWebPermission(request));
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingCam == request) pendingCam = null;
+            }
         });
 
         setContentView(web);
@@ -179,6 +194,35 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { if (pageDone) notifyUpdate(); });
             }
         });
+    }
+
+    /** Chi cap CAMERA (RESOURCE_VIDEO_CAPTURE) cho trang thuoc origin appassets; mic va moi quyen khac bi tu choi. */
+    private void handleWebPermission(PermissionRequest req) {
+        boolean video = false;
+        for (String r : req.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
+        if (!video || web == null || !isAppUrl(req.getOrigin().toString()) || !isAppUrl(web.getUrl())) { req.deny(); return; }
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            req.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+            return;
+        }
+        if (pendingCam != null) pendingCam.deny();
+        pendingCam = req;
+        requestPermissions(new String[] { Manifest.permission.CAMERA }, REQ_CAMERA);   // ket qua o onRequestPermissionsResult
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        if (req == REQ_CAMERA) {
+            PermissionRequest p = pendingCam;
+            pendingCam = null;
+            if (p != null) {
+                // tu choi → deny: getUserMedia trong trang bao NotAllowedError, trang hien huong dan bat quyen
+                if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) p.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                else p.deny();
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(req, perms, results);
     }
 
     private void notifyUpdate() {
@@ -316,6 +360,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingCam != null) { pendingCam.deny(); pendingCam = null; }
         if (bg != null) bg.shutdownNow();
         if (web != null) web.destroy();
         super.onDestroy();

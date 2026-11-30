@@ -4,6 +4,10 @@
     <!-- app chay offline tu assets; mang chi dung cho anh Riot cua set chua dich -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Quet the (tab Bulk): camera sau, xin quyen luc chay (MainActivity); may khong co camera van cai duoc -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
