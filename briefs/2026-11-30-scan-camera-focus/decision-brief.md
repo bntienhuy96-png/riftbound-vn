@@ -31,14 +31,14 @@ Quét thẻ đã chạy trên APK nhưng camera lấy nét không tốt (chữ n
 - Không thể kiểm trên camera thật trong cloud: kiểm bằng track giả có `getCapabilities/applyConstraints` ghi lại lời gọi.
 
 ## 6. Definition of Done
-- [ ] Track giả có `focusMode:[continuous,…]`: sau khi mở camera có lời gọi `applyConstraints` với `focusMode:"continuous"`; track giả không có capability: không lỗi, không gọi.
-- [ ] Chạm khung video: hiện vòng lấy nét; có `pointsOfInterest` thì gọi đúng điểm chuẩn hóa 0..1 rồi trả `continuous` sau ~1,5 giây; không có thì dùng cách đổi `focusMode`; chạm không đóng lớp quét, không kích hoạt nút phía dưới.
-- [ ] Track giả có `zoom {min,max,step}`: hiện −/+/thanh trượt, đổi zoom gọi `applyConstraints({advanced:[{zoom}]})`, giữ trong [min,max], nhớ qua lần mở; không có zoom thì ẩn.
-- [ ] `enumerateDevices` giả trả ≥3 camera sau: nút "Đổi camera" chu kỳ đúng, dừng luồng cũ (track `ended`), mở lại bằng `deviceId exact`, nhớ lựa chọn; ≤1 camera thì ẩn; thiết bị đã nhớ không còn thì quay về mặc định.
-- [ ] Gợi ý mờ: khung mờ (blur ảnh mẫu) liên tục >1,5 giây hiện gợi ý, khung rõ không hiện; số đo ngưỡng được báo cáo trên ảnh mẫu rõ/mờ; OCR vẫn chạy bình thường.
-- [ ] Cả 3 chế độ quét (add/find/deck) dùng chung điều khiển; đóng lớp quét dừng mọi track và timer (không rò rỉ).
-- [ ] i18n vi + en; ảnh chụp lớp quét có điều khiển ở dọc/ngang; không lỗi console; nhận diện bằng camera giả không kém hơn trước (chạy lại bộ ≥12 thẻ).
-- [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] Track giả có `focusMode:[continuous,…]`: sau khi mở camera có lời gọi `applyConstraints` với `focusMode:"continuous"`; track giả không có capability: không lỗi, không gọi.
+- [x] Chạm khung video: hiện vòng lấy nét; có `pointsOfInterest` thì gọi đúng điểm chuẩn hóa 0..1 rồi trả `continuous` sau ~1,5 giây; không có thì dùng cách đổi `focusMode`; chạm không đóng lớp quét, không kích hoạt nút phía dưới.
+- [x] Track giả có `zoom {min,max,step}`: hiện −/+/thanh trượt, đổi zoom gọi `applyConstraints({advanced:[{zoom}]})`, giữ trong [min,max], nhớ qua lần mở; không có zoom thì ẩn.
+- [x] `enumerateDevices` giả trả ≥3 camera sau: nút "Đổi camera" chu kỳ đúng, dừng luồng cũ (track `ended`), mở lại bằng `deviceId exact`, nhớ lựa chọn; ≤1 camera thì ẩn; thiết bị đã nhớ không còn thì quay về mặc định.
+- [x] Gợi ý mờ: khung mờ (blur ảnh mẫu) liên tục >1,5 giây hiện gợi ý, khung rõ không hiện; số đo ngưỡng được báo cáo trên ảnh mẫu rõ/mờ; OCR vẫn chạy bình thường.
+- [x] Cả 3 chế độ quét (add/find/deck) dùng chung điều khiển; đóng lớp quét dừng mọi track và timer (không rò rỉ).
+- [x] i18n vi + en; ảnh chụp lớp quét có điều khiển ở dọc/ngang; không lỗi console; nhận diện bằng camera giả không kém hơn trước (chạy lại bộ ≥12 thẻ).
+- [x] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Một số WebView/máy không hỗ trợ `focusMode`/`zoom`/`pointsOfInterest`: điều khiển ẩn, không ảnh hưởng quét; người dùng có thể vẫn lấy nét kém ở máy đó — báo rõ để thử máy thật.
