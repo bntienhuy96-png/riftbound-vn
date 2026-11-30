@@ -295,7 +295,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-blur{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:calc(100% - 16px);width:max-content;text-align:center;font-size:13px;line-height:1.35;font-weight:600;padding:6px 12px;border-radius:var(--radius-lg);pointer-events:none;z-index:2}
 .sc-blur[hidden]{display:none}
 .sc-ctl{position:absolute;pointer-events:auto}
-.sc-zoom{top:100%;left:50%;margin-top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:44px;padding:0 2px;border-radius:var(--radius-pill);white-space:nowrap}
+.sc-zoom{top:100%;left:50%;margin-top:var(--zt,8px);transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:44px;padding:0 2px;border-radius:var(--radius-pill);white-space:nowrap}
 .sc-zoom[hidden]{display:none}
 .sc-zoom button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .sc-zoom .sc-zrw{width:112px;height:44px;display:flex;align-items:center}
@@ -323,8 +323,11 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-info .sc-camb[hidden]{display:none}
 .sc-info .sc-camb em{font-style:normal}
 .sc-grow{flex:1 1 0;min-height:0;pointer-events:none}
-.sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
+.sc-msg{position:fixed;z-index:6;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}   /* vị trí do scPosMsg(): dưới khung ngắm 20px */
+.sc-dbg{margin:6px 0 0;padding:6px 10px;border-radius:12px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:30vh;overflow:auto;pointer-events:auto;user-select:text;color:#fff}
+.sc-dbg[hidden]{display:none}
 .sc-msg:empty{display:none}
+.scan.pn .sc-msg:not(.err){display:none}   /* đang hiện bảng kết quả: ẩn dòng hướng dẫn (lỗi vẫn hiện) để thanh zoom không bị bảng che */
 .sc-msg.err{background:var(--danger-bg);color:var(--on-danger)}
 .sc-panel{background:var(--surface);color:var(--text);border-radius:var(--radius-lg);padding:10px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
 .sc-panel[hidden]{display:none}
@@ -358,8 +361,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
   .sc-zoom .sc-zrw{width:44px;height:112px;position:relative}
   .sc-zoom input[type=range]{position:absolute;left:50%;top:50%;width:112px;margin:-22px 0 0 -56px;transform:rotate(-90deg)}
   .sc-zoom b{min-width:0;padding:0 0 4px;font-size:12px}
-  .sc-msg{align-self:stretch;max-width:none}
-  .scan.pn .sc-msg{display:none}
+  .sc-zoom{margin-top:0}
 }
 
 /* ---- sheet + toast ---- */
@@ -925,6 +927,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
     </div>
     <div class="sc-info"><span class="sc-dark" id="scTarget"></span><span class="sc-dark" id="scCnt"></span><button type="button" id="scCam" class="sc-camb sc-dark" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M9.2 11.6a3 3 0 0 1 5.2-.9M14.8 13.4a3 3 0 0 1-5.2.9"/><path d="M14.6 9.6l-.2 1.2-1.2-.2M9.4 15.4l.2-1.2 1.2.2"/></svg><em id="scCamN"></em></button></div>
     <div class="sc-msg" id="scMsg" role="status" aria-live="polite"></div>
+    <pre class="sc-dbg sc-dark" id="scDbg" hidden></pre>
     <div class="sc-grow"></div>
     <div class="sc-panel" id="scPanel" hidden></div>
     <div class="sc-recent" id="scRecent" aria-live="off"></div>
@@ -2401,7 +2404,8 @@ const SC_PASS = {
   name: { x: 0, y: 0.45, w: 1, h: 0.40, dw: 900, psm: "6" },      // dải chứa tên thẻ (thanh tên nằm khoảng 55-75% chiều cao)
   foot: { x: 0, y: 0.90, w: 0.58, h: 0.10, dw: 1000, psm: "6" },  // chân thẻ, bên trái: "RAD • 002/167 • EN"
   all:  { x: 0, y: 0, w: 1, h: 1, dw: 640, psm: "11" },           // dự phòng: cả khung, chữ rời rạc
-  foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" }
+  foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" },
+  full: { x: 0, y: 0, w: 1, h: 1, dw: 1600, psm: "11" }           // dự phòng cuối: TOÀN khung hình camera (thẻ to/nhỏ hơn khung ngắm, camera góc rộng/tele)
 };
 const SC = {
   open: false, kind: "add", q: "", deckId: "", deckName: "", tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
@@ -2418,12 +2422,27 @@ function scLoadLib(){                                           // chỉ tải t
     document.head.appendChild(s);
   }));
 }
+/* Android WebView không chắc đưa các request của Web Worker (script, dữ liệu ngôn ngữ) qua WebViewAssetLoader → trong APK (hoặc ?rbblob để thử trên web)
+   tải worker / lõi wasm / dữ liệu ngôn ngữ ở luồng chính (được chặn bình thường) rồi đưa cho worker bằng blob: URL; worker bọc `fetch` để dữ liệu ngôn ngữ lấy từ blob */
+async function scBlobUrl(base, rel, type){
+  const r = await fetch(base + rel); if (!r.ok) throw new Error("HTTP " + r.status + " " + rel);
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type }));
+}
 async function scLoadOcr(tok){
   if (!SIMD_OK) { const e = new Error("simd"); e.noWasm = 1; throw e; }
   await scLoadLib();
   if (SC.worker) return;
   const base = new URL(SC_DIR, location.href).href;      // đường dẫn tuyệt đối: worker tạo từ blob không tự suy ra được đường dẫn tương đối
-  const w = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: false },
+  const opt = { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: false };
+  (SC.blobUrls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); SC.blobUrls = [];
+  SC.blobMode = !!window.RBAndroid || /[?&]rbblob\b/.test(location.search);
+  if (SC.blobMode) {
+    const [wu, cu, tu] = await Promise.all([scBlobUrl(base, "worker.min.js", "text/javascript"), scBlobUrl(base, "tesseract-core-simd-lstm.wasm.js", "text/javascript"), scBlobUrl(base, "eng.traineddata", "application/octet-stream")]);
+    const wrap = "(function(){var TD=" + JSON.stringify(tu) + ",f=self.fetch.bind(self);self.fetch=function(u,o){var s=String((u&&u.url)||u);return f(s.indexOf('eng.traineddata')>=0?TD:u,o)}})();importScripts(" + JSON.stringify(wu) + ");";
+    const wr = URL.createObjectURL(new Blob([wrap], { type: "text/javascript" }));
+    SC.blobUrls = [wu, cu, tu, wr]; opt.workerPath = wr; opt.corePath = cu + "#core.js";   // Tesseract chỉ coi corePath là FILE khi kết thúc bằng ".js" (blob: URL không có đuôi → thêm fragment)
+  }
+  const w = await Tesseract.createWorker("eng", 1, opt,
     { debug_file: "/dev/null" });                           // debug_file: tắt các dòng cảnh báo "Detected N diacritics" in ra console
   if (tok !== SC.tok || !SC.open) { w.terminate(); throw Object.assign(new Error("closed"), { closed: 1 }); }
   try { await w.setParameters({ user_defined_dpi: "300" }); } catch (e) {}      // ảnh chụp không có DPI: nói trước để Tesseract khỏi ước lượng + in cảnh báo
@@ -2431,7 +2450,7 @@ async function scLoadOcr(tok){
 }
 function scKillWorker(){                                          // gỡ worker khỏi SC ngay; terminate sau khi lượt OCR đang chạy (nếu có) xong để Tesseract.js khỏi gửi lệnh vào worker đã chết
   const w = SC.worker; SC.worker = null; if (!w) return;
-  const done = () => { try { w.terminate(); } catch (e) {} }, f = SC.flight;
+  const done = () => { try { w.terminate(); } catch (e) {} (SC.blobUrls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); SC.blobUrls = []; }, f = SC.flight;
   if (f) f.then(done, done); else done();
 }
 function scStopCam(){
@@ -2566,7 +2585,20 @@ const scErrText = e => {
   if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") return t("sc.nocam");
   return t("sc.camErr", (e && (e.message || e.name)) || "?");
 };
-function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); }
+/* thông báo hướng dẫn/lỗi: nằm DƯỚI khung ngắm, cách 20px (dọc: thanh zoom lùi xuống dưới thông báo; ngang: rộng bằng khung, thiếu chỗ thì nằm sát đáy bên trong khung) */
+function scPosMsg(){
+  const m = $("scMsg"), vf = $("scVf"), z = $("scZoom"); if (!m || !vf || $("scan").hidden) return;
+  const fr = vf.getBoundingClientRect(), mh = m.offsetHeight || 0, land = innerWidth > innerHeight, GAP = 20;
+  if (land) {
+    m.style.left = fr.left + "px"; m.style.right = "auto"; m.style.width = fr.width + "px"; m.style.maxWidth = "none";
+    m.style.top = Math.round(innerHeight - fr.bottom - GAP >= mh + 6 ? fr.bottom + GAP : fr.bottom - GAP - mh) + "px";
+  } else {
+    m.style.left = ""; m.style.right = ""; m.style.width = ""; m.style.maxWidth = ""; m.style.top = Math.round(fr.bottom + GAP) + "px";
+    if (z) z.style.setProperty("--zt", (mh ? GAP + mh + 10 : 8) + "px");
+  }
+}
+(function(){ if (window.ResizeObserver) { const ro = new ResizeObserver(() => scPosMsg()); ro.observe($("scVf")); ro.observe($("scMsg")); } window.addEventListener("resize", scPosMsg); })();
+function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); requestAnimationFrame(scPosMsg); }
 const scCode = c => { const m = /^([a-z0-9]+)-(\d{3}[a-z]?)-(\d{3})$/.exec(c.code); return m ? `${m[1].toUpperCase()} · ${m[2]}/${m[3]}` : c.code.toUpperCase(); };
 
 /* mở / đóng lớp quét */
@@ -2613,7 +2645,7 @@ async function scanStart(){
   scFocusInit(); scZoomInit(); scCamInit(tok);
   scMsg(t("sc.loading"));
   try { await scLoadOcr(tok); }
-  catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
+  catch (e) { SC.err = String((e && (e.message || e)) || e).slice(0, 140); if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail") + (e && e.noWasm ? "" : " [" + SC.err.slice(0, 70) + "]"), true); if (SC.dbgOn) scDbgPaint(); return; }
   if (tok !== SC.tok || !SC.open) return;
   if (!SC.ix) SC.ix = SL.build(CARDS, c => norm(c.name));
   scMsg(t("sc.hint"));
@@ -2668,8 +2700,31 @@ async function scCycle(tok){
     tx.name += "\n" + await scOcr(reg, SC_PASS.all); tx.code += "\n" + await scOcr(reg, SC_PASS.foot2);
     d = SL.decide(SC.ix, tx);
   }
+  if (d.status !== "sure" && tok === SC.tok) {                  // vẫn chưa chắc → đọc TOÀN khung hình (thẻ không khớp khung ngắm, vd camera 2 góc rộng/tele)
+    const v = $("scVid"), full = { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+    if (full.w > 40 && full.h > 40) { const ft = await scOcr(full, SC_PASS.full); tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx); }
+  }
+  SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
   if (tok === SC.tok && SC.open) scHandle(d, Date.now());
 }
+/* ---- chẩn đoán (bật/tắt: chạm 3 lần liên tiếp vào dòng hướng dẫn) — để gửi ảnh chụp khi nhận diện không ra ---- */
+function scDbgPaint(){
+  const el = $("scDbg"); if (!el || el.hidden) return;
+  const v = $("scVid"), tr = SC.track, L = [];
+  let st = {}; try { st = (tr && tr.getSettings()) || {}; } catch (e) {}
+  const lab = (SC.devs && SC.devs[SC.camIdx] && SC.devs[SC.camIdx].label) || "";
+  L.push("video " + v.videoWidth + "x" + v.videoHeight + " · track " + (st.width || "?") + "x" + (st.height || "?") + "@" + (st.frameRate ? Math.round(st.frameRate) : "?") + " · zoom " + (st.zoom || 1));
+  L.push("OCR " + (SC.worker ? "sẵn sàng" : "chưa có") + " · " + (SC.blobMode ? "blob" : "url") + (SC.err ? " · lỗi: " + SC.err : ""));
+  L.push("camera " + (SC.camIdx + 1) + "/" + ((SC.devs && SC.devs.length) || 0) + " " + lab + " · focus " + (st.focusMode || "?") + " · nét " + (SC.sharp ? (+SC.sharp).toFixed(3) : "-"));
+  const D = SC.dbg;
+  if (D) {
+    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · kết quả " + (D.d ? D.d.status : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
+    L.push("TÊN: " + String(D.tx.name || "").replace(/\s+/g, " ").trim().slice(0, 160));
+    L.push("MÃ: " + String(D.tx.code || "").replace(/\s+/g, " ").trim().slice(0, 120));
+  } else L.push("(chưa có lượt OCR nào)");
+  el.textContent = L.join("\n");
+}
+(function(){ let n = 0, t0 = 0; $("scMsg").addEventListener("click", () => { const now = Date.now(); n = now - t0 < 1200 ? n + 1 : 1; t0 = now; if (n >= 3) { n = 0; SC.dbgOn = !SC.dbgOn; $("scDbg").hidden = !SC.dbgOn; if (SC.dbgOn) scDbgPaint(); } }); })();
 async function scLoop(tok){
   while (tok === SC.tok && SC.open) {
     const t0 = performance.now();
