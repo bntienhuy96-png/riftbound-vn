@@ -1884,7 +1884,7 @@ const fsAdapter = (() => {
       const { S, db } = await load(); let b = S.writeBatch(db), n = 0, last = null;
       for (const it of items) {
         b.set(S.doc(db, "rooms", code, "cards", it.key), { name: it.name, qty: S.increment(it.qty), by: nick, ts: S.serverTimestamp() }, { merge: true });
-        if (++n % 400 === 0) { await b.commit(); b = S.writeBatch(db); }
+        if (++n % 15 === 0) { await b.commit(); b = S.writeBatch(db); }   // luật Firestore giới hạn 20 lần truy cập doc mỗi batch (mỗi ghi có exists()) → chia lô nhỏ
       }
       b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "", delta: total, ts: S.serverTimestamp() });   // 1 mục nhật ký "đã chép N thẻ"
       return b.commit();
