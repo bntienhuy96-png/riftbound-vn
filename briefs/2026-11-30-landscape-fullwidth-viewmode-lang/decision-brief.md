@@ -26,7 +26,7 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 - Lưu `localStorage` khóa `rb_lang` (`vi|en`), mặc định `vi`; đổi xong tự tải lại trang (đơn giản, chắc chắn).
 - Toàn bộ giao diện: tách chuỗi tiếng Việt (~200 chuỗi) của `index.html` thành từ điển `I18N` (vi/en) với hàm `t(key)`; EN dịch toàn bộ.
 - Nội dung thẻ: VIE = bản dịch hiện có; EN = chữ gốc tiếng Anh của thẻ. Hiện dữ liệu chính KHÔNG có chữ gốc tiếng Anh (chỉ thẻ set mới chưa dịch có trường `en`) → thêm `tools/fetch_en_text.py` lấy `Description` tiếng Anh từ tcgcsv (nguồn tools/fetch_new_sets.py đang dùng) cho mọi thẻ, sinh `data/en_text.js` (mã thẻ → chữ), thêm vào workflow `data-daily.yml` và `tools/build_index.py` (để vào `version.json` và APK nhận qua cập nhật web).
-- Keyword (glossary): EN hiển thị giải thích tiếng Anh. Cần `data/glossary_en.js` (88 mục) — xem Câu hỏi mở.
+- Keyword (glossary): chế độ EN vẫn hiện giải thích tiếng Việt cho 88 keyword (người dùng chọn phương án (b)); tên keyword giữ tiếng Anh như hiện nay. Mọi nhãn UI quanh phần này dịch sang EN.
 - Tên thẻ luôn tiếng Anh (đang là vậy).
 
 ### Out of scope
@@ -62,7 +62,7 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 - [ ] Chế độ EN: chi tiết thẻ hiện chữ gốc tiếng Anh cho ≥ 95% thẻ (báo số thẻ thiếu); tìm kiếm theo chữ EN hoạt động.
 - [ ] `data/en_text.js` được sinh bởi script, có trong `data/index.json`/`version.json`, workflow `data-daily.yml` cập nhật nó.
 - [ ] Không lỗi console ở cả 2 ngôn ngữ, 2 hướng, 2 chế độ hiển thị.
-- [ ] `git diff --stat` chỉ gồm `index.html`, `tools/`, `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/glossary_en.js`, `data/index.json`, brief này.
+- [ ] `git diff --stat` chỉ gồm `index.html`, `tools/`, `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/index.json`, brief này.
 - [ ] Commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro & cách xử lý
@@ -72,9 +72,9 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 - Màn ngang rất thấp: thanh Lưới/Danh sách thêm chiều cao → giữ thấp (≤36px).
 
 ## 8. Hướng dẫn cho executor
-- Được sửa: `index.html`, `tools/fetch_en_text.py` (mới), `tools/build_index.py` (nếu cần), `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/glossary_en.js`, `data/index.json`, brief này.
+- Được sửa: `index.html`, `tools/fetch_en_text.py` (mới), `tools/build_index.py` (nếu cần), `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/index.json`, brief này.
 - Thứ tự: (A) full ngang; (B) Lưới/Danh sách; (C1) bộ tách chuỗi i18n + mục Cài đặt; (C2) dữ liệu EN + glossary EN; chụp kiểm; commit từng phần.
 - Gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.
 
 ## 9. Câu hỏi còn mở
-- Giải thích keyword tiếng Anh (88 mục): tcgcsv không có. Chọn: (a) Claude viết lại bằng tiếng Anh từ Riftbound Core Rules (đã ghi nguồn ở glossary.js; người dùng soát), hoặc (b) chế độ EN vẫn hiện giải thích tiếng Việt cho keyword.
+(Trống — keyword EN: giữ giải thích tiếng Việt; người dùng yêu cầu mockup trước khi thực thi.)
