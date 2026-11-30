@@ -420,6 +420,12 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .psum{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .bkval{margin:0}
 .bkval .psum{margin-top:0}
+/* khối tổng bulk (Riêng + Chung): tổng giá trị chữ lớn, dưới là số thẻ khác nhau / số bản */
+.bkval .bklbl{font-size:13px;color:var(--text-2)}
+.bkval .bkv{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:2px 0 4px}
+.bkval .bkv b{font-size:30px;line-height:1.15;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bkval .bkv .pvnd{font-size:16px}
+.bkval .bkn{font-size:14px}
 .tag.untr{background:var(--warn-bg);color:var(--warn-text);font-weight:600}
 .txt.en{line-height:1.7}
 #updToast,#apkToast{position:fixed;left:50%;bottom:calc(88px + var(--safeB));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;background:var(--toast-bg);color:var(--on-dark);padding:5px 5px 5px 16px;border-radius:var(--radius-pill);font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
@@ -833,9 +839,10 @@ html[data-style=hextech] .bn{color:var(--danger)}
         <div id="shRoom" hidden>
           <div class="rhead"><button class="rc" id="shCodeBtn" type="button"><small data-i18n="sh.tapCopy">Chạm để sao chép mã</small><b id="shCode"></b></button><button id="shLeave" class="dng" data-i18n="sh.leave">Rời phòng</button></div>
           <div class="stat" id="shStat"></div>
+          <div class="note" id="shSum"></div>
+          <div class="pc bkval" id="shVal" hidden></div>
           <div class="row2"><button id="shExp" data-i18n="dk.exp">Xuất .txt</button><button id="shShare" data-i18n="dk.shr" hidden>Chia sẻ</button></div>
           <button id="shCopyIn" data-i18n="sh.copyIn">Chép bulk riêng sang chung</button>
-          <div class="note" id="shSum"></div>
           <div class="group vlist" id="shList"></div>
           <div class="group shlog" id="shLog"></div>
         </div>
@@ -1029,6 +1036,7 @@ vi: {
   "sc.starting":"Đang mở camera…","sc.hint":"Đặt thẻ khớp khung, đưa lại gần để đọc rõ tên và mã ở chân thẻ","sc.insecure":"Camera chỉ dùng được trên kết nối bảo mật (https) hoặc trong ứng dụng.",
   "sc.denied":"Chưa được cấp quyền camera. Hãy bật quyền Camera cho ứng dụng trong Cài đặt của máy rồi mở lại. Bulk vẫn dùng bình thường.","sc.nocam":"Không tìm thấy camera trên thiết bị này.","sc.camErr":"Không mở được camera: {0}",
   "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
+  "sh.value":"Giá trị bulk chung",
   "upd.msg":"Đã có bản mới","upd.go":"Tải lại"
 },
 en: {
@@ -1051,6 +1059,7 @@ en: {
   "t.addedBulk":"Added to bulk — now ×{0}","t.addedDeck":"Added to \"{0}\" — now ×{1}",
   "pr.title":"TCGplayer price · {0}","pr.normal":"Normal","pr.foil":"Foil","pr.updated":" · updated {0}","pr.note":"Market{0} · US market reference price","pr.view":"View on TCGplayer ↗",
   "pr.none":"{0} cards without a price (not counted)",
+  "pr.none1":"{0} card without a price (not counted)",
   "dk.title":"Decks","dk.new":"+ New","dk.back":"‹ Decks","dk.edit":"Edit","dk.editTitle":"Edit deck","dk.newTitle":"New deck",
   "dk.namePh":"Deck name (e.g. Rengar Fury)","dk.cancel":"Cancel","dk.save":"Save deck",
   "dk.expAll":"Export all decks (.txt)","dk.shrAll":"Share all","dk.exp":"Export .txt","dk.shr":"Share","dk.del":"Delete",
@@ -1105,6 +1114,7 @@ en: {
   "sc.starting":"Opening the camera…","sc.hint":"Fit the card in the frame and move closer so the name and the code at the bottom are readable","sc.insecure":"The camera needs a secure (https) connection or the app.",
   "sc.denied":"Camera permission was not granted. Turn on Camera access for this app in your device settings and reopen. Bulk still works as usual.","sc.nocam":"No camera was found on this device.","sc.camErr":"Could not open the camera: {0}",
   "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
+  "sh.value":"Shared bulk value",
   "upd.msg":"A new version is available","upd.go":"Reload"
 }};
 const t = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => a[+i] ?? "");
@@ -1259,6 +1269,19 @@ function priceSum(items, labelA, labelB){                           // hai dòng
   const sm = sumPrices(items);
   return `<div class="psum">${labelA ? `<div class="prow"><span>${labelA}</span><span>${money(sm.value)}</span></div>` : ""}${labelB ? `<div class="prow"><span>${labelB}</span><span>${money(sm.miss)}</span></div>` : ""}`
     + `${sm.none ? `<div class="note pn">${t("pr.none", sm.none)}</div>` : ""}</div>`;
+}
+
+/* khối tổng bulk (Riêng + Chung): o = {khóa: số lượng}, keys = các khóa có số lượng > 0.
+   Chưa có giá (PR null) → chỉ hiện số thẻ / số bản; thẻ không có giá thì không cộng và có ghi chú */
+function bulkHero(o, keys, label){
+  if (!keys.length) return "";
+  let money_ = "", none = "";
+  if (PR) {
+    const sm = sumPrices(keys.map(k => [k, o[k], 0]));
+    money_ = `<div class="bkv">${money(sm.value)}</div>`;
+    none = sm.none ? `<div class="note pn">${tn("pr.none", sm.none)}</div>` : "";
+  }
+  return `${PR ? `<div class="bklbl">${label}</div>` : ""}${money_}<div class="bkn">${t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0))}</div>${none}`;
 }
 
 /* =========================================================
@@ -1883,9 +1906,8 @@ function drawBulk(){
   const o = BULK.all(), q = norm($("qb").value);
   const keys = Object.keys(o).filter(k => o[k] > 0).sort((a, b) => bulkName(a).localeCompare(bulkName(b)));
   const shown = keys.filter(k => !q || norm(bulkName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
-  $("bkSum").textContent = keys.length ? t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0)) : t("bk.empty");
-  const vals = keys.filter(k => REP.has(k)).map(k => [k, o[k], 0]);
-  $("bkVal").innerHTML = keys.length ? priceSum(vals, t("bk.value"), "") : ""; $("bkVal").hidden = !keys.length || !PR;
+  $("bkSum").textContent = t("bk.empty"); $("bkSum").hidden = !!keys.length;      // bulk có thẻ: số liệu nằm trong khối tổng bên dưới
+  $("bkVal").innerHTML = bulkHero(o, keys, t("bk.value")); $("bkVal").hidden = !keys.length;
   $("bkList").hidden = !shown.length;
   $("bkList").className = VIEW === "list" ? "group vlist" : "grid nopad";
   $("bkList").innerHTML = bulkItemsHTML(o, shown, bulkName);
@@ -2127,7 +2149,8 @@ function drawShared(){
   const o = {}; Object.keys(SH.cards).forEach(k => { if (SH.cards[k].qty > 0) o[k] = SH.cards[k].qty; });
   const q = norm($("qb").value), keys = Object.keys(o).sort((a, b) => shName(a).localeCompare(shName(b)));
   const shown = keys.filter(k => !q || norm(shName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
-  $("shSum").textContent = keys.length ? t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0)) : (SH.ready ? t("sh.empty") : "");
+  $("shSum").textContent = keys.length ? "" : (SH.ready ? t("sh.empty") : ""); $("shSum").hidden = !!keys.length;
+  $("shVal").innerHTML = bulkHero(o, keys, t("sh.value")); $("shVal").hidden = !keys.length;
   $("shList").hidden = !shown.length;
   $("shList").className = VIEW === "list" ? "group vlist" : "grid nopad";
   $("shList").innerHTML = bulkItemsHTML(o, shown, shName);
