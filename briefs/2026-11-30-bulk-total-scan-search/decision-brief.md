@@ -1,5 +1,5 @@
 # Decision Brief: Tổng giá trị bulk, camera "quét để tìm", và quét thẻ vào Deck (chia nhóm theo loại)
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 1. Bulk Riêng đã có khối "Giá trị bulk" (`#bkVal`, chỉ hiện khi đã tải giá và bulk có thẻ); bulk Chung (phòng Firestore) chưa có. Người dùng muốn thêm tổng giá trị cho bulk, nổi bật ở cả hai.
