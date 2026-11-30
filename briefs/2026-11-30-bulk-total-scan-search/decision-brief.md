@@ -61,7 +61,7 @@ Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 - [x] Màn xem deck và bản xem trước chia nhóm Legend / Units / Gears / Spells / Battlefields / Runes / Sideboard (chỉ nhóm có thẻ), tiêu đề + số lá đúng; deck mẫu ≥ 2 deck kiểm bằng tay; xuất .txt và nhập deck không đổi.
 - [x] i18n vi + en (EN không lộ tiếng Việt ở khối mới và nút/tiêu đề quét tìm).
 - [x] Ảnh chụp dọc, ngang, chia đôi, sáng/tối; không lỗi console; dock/pill/chia đôi/bulk chung không hỏng.
-- [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Hai thanh tìm kiếm Bulk Riêng/Chung dùng chung `#qb` hay không: executor kiểm tra rồi dùng đúng ô đang hiển thị.
