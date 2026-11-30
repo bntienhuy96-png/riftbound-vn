@@ -58,3 +58,6 @@ Sau bản full-width, ở màn ngang tab bar bị quá dài và thanh Lưới/Da
   - Dọc và chia đôi: tab bar co ngắn lại chừa chỗ, nút 🔍 tròn nằm cùng hàng ngay bên phải tab bar (dọc: nút ở mép phải màn, lề 14px; chia đôi: trong nửa trái), cùng chiều cao và cách đáy với tab bar (không còn xếp phía trên tab bar). Chiều rộng tab bar còn đủ 5 tab đọc được (≥ ~290px ở 390px).
 - Giữ nguyên: thanh tìm kiếm nổi khi bấm 🔍, chấm "đang lọc", ẩn dock ở Deck/Cài đặt/chi tiết toàn màn, chia đôi 50-50, viền kính 0.5px.
 - DoD bổ sung: (a) đo hình học: pill ở Thư viện cùng hàng (chênh tâm dọc ≤2px) với chip Lọc và sát lề phải; (b) nút 🔍 ở ngang/dọc/chia đôi nằm sát phải tab bar, cùng cao và cùng bottom với tab bar (±1px), không đè nhau; (c) tab bar dọc 390px vẫn hiển thị đủ 5 tab; (d) ảnh chụp Thư viện/Bulk/Keyword × ngang/chia đôi/dọc × sáng/tối; (e) không lỗi console; pill đồng bộ 3 màn, lưu qua reload.
+
+### Tiến độ phần 10 (DoD bổ sung a-e): đã thực thi và kiểm bằng Playwright
+- [x] (a) [x] (b) [x] (c) [x] (d) [x] (e) — xem báo cáo executor và commit.
