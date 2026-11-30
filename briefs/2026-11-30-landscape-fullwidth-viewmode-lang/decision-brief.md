@@ -1,5 +1,5 @@
 # Decision Brief: Màn ngang full chiều rộng, Lưới/Danh sách dùng chung, ngôn ngữ EN/VIE
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng báo:
