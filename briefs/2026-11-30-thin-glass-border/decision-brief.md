@@ -11,6 +11,7 @@ Style "Kính" (mica) hiện có viền sáng dày: `--glass-bw:1px` (viền) c�
 - Cách làm: Chrome/WebView làm tròn `border` < 1px lên 1px nên KHÔNG dùng `border:.5px`. Với các phần tử kính (`.glass`, `.gback/.gpill::before`, ô tìm kiếm Bulk/Keyword, `.detail .dinfo/.sec` và tương đương ở desktop) đặt `border-width:0` và vẽ bằng `box-shadow` inset:
   `inset 0 0 0 .5px rgba(255,255,255,RING), inset 0 .5px 0 rgba(255,255,255,TOP), var(--glass-shadow)`
   với RING/TOP = 0.5/1.0 (sáng), 0.16/0.7 (tối). Cấu hình qua token (ví dụ `--glass-ring`, `--glass-top`) để chỉnh một chỗ.
+- LƯU Ý: nút tròn/viên thuốc `.gback` và `.gpill` vẽ vật liệu kính bằng `::before` — chỉ áp ring/top lên `::before`, KHÔNG áp lên chính phần tử `.gback/.gpill` (sẽ hiện khung vuông phía sau nút, đã gặp ở mockup).
 - Giữ nguyên blur, nền, bóng ngoài, bo góc.
 
 ### Out of scope
@@ -34,6 +35,7 @@ Không đổi gì khác ngoài các token trên; giữ phong cách code hiện t
 - [ ] Ảnh chụp Playwright trước/sau (Thư viện, Chi tiết thẻ, tab bar, ô tìm kiếm) ở Kính sáng + Kính tối, mobile 390×844 và desktop 1440×900: viền thấy mỏng hơn rõ rệt, không mất viền.
 - [ ] Hextech và Linear không đổi (so ảnh chụp).
 - [ ] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html` (+ `version.json`/`sw.js` nếu quy trình yêu cầu).
+- [ ] Nút quay lại và pill trước/sau ở chi tiết thẻ không có khung vuông phía sau (kiểm ảnh cận cảnh).
 - [ ] Không lỗi console.
 
 ## 7. Rủi ro
