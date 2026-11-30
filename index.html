@@ -317,6 +317,9 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-top .sc-snd[aria-pressed=false]{opacity:.55}
 .sc-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
 .sc-info span{padding:5px 12px;border-radius:var(--radius-pill)}
+.sc-info .sc-camb{display:inline-flex;align-items:center;gap:6px;height:44px;min-height:44px;padding:0 14px 0 12px;border-radius:var(--radius-pill);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.sc-info .sc-camb[hidden]{display:none}
+.sc-info .sc-camb em{font-style:normal}
 .sc-grow{flex:1 1 0;min-height:0;pointer-events:none}
 .sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
 .sc-msg:empty{display:none}
@@ -917,7 +920,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
       <div class="vseg" id="scMode" role="group"></div>
       <button type="button" id="scSnd" class="sc-snd sc-dark" aria-pressed="true" aria-label="Âm báo" data-i18n-al="sc.sound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
     </div>
-    <div class="sc-info"><span class="sc-dark" id="scTarget"></span><span class="sc-dark" id="scCnt"></span></div>
+    <div class="sc-info"><span class="sc-dark" id="scTarget"></span><span class="sc-dark" id="scCnt"></span><button type="button" id="scCam" class="sc-camb sc-dark" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M9.2 11.6a3 3 0 0 1 5.2-.9M14.8 13.4a3 3 0 0 1-5.2.9"/><path d="M14.6 9.6l-.2 1.2-1.2-.2M9.4 15.4l.2-1.2 1.2.2"/></svg><em id="scCamN"></em></button></div>
     <div class="sc-msg" id="scMsg" role="status" aria-live="polite"></div>
     <div class="sc-grow"></div>
     <div class="sc-panel" id="scPanel" hidden></div>
@@ -1059,7 +1062,7 @@ vi: {
   "sc.denied":"Chưa được cấp quyền camera. Hãy bật quyền Camera cho ứng dụng trong Cài đặt của máy rồi mở lại. Bulk vẫn dùng bình thường.","sc.nocam":"Không tìm thấy camera trên thiết bị này.","sc.camErr":"Không mở được camera: {0}",
   "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
   "sh.value":"Giá trị bulk chung",
-  "sc.zoomOut":"Thu nhỏ","sc.zoomIn":"Phóng to","sc.zoom":"Zoom",
+  "sc.cam":"Đổi camera","sc.camN":"Camera {0}/{1}","sc.zoomOut":"Thu nhỏ","sc.zoomIn":"Phóng to","sc.zoom":"Zoom",
   "sc.findBtn":"Quét thẻ để tìm","sc.findTitle":"Quét để tìm",
   "sc.deckBtn":"Quét thẻ vào deck","sc.to.deck":"Vào deck: {0}","sc.foundD":"Nhận ra thẻ — thêm vào deck?","sc.deckGone":"Không tìm thấy deck này.",
   "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Không rõ",
@@ -1141,7 +1144,7 @@ en: {
   "sc.denied":"Camera permission was not granted. Turn on Camera access for this app in your device settings and reopen. Bulk still works as usual.","sc.nocam":"No camera was found on this device.","sc.camErr":"Could not open the camera: {0}",
   "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
   "sh.value":"Shared bulk value",
-  "sc.zoomOut":"Zoom out","sc.zoomIn":"Zoom in","sc.zoom":"Zoom",
+  "sc.cam":"Switch camera","sc.camN":"Camera {0}/{1}","sc.zoomOut":"Zoom out","sc.zoomIn":"Zoom in","sc.zoom":"Zoom",
   "sc.findBtn":"Scan a card to search","sc.findTitle":"Scan to search",
   "sc.deckBtn":"Scan cards into deck","sc.to.deck":"To deck: {0}","sc.foundD":"Card found — add to deck?","sc.deckGone":"This deck was not found.",
   "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Unknown",
@@ -2399,7 +2402,7 @@ const SC_PASS = {
 };
 const SC = {
   open: false, kind: "add", q: "", deckId: "", deckName: "", tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
-  handled: new Map(), track: null, caps: {}, poi: false, focT: 0, ringT: 0, flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
+  handled: new Map(), track: null, caps: {}, poi: false, devs: [], camIdx: -1, camMsgT: 0, focT: 0, ringT: 0, flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
   mode: store.get("rb_scanmode", "auto") === "confirm" ? "confirm" : "auto",
   snd: store.get("rb_scansnd", "1") !== "0"
 };
@@ -2429,7 +2432,7 @@ function scKillWorker(){                                          // gỡ worker
   if (f) f.then(done, done); else done();
 }
 function scStopCam(){
-  clearTimeout(SC.focT); clearTimeout(SC.ringT); SC.track = null; SC.caps = {}; SC.poi = false; SC.zr = null; SC.zBusy = false; SC.zWant = null; $("scZoom").hidden = true;
+  clearTimeout(SC.focT); clearTimeout(SC.ringT); clearTimeout(SC.camMsgT); SC.track = null; SC.caps = {}; SC.poi = false; SC.zr = null; SC.zBusy = false; SC.zWant = null; $("scZoom").hidden = true;
   const ring = document.querySelector("#scan .sc-ring"); if (ring) ring.remove();
   const st = SC.stream; SC.stream = null;
   if (st) st.getTracks().forEach(x => { try { x.stop(); } catch (e) {} });
@@ -2494,6 +2497,35 @@ function scZoomApply(v){                                          // gộp các 
 $("scZm").onclick = () => { if (SC.zr) scZoomSet(SC.zv - SC.zr.step); };
 $("scZp").onclick = () => { if (SC.zr) scZoomSet(SC.zv + SC.zr.step); };
 $("scZr").oninput = e => scZoomSet(e.target.value);
+/* ---- đổi camera: chu kỳ qua các camera SAU (bỏ camera trước theo nhãn), nhớ lựa chọn (rb_scam) ---- */
+const SC_FRONT = /front|user|selfie|trước|facetime/i;
+async function scCamInit(tok){                                    // gọi sau khi getUserMedia thành công (có quyền thì nhãn mới có)
+  let devs = []; try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput" && d.deviceId); } catch (e) {}
+  if (tok !== SC.tok || !SC.open) return;
+  let rear = devs.filter(d => !SC_FRONT.test(d.label || "")); if (!rear.length) rear = devs;
+  SC.devs = rear;
+  let id = ""; try { id = (SC.track && SC.track.getSettings().deviceId) || ""; } catch (e) {}
+  const i = rear.findIndex(d => d.deviceId === id); if (i >= 0) SC.camIdx = i;
+  const sv = store.get("rb_scam", ""); if (sv && !devs.some(d => d.deviceId === sv)) store.set("rb_scam", "");   // thiết bị đã nhớ không còn → bỏ
+  scCamPaint();
+}
+function scCamPaint(){
+  const b = $("scCam"), n = SC.devs.length, i = Math.max(0, SC.camIdx);
+  b.hidden = n <= 1; if (n <= 1) return;
+  $("scCamN").textContent = (i + 1) + "/" + n;
+  b.setAttribute("aria-label", t("sc.cam") + " — " + t("sc.camN", i + 1, n));
+}
+async function scCamNext(){
+  const n = SC.devs.length; if (n < 2 || SC.camBusy || !SC.open) return;
+  SC.camBusy = true;
+  const idx = (SC.camIdx + 1) % n; SC.camIdx = idx; store.set("rb_scam", SC.devs[idx].deviceId);
+  SC.tok++; scStopCam();                                          // dừng OCR vòng hiện tại + nhả luồng cũ trước khi mở luồng mới
+  scMsg(t("sc.camN", idx + 1, n)); scCamPaint();
+  const f = SC.flight; if (f) { try { await f; } catch (e) {} }
+  SC.camBusy = false;
+  if (SC.open) { await scanStart(); }
+}
+$("scCam").onclick = () => scCamNext();
 const scErrText = e => {
   const n = (e && e.name) || "";
   if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return t("sc.denied");
@@ -2524,14 +2556,18 @@ function scanOpen(kind, arg){
 function scanHide(){                                             // gọi khi lớp "scan" bị bỏ khỏi lịch sử (Back / ✕)
   SC.open = false; SC.tok++; clearTimeout(SC.panelT); clearTimeout(SC.hitT);
   scStopCam(); scKillWorker();
-  $("scan").hidden = true; scPanel(null);
+  $("scan").hidden = true; scPanel(null); SC.devs = []; SC.camIdx = -1; SC.camBusy = false; $("scCam").hidden = true;
 }
 async function scanStart(){
   const tok = ++SC.tok;
   scMsg(t("sc.starting"));
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scMsg(t("sc.insecure"), true); return; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  let stream; const wh = { width: { ideal: 1920 }, height: { ideal: 1080 } }, sv = store.get("rb_scam", "");
+  try {
+    if (sv) { try { stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ deviceId: { exact: sv } }, wh), audio: false }); }
+              catch (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError" || e.name === "PermissionDeniedError")) throw e; store.set("rb_scam", ""); SC.camIdx = -1; } }   // camera đã nhớ không còn/không mở được → về mặc định
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ facingMode: { ideal: "environment" } }, wh), audio: false });
+  }
   catch (e) { if (tok === SC.tok) scMsg(scErrText(e), true); return; }
   if (tok !== SC.tok || !SC.open) { stream.getTracks().forEach(x => x.stop()); return; }
   SC.stream = stream;
@@ -2540,7 +2576,7 @@ async function scanStart(){
   SC.track = stream.getVideoTracks()[0] || null; SC.caps = scTrackCaps(SC.track);
   let st = {}; try { st = SC.track.getSettings() || {}; } catch (e) {}
   SC.poi = "pointsOfInterest" in SC.caps || "pointsOfInterest" in st;     // máy có hỗ trợ chọn điểm lấy nét?
-  scFocusInit(); scZoomInit();
+  scFocusInit(); scZoomInit(); scCamInit(tok);
   scMsg(t("sc.loading"));
   try { await scLoadOcr(tok); }
   catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
