@@ -1,0 +1,52 @@
+# Decision Brief: Dock dưới — tab bar thu lại, nút tìm kiếm + pill Lưới/Danh sách đặt kế bên
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED (người dùng cho phép tự làm mockup và thực thi, không cần duyệt lại)
+
+## 1. Bối cảnh & mục tiêu
+Sau bản full-width, ở màn ngang tab bar bị quá dài và thanh Lưới/Danh sách nằm cùng hàng ô tìm kiếm phía trên. Người dùng muốn: tab bar thu lại như cũ; pill Lưới/Danh sách chuyển xuống dưới, nằm kế bên (bên phải) tab bar, tách riêng (không gộp chung một thanh); ô tìm kiếm phía trên ẩn đi, biến thành một nút nằm kế bên pill. Áp dụng cả màn ngang và dọc.
+
+## 2. Scope
+### In scope (chỉ mobile `index.html`)
+- **Dock dưới** chỉ hiện ở 3 màn có danh sách: Thư viện, Bulk, Keyword (ẩn ở Deck, Cài đặt, và khi mở chi tiết toàn màn). Gồm 2 phần tử kính riêng biệt: nút tròn tìm kiếm (🔍) và pill Lưới | Danh sách (dùng lại logic `[data-vm]`, `setView`, khóa `rb_view` — chỉ có MỘT bản pill dùng chung, bỏ các bản pill trong header của 3 màn).
+- **Màn ngang không chia đôi:** tab bar thu lại như trước khi full-width (rộng tối đa 520px, bám trái, cao 56px); nút tìm kiếm (56px tròn) + pill (cao 56px, rộng ~200px) nằm cùng hàng bên phải, cách nhau 8px, cách đáy 10px, lề phải 12px (+ safe-area). Khi bề ngang không đủ thì tab bar co lại (không đè lên nhóm bên phải).
+- **Màn ngang đang chia đôi (đã chọn thẻ ở Thư viện) và màn dọc:** tab bar giữ vị trí hiện tại (dọc: full chiều ngang như bản gốc; chia đôi: trong nửa trái); nhóm nút tìm kiếm + pill nằm ngay phía trên tab bar, căn phải (trong nửa trái nếu chia đôi), cao 44px, cách tab bar 10px. (Không đủ chỗ để cùng hàng.)
+- **Ô tìm kiếm trên cùng bị ẩn** ở Thư viện/Bulk/Keyword. Bấm nút 🔍 → mở thanh tìm kiếm kính nổi ở đầu màn (tự focus, giữ `#q/#qb/#qk` và logic lọc hiện có); đóng bằng ✕/Enter/Escape/chạm ra ngoài khi ô trống; nếu ô đang có chữ thì thanh được giữ mở hoặc nút 🔍 hiện chấm báo "đang lọc" (chọn 1 trong 2, ghi rõ khi báo cáo). Chip lọc (Lọc, set) ở Thư viện giữ nguyên ở đầu màn.
+- Giữ nguyên: logic Lưới/Danh sách, thanh pill của Deck (`rb_dkview`) và mục Ngôn ngữ, xuất .txt, chia đôi 50-50, hàng nút đáy 56px/10px trong chế độ chia đôi, viền kính 0.5px.
+- Chạy ở cả 3 phong cách hiện có và sáng/tối.
+
+### Out of scope
+- `desktop/`, `android/`, `data/`, `tools/`, workflow; thay đổi logic dữ liệu; Deck/Cài đặt (không có dock); thêm tính năng mới ngoài mô tả.
+
+## 3. Quyết định đã chốt
+1. Dock = 2 phần tử kính riêng (nút tròn + pill), không gộp một thanh (người dùng yêu cầu).
+2. Một bản pill dùng chung ở dock (đổi ở màn nào thì cả 3 màn đổi — đã là hành vi hiện tại).
+3. Tab bar thu về max 520px bám trái ở màn ngang thường.
+4. Dọc/chia đôi: nhóm nút xếp phía trên tab bar vì không đủ chỗ cùng hàng (diễn giải của "áp dụng như trên" cho màn dọc).
+5. Thanh tìm kiếm mở bằng nút, dạng nổi ở đầu màn.
+
+## 4. Phương án đã loại
+- Gộp nút + pill + tab bar làm một thanh: người dùng bảo không gộp.
+- Giữ ô tìm kiếm phía trên: người dùng muốn ẩn, thành một nút.
+
+## 5. Ràng buộc
+- Một file `index.html` không framework, comment tiếng Việt; vùng chạm ≥44px; không phá viền kính inset-shadow 0.5px, `.gback/.gpill` vẽ bằng `::before`.
+- Dùng `env(safe-area-inset-*)`.
+
+## 6. Definition of Done
+- [ ] Màn ngang 844×390 và 915×412, Thư viện/Bulk/Keyword chưa chia đôi: tab bar rộng ≤520px, bám trái; nút 🔍 và pill nằm cùng hàng với tab bar, bên phải; tab bar, nút 🔍, pill cùng cao 56px và cùng cách đáy 10px (±1px); không phần tử nào đè nhau (đo `getBoundingClientRect`).
+- [ ] Màn ngang chia đôi: nhóm 🔍 + pill nằm trong nửa trái, ngay trên tab bar, không đè chi tiết bên phải; hàng nút đáy (tab bar, Vào deck, Vào bulk) vẫn 56px/10px.
+- [ ] Màn dọc 390×844: nhóm 🔍 + pill căn phải ngay trên tab bar (cao 44px, cách 10px), không che nội dung quan trọng; tab bar giữ như bản gốc.
+- [ ] Ô tìm kiếm phía trên không còn hiện ở Thư viện/Bulk/Keyword; bấm 🔍 mở thanh tìm kiếm, gõ chữ lọc đúng như trước, đóng được; trạng thái "đang lọc" được báo; `#q/#qb/#qk` vẫn hoạt động.
+- [ ] Pill Lưới/Danh sách ở dock hoạt động và đồng bộ 3 màn, lưu qua tải lại; không còn pill trùng trong header; Deck không bị ảnh hưởng.
+- [ ] Deck, Cài đặt, chi tiết toàn màn: không hiện dock.
+- [ ] Ảnh chụp Playwright: Thư viện, Bulk, Keyword × (ngang, chia đôi, dọc) × (sáng, tối) ở style Kính (và Linear: chụp 1 màn kiểm).
+- [ ] Không lỗi console; tab bar vẫn chuyển màn được; chia đôi, Back, xoay vẫn đúng.
+- [ ] `git diff --stat` chỉ gồm `index.html` + brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+
+## 7. Rủi ro
+- Dock che hàng thẻ cuối: thêm `padding-bottom` cho danh sách (màn dọc cần chừa cho dock + tab bar).
+- Bàn phím mở khi gõ tìm kiếm có thể đẩy dock: dock ẩn khi thanh tìm kiếm đang mở.
+- Chạm xuyên qua dock: dùng vùng chạm đúng các phần tử, không phủ cả hàng.
+
+## 8. Hướng dẫn cho executor
+- Chỉ sửa `index.html` (+ tick DoD trong brief này). Mockup (ảnh, CSS tạm) ở `briefs/2026-11-30-dock-search-pill/mockup/`; script tạo: /tmp/claude-0/-home-user-riftbound-vn/3f7e7856-8dc5-54aa-863f-bac81331ff03/scratchpad/mock6.js (gợi ý, còn thô).
+- Gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.
