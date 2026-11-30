@@ -33,6 +33,7 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
 4. Lịch sử (back): ở landscape, chọn thẻ không đẩy lớp chồng; nút Back hệ thống đóng chi tiết (quay về danh sách full) rồi mới thoát. Cần sửa logic `openLayer/popstate` tối thiểu.
 5. Bỏ chọn: nút ✕/quay lại ở đầu khung phải + chạm lại thẻ đang chọn.
 7. Khung chi tiết ngang: lưới 2 cột trong `#dBody` (ảnh | `.body`), mỗi cột `overflow-y:auto`; `dbar` (Vào deck/Vào bulk) chỉ nằm dưới cột chữ; chú thích bản in (`figcaption`) nằm dưới ảnh, không chồng lên ảnh; khoảng trống trên đầu khung giảm để thấy nhiều nội dung hơn. Mockup tham chiếu: `briefs/2026-11-30-landscape-split/mockup/*-2-da-chon-B.png` (bản mockup chỉ là CSS tạm, còn thô: caption chồng ảnh, dbar đè chữ — executor phải sửa các lỗi này).
+8. Căn hàng nút đáy ở màn ngang: tab bar kính (cột trái) và 2 nút Vào deck / Vào bulk (khung phải) cùng chiều cao 56px, cùng cách đáy 10px (+ safe-area), cùng lề ngang 8px, hai nút Vào deck/Vào bulk rộng bằng nhau, khoảng cách giữa các nút 8px. Đã mô phỏng và đo trong mockup: nav/deck/bulk đều cao 56, cách đáy 10.
 6. APK: `android:screenOrientation="unspecified"` (hoặc bỏ thuộc tính) để tôn trọng cài đặt tự xoay của hệ thống; người dùng khóa xoay thì vẫn ở dọc.
 
 ## 4. Phương án đã cân nhắc nhưng loại
@@ -51,6 +52,7 @@ Mục tiêu: khi điện thoại xoay ngang, UI tự chuyển sang bố cục ch
   - [ ] Landscape, chưa chọn: lưới full ngang, nhiều cột hơn dọc.
   - [ ] Landscape, đã chọn thẻ: danh sách trái + chi tiết phải, cả hai cuộn độc lập, không chồng/che nhau, tab bar không che nội dung.
   - [ ] Khung phải: ảnh thẻ trái + bản dịch phải cùng thấy, cuộn độc lập; không có phần tử đè lên chữ/ảnh (caption, dbar).
+  - [ ] Căn hàng nút đáy: tab bar, Vào deck, Vào bulk cùng chiều cao và cùng khoảng cách tới đáy (đo bằng getBoundingClientRect, sai số ≤1px); Vào deck = Vào bulk về chiều rộng.
   - [ ] Bỏ chọn (✕ và chạm lại thẻ): trở về full.
   - [ ] Đổi thẻ trong khi đang mở: khung phải cập nhật tại chỗ; prev/next hoạt động.
   - [ ] Xoay từ landscape-đang-chọn sang portrait: hiện chi tiết toàn màn như hiện tại (đúng thẻ); xoay ngược lại: về chia đôi.
