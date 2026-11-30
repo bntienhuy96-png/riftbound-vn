@@ -2422,12 +2422,27 @@ function scLoadLib(){                                           // chỉ tải t
     document.head.appendChild(s);
   }));
 }
+/* Android WebView không chắc đưa các request của Web Worker (script, dữ liệu ngôn ngữ) qua WebViewAssetLoader → trong APK (hoặc ?rbblob để thử trên web)
+   tải worker / lõi wasm / dữ liệu ngôn ngữ ở luồng chính (được chặn bình thường) rồi đưa cho worker bằng blob: URL; worker bọc `fetch` để dữ liệu ngôn ngữ lấy từ blob */
+async function scBlobUrl(base, rel, type){
+  const r = await fetch(base + rel); if (!r.ok) throw new Error("HTTP " + r.status + " " + rel);
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type }));
+}
 async function scLoadOcr(tok){
   if (!SIMD_OK) { const e = new Error("simd"); e.noWasm = 1; throw e; }
   await scLoadLib();
   if (SC.worker) return;
   const base = new URL(SC_DIR, location.href).href;      // đường dẫn tuyệt đối: worker tạo từ blob không tự suy ra được đường dẫn tương đối
-  const w = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: false },
+  const opt = { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: false };
+  (SC.blobUrls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); SC.blobUrls = [];
+  SC.blobMode = !!window.RBAndroid || /[?&]rbblob\b/.test(location.search);
+  if (SC.blobMode) {
+    const [wu, cu, tu] = await Promise.all([scBlobUrl(base, "worker.min.js", "text/javascript"), scBlobUrl(base, "tesseract-core-simd-lstm.wasm.js", "text/javascript"), scBlobUrl(base, "eng.traineddata", "application/octet-stream")]);
+    const wrap = "(function(){var TD=" + JSON.stringify(tu) + ",f=self.fetch.bind(self);self.fetch=function(u,o){var s=String((u&&u.url)||u);return f(s.indexOf('eng.traineddata')>=0?TD:u,o)}})();importScripts(" + JSON.stringify(wu) + ");";
+    const wr = URL.createObjectURL(new Blob([wrap], { type: "text/javascript" }));
+    SC.blobUrls = [wu, cu, tu, wr]; opt.workerPath = wr; opt.corePath = cu + "#core.js";   // Tesseract chỉ coi corePath là FILE khi kết thúc bằng ".js" (blob: URL không có đuôi → thêm fragment)
+  }
+  const w = await Tesseract.createWorker("eng", 1, opt,
     { debug_file: "/dev/null" });                           // debug_file: tắt các dòng cảnh báo "Detected N diacritics" in ra console
   if (tok !== SC.tok || !SC.open) { w.terminate(); throw Object.assign(new Error("closed"), { closed: 1 }); }
   try { await w.setParameters({ user_defined_dpi: "300" }); } catch (e) {}      // ảnh chụp không có DPI: nói trước để Tesseract khỏi ước lượng + in cảnh báo
@@ -2435,7 +2450,7 @@ async function scLoadOcr(tok){
 }
 function scKillWorker(){                                          // gỡ worker khỏi SC ngay; terminate sau khi lượt OCR đang chạy (nếu có) xong để Tesseract.js khỏi gửi lệnh vào worker đã chết
   const w = SC.worker; SC.worker = null; if (!w) return;
-  const done = () => { try { w.terminate(); } catch (e) {} }, f = SC.flight;
+  const done = () => { try { w.terminate(); } catch (e) {} (SC.blobUrls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); SC.blobUrls = []; }, f = SC.flight;
   if (f) f.then(done, done); else done();
 }
 function scStopCam(){
@@ -2617,7 +2632,7 @@ async function scanStart(){
   scFocusInit(); scZoomInit(); scCamInit(tok);
   scMsg(t("sc.loading"));
   try { await scLoadOcr(tok); }
-  catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
+  catch (e) { SC.err = String((e && (e.message || e)) || e).slice(0, 140); if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail") + (e && e.noWasm ? "" : " [" + SC.err.slice(0, 70) + "]"), true); if (SC.dbgOn) scDbgPaint(); return; }
   if (tok !== SC.tok || !SC.open) return;
   if (!SC.ix) SC.ix = SL.build(CARDS, c => norm(c.name));
   scMsg(t("sc.hint"));
@@ -2686,6 +2701,7 @@ function scDbgPaint(){
   let st = {}; try { st = (tr && tr.getSettings()) || {}; } catch (e) {}
   const lab = (SC.devs && SC.devs[SC.camIdx] && SC.devs[SC.camIdx].label) || "";
   L.push("video " + v.videoWidth + "x" + v.videoHeight + " · track " + (st.width || "?") + "x" + (st.height || "?") + "@" + (st.frameRate ? Math.round(st.frameRate) : "?") + " · zoom " + (st.zoom || 1));
+  L.push("OCR " + (SC.worker ? "sẵn sàng" : "chưa có") + " · " + (SC.blobMode ? "blob" : "url") + (SC.err ? " · lỗi: " + SC.err : ""));
   L.push("camera " + (SC.camIdx + 1) + "/" + ((SC.devs && SC.devs.length) || 0) + " " + lab + " · focus " + (st.focusMode || "?") + " · nét " + (SC.sharp ? (+SC.sharp).toFixed(3) : "-"));
   const D = SC.dbg;
   if (D) {
