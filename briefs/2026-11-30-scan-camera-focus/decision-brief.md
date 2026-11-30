@@ -1,5 +1,5 @@
 # Decision Brief: Chỉnh nét, zoom và đổi camera trong lớp quét thẻ
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Quét thẻ đã chạy trên APK nhưng camera lấy nét không tốt (chữ nhỏ ở chân thẻ cần nét; nhiều điện thoại có nhiều camera sau, camera mặc định có thể là góc rộng/macro kém). Mục tiêu: người dùng chủ động lấy nét, zoom và đổi camera ngay trong lớp quét, kèm gợi ý khi ảnh mờ.
