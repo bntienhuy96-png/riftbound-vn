@@ -420,6 +420,12 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .psum{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .bkval{margin:0}
 .bkval .psum{margin-top:0}
+/* khối tổng bulk (Riêng + Chung): tổng giá trị chữ lớn, dưới là số thẻ khác nhau / số bản */
+.bkval .bklbl{font-size:13px;color:var(--text-2)}
+.bkval .bkv{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:2px 0 4px}
+.bkval .bkv b{font-size:30px;line-height:1.15;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bkval .bkv .pvnd{font-size:16px}
+.bkval .bkn{font-size:14px}
 .tag.untr{background:var(--warn-bg);color:var(--warn-text);font-weight:600}
 .txt.en{line-height:1.7}
 #updToast,#apkToast{position:fixed;left:50%;bottom:calc(88px + var(--safeB));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;background:var(--toast-bg);color:var(--on-dark);padding:5px 5px 5px 16px;border-radius:var(--radius-pill);font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
@@ -480,6 +486,12 @@ body.sopen .view.on .search{display:block;position:absolute;left:12px;right:12px
 body.sopen :is(.view.on .vrow,.view.on .nb){visibility:hidden}   /* thanh tìm kiếm nổi che hàng chip */
 .sclose{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
 .search .sclose svg{position:static;transform:none;color:inherit}
+/* nút camera "quét để tìm" nằm cạnh ✕ (chỉ Thư viện + Bulk) */
+.sscan{position:absolute;right:44px;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+.search .sscan svg{position:static;transform:none;color:inherit}
+.view .search.hasscan input{padding-right:88px}
+#dock .sbtn[hidden]{display:none}
+.scan .vseg[hidden],.scan .sc-info [hidden]{display:none}
 /* biến thể viên thuốc của .seg (Deck: Danh sách/Lưới; Cài đặt: EN|VIE) */
 .seg.pill{border-radius:var(--radius-pill);padding:3px}
 .seg.pill button{border-radius:var(--radius-pill)}
@@ -770,8 +782,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <!-- ---- thư viện ---- -->
   <section class="view on" id="vLib">
     <header class="top float lhead" id="lhead">
-      <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="q" placeholder="Tìm tên, mã, keyword…" data-i18n-ph="search.lib" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+      <div class="sbar"><div class="search glass hasscan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Tìm tên, mã, keyword…" data-i18n-ph="search.lib" autocomplete="off"><button type="button" class="sscan" aria-label="Quét thẻ để tìm" data-i18n-al="sc.findBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="vrow"><div class="chips" id="fchips"></div><div class="vseg glass" data-vm role="group"></div></div>
     </header>
     <div class="fpanel" id="fpanel" hidden>
@@ -807,8 +819,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1 data-i18n="bk.title">Bulk</h1><span class="r"></span></div>
       <div class="vrow bkrow"><div class="vseg glass bkm" id="bkMode" role="group"></div><button type="button" id="scanBtn" class="glass" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg><span data-i18n="sc.btn">Quét thẻ</span></button><div class="vseg glass" data-vm role="group"></div></div>
-      <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+      <div class="sbar"><div class="search glass hasscan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"><button type="button" class="sscan" aria-label="Quét thẻ để tìm" data-i18n-al="sc.findBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     </header>
     <div class="pad">
       <div id="bkPriv">
@@ -833,9 +845,10 @@ html[data-style=hextech] .bn{color:var(--danger)}
         <div id="shRoom" hidden>
           <div class="rhead"><button class="rc" id="shCodeBtn" type="button"><small data-i18n="sh.tapCopy">Chạm để sao chép mã</small><b id="shCode"></b></button><button id="shLeave" class="dng" data-i18n="sh.leave">Rời phòng</button></div>
           <div class="stat" id="shStat"></div>
+          <div class="note" id="shSum"></div>
+          <div class="pc bkval" id="shVal" hidden></div>
           <div class="row2"><button id="shExp" data-i18n="dk.exp">Xuất .txt</button><button id="shShare" data-i18n="dk.shr" hidden>Chia sẻ</button></div>
           <button id="shCopyIn" data-i18n="sh.copyIn">Chép bulk riêng sang chung</button>
-          <div class="note" id="shSum"></div>
           <div class="group vlist" id="shList"></div>
           <div class="group shlog" id="shLog"></div>
         </div>
@@ -865,7 +878,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
     <button data-v="vSet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span data-i18n="nav.set">Cài đặt</span></button>
   </nav>
   <!-- dock dưới (v7.2): nút tìm kiếm kế bên tab bar, dùng chung cho Thư viện, Bulk, Keyword (pill Lưới/Danh sách nằm đầu màn) -->
-  <div id="dock" hidden><button type="button" id="sbtn" class="sbtn glass" aria-label="Tìm kiếm" data-i18n-al="search.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+  <div id="dock" hidden><button type="button" id="sbtn" class="sbtn glass" aria-label="Tìm kiếm" data-i18n-al="search.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" id="dbtn" class="sbtn glass" aria-label="Quét thẻ vào deck" data-i18n-al="sc.deckBtn" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button></div>
 </div>
 
 <!-- ---- lớp chi tiết + phóng to ---- -->
@@ -1029,6 +1042,10 @@ vi: {
   "sc.starting":"Đang mở camera…","sc.hint":"Đặt thẻ khớp khung, đưa lại gần để đọc rõ tên và mã ở chân thẻ","sc.insecure":"Camera chỉ dùng được trên kết nối bảo mật (https) hoặc trong ứng dụng.",
   "sc.denied":"Chưa được cấp quyền camera. Hãy bật quyền Camera cho ứng dụng trong Cài đặt của máy rồi mở lại. Bulk vẫn dùng bình thường.","sc.nocam":"Không tìm thấy camera trên thiết bị này.","sc.camErr":"Không mở được camera: {0}",
   "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
+  "sh.value":"Giá trị bulk chung",
+  "sc.findBtn":"Quét thẻ để tìm","sc.findTitle":"Quét để tìm",
+  "sc.deckBtn":"Quét thẻ vào deck","sc.to.deck":"Vào deck: {0}","sc.foundD":"Nhận ra thẻ — thêm vào deck?","sc.deckGone":"Không tìm thấy deck này.",
+  "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Không rõ",
   "upd.msg":"Đã có bản mới","upd.go":"Tải lại"
 },
 en: {
@@ -1051,6 +1068,7 @@ en: {
   "t.addedBulk":"Added to bulk — now ×{0}","t.addedDeck":"Added to \"{0}\" — now ×{1}",
   "pr.title":"TCGplayer price · {0}","pr.normal":"Normal","pr.foil":"Foil","pr.updated":" · updated {0}","pr.note":"Market{0} · US market reference price","pr.view":"View on TCGplayer ↗",
   "pr.none":"{0} cards without a price (not counted)",
+  "pr.none1":"{0} card without a price (not counted)",
   "dk.title":"Decks","dk.new":"+ New","dk.back":"‹ Decks","dk.edit":"Edit","dk.editTitle":"Edit deck","dk.newTitle":"New deck",
   "dk.namePh":"Deck name (e.g. Rengar Fury)","dk.cancel":"Cancel","dk.save":"Save deck",
   "dk.expAll":"Export all decks (.txt)","dk.shrAll":"Share all","dk.exp":"Export .txt","dk.shr":"Share","dk.del":"Delete",
@@ -1105,6 +1123,10 @@ en: {
   "sc.starting":"Opening the camera…","sc.hint":"Fit the card in the frame and move closer so the name and the code at the bottom are readable","sc.insecure":"The camera needs a secure (https) connection or the app.",
   "sc.denied":"Camera permission was not granted. Turn on Camera access for this app in your device settings and reopen. Bulk still works as usual.","sc.nocam":"No camera was found on this device.","sc.camErr":"Could not open the camera: {0}",
   "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
+  "sh.value":"Shared bulk value",
+  "sc.findBtn":"Scan a card to search","sc.findTitle":"Scan to search",
+  "sc.deckBtn":"Scan cards into deck","sc.to.deck":"To deck: {0}","sc.foundD":"Card found — add to deck?","sc.deckGone":"This deck was not found.",
+  "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Unknown",
   "upd.msg":"A new version is available","upd.go":"Reload"
 }};
 const t = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => a[+i] ?? "");
@@ -1261,6 +1283,19 @@ function priceSum(items, labelA, labelB){                           // hai dòng
     + `${sm.none ? `<div class="note pn">${t("pr.none", sm.none)}</div>` : ""}</div>`;
 }
 
+/* khối tổng bulk (Riêng + Chung): o = {khóa: số lượng}, keys = các khóa có số lượng > 0.
+   Chưa có giá (PR null) → chỉ hiện số thẻ / số bản; thẻ không có giá thì không cộng và có ghi chú */
+function bulkHero(o, keys, label){
+  if (!keys.length) return "";
+  let money_ = "", none = "";
+  if (PR) {
+    const sm = sumPrices(keys.map(k => [k, o[k], 0]));
+    money_ = `<div class="bkv">${money(sm.value)}</div>`;
+    none = sm.none ? `<div class="note pn">${tn("pr.none", sm.none)}</div>` : "";
+  }
+  return `${PR ? `<div class="bklbl">${label}</div>` : ""}${money_}<div class="bkn">${t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0))}</div>${none}`;
+}
+
 /* =========================================================
    4. ĐIỀU HƯỚNG — tab dưới, nút Back của điện thoại, sheet, toast
    ========================================================= */
@@ -1298,9 +1333,11 @@ const SEARCH_ID = { vLib: "q", vBulk: "qb", vKw: "qk" };
 const curSearch = () => { const v = document.querySelector(".view.on"); return v && SEARCH_ID[v.id]; };
 function syncDock(){
   const id = curSearch(), body = document.body;
-  const on = !!id && ($("detail").hidden || body.classList.contains("split"));
+  const dkv = !id && $("vDeck").classList.contains("on") && DK.mode === "view";      // đang xem một deck: nút camera (quét vào deck) thay cho 🔍
+  const on = (!!id || dkv) && ($("detail").hidden || body.classList.contains("split"));
   body.classList.toggle("dockon", on);
   $("dock").hidden = !on || body.classList.contains("sopen");
+  $("sbtn").hidden = dkv; $("dbtn").hidden = !dkv;
   $("sbtn").classList.toggle("filtered", !!id && $(id).value.trim() !== "");
 }
 function searchOpen(open){
@@ -1312,6 +1349,9 @@ function searchOpen(open){
   syncDock();
 }
 $("sbtn").onclick = () => searchOpen(true);
+/* nút camera trong thanh tìm kiếm (Thư viện + Bulk): quét thẻ rồi điền tên vào đúng ô đang mở */
+document.querySelectorAll(".sscan").forEach(b => b.onclick = e => { e.preventDefault(); const inp = b.closest(".search").querySelector("input"); if (inp) scanOpen("find", inp.id); });
+$("dbtn").onclick = () => scanOpen("deck");
 /* nút ✕: có chữ thì XÓA chữ (giữ thanh mở, giữ focus); ô trống thì đóng thanh */
 document.querySelectorAll(".sclose").forEach(b => b.onclick = e => {
   e.preventDefault();
@@ -1323,7 +1363,7 @@ document.querySelectorAll("#q,#qb,#qk").forEach(i => {
   i.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); searchOpen(false); } });   // Esc/Enter chỉ đóng thanh, giữ chữ
   i.addEventListener("input", syncDock);
 });
-document.addEventListener("pointerdown", e => { if (document.body.classList.contains("sopen") && !e.target.closest(".search,#sbtn")) searchOpen(false); });
+document.addEventListener("pointerdown", e => { if (document.body.classList.contains("sopen") && !e.target.closest(".search,#sbtn,#scan")) searchOpen(false); });
 let toastT;
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2400); }
 let sheetHandler = null;
@@ -1701,9 +1741,30 @@ function parseDeck(text){
   });
   return sec;
 }
+const deckKeyOf = card => card.type === "Legend" ? "legend" : card.type === "Battlefield" ? "battlefields" : card.type === "Rune" ? "runepool" : "maindeck";
+/* bớt 1 bản khỏi văn bản deck (hoàn tác quét): đúng mục deckAddText đã đặt; về 0 thì xóa dòng */
+function deckSubText(text, card){
+  const key = deckKeyOf(card), nm = norm(card.name), lines = text ? text.split(/\r?\n/) : [];
+  let cur = "maindeck";
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim(); if (!l) continue;
+    const hk = HEAD[l.toLowerCase().replace(/[\s:]/g, "")];
+    if (hk) { cur = hk; continue; }
+    if (cur !== key) continue;
+    const m = l.match(/^(\d+)\s*x?\s+(.+)$/i), qty = m ? +m[1] : 1, name = (m ? m[2] : l).trim();
+    const list = BY_NAME.get(norm(name)) || [], c0 = list.length ? [...list].sort(byPref)[0] : null;
+    if (c0 && norm(c0.name) === nm) { if (qty > 1) lines[i] = `${qty - 1} ${name}`; else lines.splice(i, 1); return lines.join("\n"); }
+  }
+  return text;
+}
+const deckCount = (id, card) => Object.values(parseDeck(DECKS.get(id).text)).flat().filter(r => r.card && norm(r.card.name) === norm(card.name)).reduce((a, r) => a + r.qty, 0);
+function subCardFromDeck(id, card){                          // trả về số bản còn lại, hoặc null nếu deck không còn
+  const d = DECKS.get(id); if (!d) return null;
+  DECKS.save(id, d.name, deckSubText(d.text, card)); refreshViews(); return deckCount(id, card);
+}
 /* cộng 1 bản vào văn bản deck: tăng số lượng nếu đã có dòng đó, không thì thêm dòng vào đúng mục */
 function deckAddText(text, card){
-  const key = card.type === "Legend" ? "legend" : card.type === "Battlefield" ? "battlefields" : card.type === "Rune" ? "runepool" : "maindeck";
+  const key = deckKeyOf(card);
   const nm = norm(card.name), lines = text ? text.split(/\r?\n/) : [];
   let cur = "maindeck", hdr = -1, last = -1;
   for (let i = 0; i < lines.length; i++) {
@@ -1724,7 +1785,7 @@ function deckAddText(text, card){
 function addCardToDeck(id, card){                           // trả về số bản của thẻ này trong deck sau khi thêm
   const d = DECKS.get(id); DECKS.save(id, d.name, deckAddText(d.text, card));
   refreshViews();
-  return Object.values(parseDeck(DECKS.get(id).text)).flat().filter(r => r.card && norm(r.card.name) === norm(card.name)).reduce((a, r) => a + r.qty, 0);
+  return deckCount(id, card);
 }
 /* --- 8a. kho deck đã lưu (localStorage "rb_decks": [{id,name,text,t}]) --- */
 const DECKS = {
@@ -1758,10 +1819,20 @@ function deckBulk(sec){
   let have = 0, tot = 0; need.forEach((n, k) => { tot += n; have += Math.min(n, bk[k] || 0); });
   return { need, bk, have, tot };
 }
+/* chia nhóm hiển thị theo loại thẻ (chỉ ảnh hưởng cách vẽ, văn bản deck đã lưu giữ nguyên):
+   các mục Legend/Champion/Battlefields/Runes/Sideboard giữ nguyên; MainDeck tách theo card.type; MainDeck không tìm thấy thẻ → "Không rõ" */
+const DECK_GROUPS = ["legend", "champion", "unit", "gear", "spell", "token", "battlefields", "runes", "sideboard", "unknown"];
+const GROUP_OF_SEC = { legend: "legend", champion: "champion", battlefields: "battlefields", runepool: "runes", sideboard: "sideboard" };
+const GROUP_OF_TYPE = { Unit: "unit", Gear: "gear", Spell: "spell", Token: "token", Legend: "legend", Battlefield: "battlefields", Rune: "runes" };
+function deckGroups(sec){
+  const g = Object.fromEntries(DECK_GROUPS.map(k => [k, []]));
+  SECTIONS.forEach(([k]) => sec[k].forEach(r => g[GROUP_OF_SEC[k] || (r.card ? GROUP_OF_TYPE[r.card.type] || "unknown" : "unknown")].push(r)));
+  return g;
+}
 function deckBody(sec, layout){                              // dùng cho màn xem deck và xem trước khi sửa deck
-  const codes = [], banned = [], B = deckBulk(sec);
-  const html = SECTIONS.map(([k, label]) => {
-    const rows = sec[k]; if (!rows.length) return "";
+  const codes = [], banned = [], B = deckBulk(sec), grp = deckGroups(sec);
+  const html = DECK_GROUPS.map(k => {
+    const rows = grp[k], label = t("dk.g." + k); if (!rows.length) return "";
     const items = rows.map(r => {
       if (!r.card) return layout === "grid" ? `<div class="tile miss"><div class="im">${esc(r.name)}<br>${t("dk.notFoundTile")}</div></div>`
         : `<div class="drow err"><span></span><div><div class="dn">${esc(r.name)}</div><div class="dsub">${t("dk.notFound")}</div></div><span class="dq">×${r.qty}</span></div>`;
@@ -1797,7 +1868,7 @@ function deckShow(mode, id = ""){                          // vẽ lại toàn b
   if (mode === "list") drawDeckList();
   if (mode === "view") drawDeckView(d);
   if (mode === "edit") { $("deckName").value = d ? d.name : ""; $("deckText").value = d ? d.text : ""; $("saveMsg").textContent = ""; drawLive(); }
-  $("vDeck").scrollTop = 0;
+  $("vDeck").scrollTop = 0; syncDock();
 }
 function drawDeckList(){
   const l = DECKS.all();
@@ -1883,9 +1954,8 @@ function drawBulk(){
   const o = BULK.all(), q = norm($("qb").value);
   const keys = Object.keys(o).filter(k => o[k] > 0).sort((a, b) => bulkName(a).localeCompare(bulkName(b)));
   const shown = keys.filter(k => !q || norm(bulkName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
-  $("bkSum").textContent = keys.length ? t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0)) : t("bk.empty");
-  const vals = keys.filter(k => REP.has(k)).map(k => [k, o[k], 0]);
-  $("bkVal").innerHTML = keys.length ? priceSum(vals, t("bk.value"), "") : ""; $("bkVal").hidden = !keys.length || !PR;
+  $("bkSum").textContent = t("bk.empty"); $("bkSum").hidden = !!keys.length;      // bulk có thẻ: số liệu nằm trong khối tổng bên dưới
+  $("bkVal").innerHTML = bulkHero(o, keys, t("bk.value")); $("bkVal").hidden = !keys.length;
   $("bkList").hidden = !shown.length;
   $("bkList").className = VIEW === "list" ? "group vlist" : "grid nopad";
   $("bkList").innerHTML = bulkItemsHTML(o, shown, bulkName);
@@ -2127,7 +2197,8 @@ function drawShared(){
   const o = {}; Object.keys(SH.cards).forEach(k => { if (SH.cards[k].qty > 0) o[k] = SH.cards[k].qty; });
   const q = norm($("qb").value), keys = Object.keys(o).sort((a, b) => shName(a).localeCompare(shName(b)));
   const shown = keys.filter(k => !q || norm(shName(k) + " " + (REP.get(k) ? REP.get(k).code : "")).includes(q));
-  $("shSum").textContent = keys.length ? t("bk.sumN", keys.length, keys.reduce((a, k) => a + o[k], 0)) : (SH.ready ? t("sh.empty") : "");
+  $("shSum").textContent = keys.length ? "" : (SH.ready ? t("sh.empty") : ""); $("shSum").hidden = !!keys.length;
+  $("shVal").innerHTML = bulkHero(o, keys, t("sh.value")); $("shVal").hidden = !keys.length;
   $("shList").hidden = !shown.length;
   $("shList").className = VIEW === "list" ? "group vlist" : "grid nopad";
   $("shList").innerHTML = bulkItemsHTML(o, shown, shName);
@@ -2309,7 +2380,7 @@ const SC_PASS = {
   foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" }
 };
 const SC = {
-  open: false, tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
+  open: false, kind: "add", q: "", deckId: "", deckName: "", tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
   handled: new Map(), flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
   mode: store.get("rb_scanmode", "auto") === "confirm" ? "confirm" : "auto",
   snd: store.get("rb_scansnd", "1") !== "0"
@@ -2354,10 +2425,18 @@ function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.c
 const scCode = c => { const m = /^([a-z0-9]+)-(\d{3}[a-z]?)-(\d{3})$/.exec(c.code); return m ? `${m[1].toUpperCase()} · ${m[2]}/${m[3]}` : c.code.toUpperCase(); };
 
 /* mở / đóng lớp quét */
-function scanOpen(){
+/* kind: "add" (thêm vào bulk Riêng/Chung) · "find" (quét rồi điền tên vào ô tìm kiếm arg = id ô) · "deck" (thêm vào deck đang xem) */
+function scanOpen(kind, arg){
   if (SC.open) return;
-  if (SH.mode === "shared" && !SH.code) { shMsg(t("sc.noRoom"), true); toast(t("sc.noRoomS")); return; }   // Chung mà chưa vào phòng: không mở, không thêm vào bulk nào
-  SC.to = SH.mode === "shared" ? "shared" : "priv";
+  kind = kind === "find" || kind === "deck" ? kind : "add";
+  if (kind === "add") {
+    if (SH.mode === "shared" && !SH.code) { shMsg(t("sc.noRoom"), true); toast(t("sc.noRoomS")); return; }   // Chung mà chưa vào phòng: không mở, không thêm vào bulk nào
+    SC.to = SH.mode === "shared" ? "shared" : "priv";
+  } else if (kind === "deck") {
+    const d = DECKS.get(DK.id); if (!d) { toast(t("sc.deckGone")); return; }
+    SC.deckId = d.id; SC.deckName = d.name;
+  } else { if (!arg || !$(arg)) return; SC.q = arg; }
+  SC.kind = kind;
   SC.open = true; SC.added = 0; SC.recent = []; SC.last = null; SC.cand = { sig: "", n: 0 }; SC.handled.clear();
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !SC.actx) SC.actx = new AC(); if (SC.actx && SC.actx.state === "suspended") SC.actx.resume(); } catch (e) {}   // tạo trong cử chỉ bấm để được phát tiếng
   $("scan").hidden = false; scPanel(null); scPaint(); scMsg(""); openLayer("scan");
@@ -2456,12 +2535,16 @@ function scHandle(d, now){
   SC.cand = SC.cand.sig === sig ? { sig, n: SC.cand.n + 1 } : { sig, n: 1 };
   if (SC.cand.n < 2) return;
   SC.cand = { sig: "", n: 0 };
-  if (d.status === "sure") { if (SC.mode === "auto") scAdd(top); else scPanel("confirm", { k: top }); }
+  if (d.status === "sure") { if (SC.kind === "find") scFind(top); else if (SC.mode === "auto") scAdd(top); else scPanel("confirm", { k: top }); }
   else scPanel("pick", { keys: d.keys });
 }
 /* thêm / hoàn tác vào bulk đích (chốt lúc mở lớp: pill Riêng hoặc Chung) */
 function scDelta(k, d){                                          // → số lượng mới, hoặc null nếu không ghi được
   const c = REP.get(k); if (!c) return null;
+  if (SC.kind === "deck") {                                      // vào deck đang xem: deckAddText đặt đúng mục, lưu rb_decks, vẽ lại màn xem deck
+    if (!DECKS.get(SC.deckId)) { scMsg(t("sc.deckGone"), true); return null; }
+    return d > 0 ? addCardToDeck(SC.deckId, c) : subCardFromDeck(SC.deckId, c);
+  }
   if (SC.to === "shared") {
     if (!SH.code) { scMsg(t("sc.noRoom"), true); return null; }
     const n = shChange(k, fullName(c), d); if (n == null) scMsg(t(d > 0 ? "sc.full" : "sc.shFail"), true); return n;
@@ -2470,6 +2553,17 @@ function scDelta(k, d){                                          // → số lư
   if (n > 999) { scMsg(t("sc.full"), true); return null; }
   if (n < 0) return null;
   BULK.set(k, n); refreshViews(); return n;
+}
+/* chế độ "find": điền tên thẻ vào ô tìm kiếm đang mở (input event → danh sách lọc ngay), rồi đóng lớp quét; thanh tìm kiếm giữ mở */
+function scFind(k){
+  const c = REP.get(k), inp = $(SC.q); if (!c || !inp) return;
+  SC.pending = true; SC.cand = { sig: "", n: 0 };               // dừng vòng quét trong lúc lớp đang đóng
+  if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+  scBeep();
+  /* Thư viện mở sẵn với bộ lọc Set (mặc định RAD): quét thẻ set khác phải bỏ lọc set, nếu không ra "0 thẻ" */
+  if (SC.q === "q" && ST.set && c.set && ST.set !== c.set) { ST.set = ""; store.set("rb_set", ""); drawFilters(); }
+  inp.value = c.name; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  history.back();
 }
 function scAdd(k){
   const n = scDelta(k, 1); if (n == null) return false;
@@ -2507,7 +2601,7 @@ function scPanel(kind, data){
     el.innerHTML = `<div class="sc-pc">${scThumb(data.k)}<div class="sc-t" aria-live="polite">${esc(bulkName(data.k))}<small>${esc(t("sc.added", data.n))}</small></div></div><div class="sc-act"><button type="button" data-sc="undo">${t("sc.undo")}</button><button type="button" class="pri" data-sc="more">${t("sc.more")}</button></div>`;
     SC.panelT = setTimeout(() => { if (SC.panel && SC.panel.kind === "added") scPanel(null); }, 5000);
   } else if (kind === "confirm") {
-    el.innerHTML = `<div class="sc-cap">${t("sc.found")}</div><div class="sc-pc">${scItem(data.k)}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button><button type="button" class="pri" data-sc="ok">${t("sc.add")}</button></div>`;
+    el.innerHTML = `<div class="sc-cap">${t(SC.kind === "deck" ? "sc.foundD" : "sc.found")}</div><div class="sc-pc">${scItem(data.k)}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button><button type="button" class="pri" data-sc="ok">${t("sc.add")}</button></div>`;
   } else {
     el.innerHTML = `<div class="sc-cap">${t("sc.pick")}</div><div class="sc-pick">${data.keys.map(k => `<button type="button" data-sc="pick" data-k="${esc(k)}"><span class="sc-pc" style="flex:1">${scItem(k)}</span></button>`).join("")}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button></div>`;
   }
@@ -2519,13 +2613,16 @@ $("scPanel").onclick = e => {
   if (a === "undo") scUndo();
   else if (a === "more") { if (SC.last && scAdd(SC.last.k)) { /* scAdd đã vẽ lại bảng */ } }
   else if (a === "ok") { const k = P.data.k; scPanel(null); scAdd(k); }
-  else if (a === "pick") { const k = b.dataset.k; P.data.keys.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); scAdd(k); }
+  else if (a === "pick") { const k = b.dataset.k; P.data.keys.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); if (SC.kind === "find") scFind(k); else scAdd(k); }
   else if (a === "skip") { const ks = P.data.keys || [P.data.k]; ks.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); }
 };
 function scPaint(){
   $("scMode").innerHTML = ["auto", "confirm"].map(m => `<button type="button" data-sm="${m}" aria-pressed="${SC.mode === m}" class="${SC.mode === m ? "on" : ""}">${t("sc.mode." + m)}</button>`).join("");
   $("scMode").setAttribute("aria-label", t("sc.modeAria"));
-  $("scTarget").textContent = t(SC.to === "shared" ? "sc.to.shr" : "sc.to.priv");
+  const fd = SC.kind === "find", ttl = fd ? t("sc.findTitle") : SC.kind === "deck" ? t("sc.to.deck", SC.deckName) : t("sc.title");
+  $("scTitle").textContent = ttl;
+  $("scMode").hidden = fd; $("scCnt").hidden = fd;                // "find": không có Tự thêm/Xác nhận, không đếm "đã thêm"
+  $("scTarget").textContent = fd || SC.kind === "deck" ? ttl : t(SC.to === "shared" ? "sc.to.shr" : "sc.to.priv");
   $("scCnt").textContent = t("sc.count", SC.added);
   $("scSnd").setAttribute("aria-pressed", String(SC.snd));
   const R = $("scRecent"); R.setAttribute("aria-label", t("sc.recent"));
@@ -2534,7 +2631,7 @@ function scPaint(){
 $("scMode").onclick = e => { const b = e.target.closest("[data-sm]"); if (!b || b.dataset.sm === SC.mode) return; SC.mode = b.dataset.sm; store.set("rb_scanmode", SC.mode); SC.cand = { sig: "", n: 0 }; scPaint(); };
 $("scSnd").onclick = () => { SC.snd = !SC.snd; store.set("rb_scansnd", SC.snd ? "1" : "0"); scPaint(); if (SC.snd) scBeep(); };
 $("scClose").onclick = () => history.back();
-$("scanBtn").onclick = scanOpen;
+$("scanBtn").onclick = () => scanOpen("add");
 document.addEventListener("keydown", e => { if (e.key === "Escape" && SC.open) { e.preventDefault(); history.back(); } });
 
 /* =========================================================
