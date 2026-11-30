@@ -295,7 +295,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-blur{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:calc(100% - 16px);width:max-content;text-align:center;font-size:13px;line-height:1.35;font-weight:600;padding:6px 12px;border-radius:var(--radius-lg);pointer-events:none;z-index:2}
 .sc-blur[hidden]{display:none}
 .sc-ctl{position:absolute;pointer-events:auto}
-.sc-zoom{top:100%;left:50%;margin-top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:44px;padding:0 2px;border-radius:var(--radius-pill);white-space:nowrap}
+.sc-zoom{top:100%;left:50%;margin-top:var(--zt,8px);transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:44px;padding:0 2px;border-radius:var(--radius-pill);white-space:nowrap}
 .sc-zoom[hidden]{display:none}
 .sc-zoom button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .sc-zoom .sc-zrw{width:112px;height:44px;display:flex;align-items:center}
@@ -323,10 +323,11 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-info .sc-camb[hidden]{display:none}
 .sc-info .sc-camb em{font-style:normal}
 .sc-grow{flex:1 1 0;min-height:0;pointer-events:none}
-.sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
+.sc-msg{position:fixed;z-index:6;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}   /* vị trí do scPosMsg(): dưới khung ngắm 20px */
 .sc-dbg{margin:6px 0 0;padding:6px 10px;border-radius:12px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:30vh;overflow:auto;pointer-events:auto;user-select:text;color:#fff}
 .sc-dbg[hidden]{display:none}
 .sc-msg:empty{display:none}
+.scan.pn .sc-msg:not(.err){display:none}   /* đang hiện bảng kết quả: ẩn dòng hướng dẫn (lỗi vẫn hiện) để thanh zoom không bị bảng che */
 .sc-msg.err{background:var(--danger-bg);color:var(--on-danger)}
 .sc-panel{background:var(--surface);color:var(--text);border-radius:var(--radius-lg);padding:10px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
 .sc-panel[hidden]{display:none}
@@ -360,8 +361,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
   .sc-zoom .sc-zrw{width:44px;height:112px;position:relative}
   .sc-zoom input[type=range]{position:absolute;left:50%;top:50%;width:112px;margin:-22px 0 0 -56px;transform:rotate(-90deg)}
   .sc-zoom b{min-width:0;padding:0 0 4px;font-size:12px}
-  .sc-msg{align-self:stretch;max-width:none}
-  .scan.pn .sc-msg{display:none}
+  .sc-zoom{margin-top:0}
 }
 
 /* ---- sheet + toast ---- */
@@ -2585,7 +2585,20 @@ const scErrText = e => {
   if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") return t("sc.nocam");
   return t("sc.camErr", (e && (e.message || e.name)) || "?");
 };
-function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); }
+/* thông báo hướng dẫn/lỗi: nằm DƯỚI khung ngắm, cách 20px (dọc: thanh zoom lùi xuống dưới thông báo; ngang: rộng bằng khung, thiếu chỗ thì nằm sát đáy bên trong khung) */
+function scPosMsg(){
+  const m = $("scMsg"), vf = $("scVf"), z = $("scZoom"); if (!m || !vf || $("scan").hidden) return;
+  const fr = vf.getBoundingClientRect(), mh = m.offsetHeight || 0, land = innerWidth > innerHeight, GAP = 20;
+  if (land) {
+    m.style.left = fr.left + "px"; m.style.right = "auto"; m.style.width = fr.width + "px"; m.style.maxWidth = "none";
+    m.style.top = Math.round(innerHeight - fr.bottom - GAP >= mh + 6 ? fr.bottom + GAP : fr.bottom - GAP - mh) + "px";
+  } else {
+    m.style.left = ""; m.style.right = ""; m.style.width = ""; m.style.maxWidth = ""; m.style.top = Math.round(fr.bottom + GAP) + "px";
+    if (z) z.style.setProperty("--zt", (mh ? GAP + mh + 10 : 8) + "px");
+  }
+}
+(function(){ if (window.ResizeObserver) { const ro = new ResizeObserver(() => scPosMsg()); ro.observe($("scVf")); ro.observe($("scMsg")); } window.addEventListener("resize", scPosMsg); })();
+function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); requestAnimationFrame(scPosMsg); }
 const scCode = c => { const m = /^([a-z0-9]+)-(\d{3}[a-z]?)-(\d{3})$/.exec(c.code); return m ? `${m[1].toUpperCase()} · ${m[2]}/${m[3]}` : c.code.toUpperCase(); };
 
 /* mở / đóng lớp quét */
