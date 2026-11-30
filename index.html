@@ -291,6 +291,9 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .sc-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:calc(138px + var(--safeT)) 0 calc(276px + var(--safeB))}
 .sc-vf{position:relative;aspect-ratio:63/88;width:min(78vw,calc((100dvh - 414px - var(--safeT) - var(--safeB)) * 63 / 88));border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.9)}
 .sc-vf.hit{border-color:var(--success)}
+.sc-ring{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35);animation:scRing .9s ease-out forwards;z-index:3}
+@keyframes scRing{0%{transform:scale(1.5);opacity:.2}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.92);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sc-ring{animation:scRingF .9s linear forwards}@keyframes scRingF{0%,80%{opacity:1}100%{opacity:0}}}
 .sc-vf i{position:absolute;width:22px;height:22px;border:3px solid #fff;opacity:.95}
 .sc-vf i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:14px}
 .sc-vf i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:14px}
@@ -2381,7 +2384,7 @@ const SC_PASS = {
 };
 const SC = {
   open: false, kind: "add", q: "", deckId: "", deckName: "", tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
-  handled: new Map(), flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
+  handled: new Map(), track: null, caps: {}, poi: false, focT: 0, ringT: 0, flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
   mode: store.get("rb_scanmode", "auto") === "confirm" ? "confirm" : "auto",
   snd: store.get("rb_scansnd", "1") !== "0"
 };
@@ -2411,10 +2414,43 @@ function scKillWorker(){                                          // gỡ worker
   if (f) f.then(done, done); else done();
 }
 function scStopCam(){
+  clearTimeout(SC.focT); clearTimeout(SC.ringT); SC.track = null; SC.caps = {}; SC.poi = false;
+  const ring = document.querySelector("#scan .sc-ring"); if (ring) ring.remove();
   const st = SC.stream; SC.stream = null;
   if (st) st.getTracks().forEach(x => { try { x.stop(); } catch (e) {} });
   const v = $("scVid"); if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
 }
+/* ---- lấy nét: liên tục khi mở camera + chạm để lấy nét (chuẩn MediaStream Constraints; thiết bị không hỗ trợ thì bỏ qua êm) ---- */
+const SC_FOCUS_BACK = 1500;                                       // ms: sau chạm lấy nét "single-shot" thì trả lại "continuous"
+function scTrackCaps(tr){ try { return (tr && tr.getCapabilities && tr.getCapabilities()) || {}; } catch (e) { return {}; } }
+function scApply(adv, tr){                                        // applyConstraints best-effort: không bao giờ ném lỗi, trả Promise<boolean>
+  tr = tr || SC.track; if (!tr || !tr.applyConstraints) return Promise.resolve(false);
+  try { return Promise.resolve(tr.applyConstraints({ advanced: [adv] })).then(() => true, () => false); } catch (e) { return Promise.resolve(false); }
+}
+const scFocusModes = () => Array.isArray(SC.caps.focusMode) ? SC.caps.focusMode : [];
+function scFocusInit(){                                           // tự lấy nét liên tục nếu máy cho phép
+  if (scFocusModes().includes("continuous")) scApply({ focusMode: "continuous" });
+}
+function scTapFocus(cx, cy){
+  const rg = $("scan").getBoundingClientRect(), ring = document.createElement("div");   // vòng lấy nét tại điểm chạm
+  ring.className = "sc-ring"; ring.style.left = (cx - rg.left) + "px"; ring.style.top = (cy - rg.top) + "px";
+  const old = document.querySelector("#scan .sc-ring"); if (old) old.remove();
+  $("scan").appendChild(ring); clearTimeout(SC.ringT); SC.ringT = setTimeout(() => ring.remove(), 950);
+  const tr = SC.track; if (!tr) return;
+  const v = $("scVid"), vw = v.videoWidth, vh = v.videoHeight, vr = v.getBoundingClientRect();
+  let nx = (cx - vr.left) / vr.width, ny = (cy - vr.top) / vr.height;                   // → toạ độ chuẩn hoá 0..1 trên khung hình (object-fit: cover)
+  if (vw && vh) { const s = Math.max(vr.width / vw, vr.height / vh); nx = (cx - vr.left - (vr.width - vw * s) / 2) / (vw * s); ny = (cy - vr.top - (vr.height - vh * s) / 2) / (vh * s); }
+  nx = Math.min(1, Math.max(0, nx)); ny = Math.min(1, Math.max(0, ny));
+  clearTimeout(SC.focT);
+  const back = ms => { SC.focT = setTimeout(() => { if (SC.track === tr) scApply({ focusMode: "continuous" }, tr); }, ms); };
+  const fm = scFocusModes();
+  if (SC.poi) { scApply({ pointsOfInterest: [{ x: nx, y: ny }], focusMode: "single-shot" }, tr); back(SC_FOCUS_BACK); }
+  else if (fm.includes("manual") && fm.includes("continuous")) { scApply({ focusMode: "manual" }, tr); back(300); }   // không có điểm: ép lấy nét lại bằng manual → continuous
+}
+$("scan").addEventListener("click", e => {                        // chạm vùng ngắm (video / khoảng trống) → lấy nét; nút, bảng, thanh điều khiển giữ nguyên việc của chúng
+  if (!SC.open || e.target.closest("button,input,#scPanel,.sc-ctl,.sc-recent,.sc-info,.sc-msg,.sc-top")) return;
+  scTapFocus(e.clientX, e.clientY);
+});
 const scErrText = e => {
   const n = (e && e.name) || "";
   if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return t("sc.denied");
@@ -2457,6 +2493,11 @@ async function scanStart(){
   if (tok !== SC.tok || !SC.open) { stream.getTracks().forEach(x => x.stop()); return; }
   SC.stream = stream;
   const v = $("scVid"); v.srcObject = stream; try { await v.play(); } catch (e) {}
+  if (tok !== SC.tok || !SC.open) return;
+  SC.track = stream.getVideoTracks()[0] || null; SC.caps = scTrackCaps(SC.track);
+  let st = {}; try { st = SC.track.getSettings() || {}; } catch (e) {}
+  SC.poi = "pointsOfInterest" in SC.caps || "pointsOfInterest" in st;     // máy có hỗ trợ chọn điểm lấy nét?
+  scFocusInit();
   scMsg(t("sc.loading"));
   try { await scLoadOcr(tok); }
   catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
