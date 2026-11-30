@@ -2328,7 +2328,7 @@ async function scLoadOcr(tok){
   await scLoadLib();
   if (SC.worker) return;
   const base = new URL(SC_DIR, location.href).href;      // đường dẫn tuyệt đối: worker tạo từ blob không tự suy ra được đường dẫn tương đối
-  const w = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: true },
+  const w = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: false },
     { debug_file: "/dev/null" });                           // debug_file: tắt các dòng cảnh báo "Detected N diacritics" in ra console
   if (tok !== SC.tok || !SC.open) { w.terminate(); throw Object.assign(new Error("closed"), { closed: 1 }); }
   try { await w.setParameters({ user_defined_dpi: "300" }); } catch (e) {}      // ảnh chụp không có DPI: nói trước để Tesseract khỏi ước lượng + in cảnh báo

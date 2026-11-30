@@ -101,7 +101,7 @@ jobs:
           grep -q ' assets/index.html$' list.txt || { echo "::error::assets/index.html missing"; exit 1; }
           echo "webp images in APK: $(grep -c ' assets/img/.*\.webp$' list.txt || true)"
           grep -q ' classes.dex$' list.txt || { echo "::error::classes.dex missing"; exit 1; }
-          for f in assets/version.json assets/data/prices.json assets/data/index.json assets/data/extra_cards.js assets/vendor/tesseract/tesseract.min.js assets/vendor/tesseract/worker.min.js assets/vendor/tesseract/tesseract-core-simd-lstm.wasm.js assets/vendor/tesseract/eng.traineddata.gz; do
+          for f in assets/version.json assets/data/prices.json assets/data/index.json assets/data/extra_cards.js assets/vendor/tesseract/tesseract.min.js assets/vendor/tesseract/worker.min.js assets/vendor/tesseract/tesseract-core-simd-lstm.wasm.js assets/vendor/tesseract/eng.traineddata; do
             grep -q " $f\$" list.txt || { echo "::error::$f missing"; exit 1; }
           done
           "$BT/apksigner" verify --print-certs RiftboundVN.apk | tee certs.txt
