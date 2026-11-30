@@ -48,19 +48,19 @@ Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 - Không thêm thư viện; không gọi mạng mới.
 
 ## 6. Definition of Done
-- [ ] Bulk Riêng: khối tổng nổi bật hiện giá trị USD + VND, số thẻ, số bản; đúng với ≥3 thẻ mẫu (đối chiếu tay với `prices.json`); cập nhật khi thêm/bớt.
-- [ ] Bulk Chung (adapter giả hoặc `?rbfake`): có khối tổng tương tự, cập nhật ngay khi thao tác ở trình duyệt khác; thẻ thiếu giá có ghi chú; bulk rỗng không hiện giá.
-- [ ] Chưa tải giá: ẩn phần tiền, không lỗi console.
-- [ ] Thanh tìm kiếm nổi ở Thư viện và Bulk (Riêng + Chung) có nút camera; Keyword thì không.
-- [ ] Camera giả (ảnh thẻ trong `img/`): quét tìm → đóng lớp quét → ô tìm có đúng tên thẻ → danh sách lọc đúng; kiểm ≥10 thẻ mẫu, báo tỉ lệ.
-- [ ] Mơ hồ → bảng chọn, chọn xong điền tên; từ chối camera → báo lỗi, ô tìm không đổi.
-- [ ] ✕ sau khi quét xóa chữ và giữ thanh mở (như hiện tại); chấm "đang lọc" bật.
-- [ ] Quét thêm vào bulk (Tự thêm/Xác nhận/Hoàn tác) vẫn chạy như cũ (kiểm lại nhanh).
-- [ ] Tab Deck, đang xem deck: dock hiện nút camera thay cho 🔍; danh sách deck/màn sửa không có nút.
-- [ ] Camera giả: quét một Unit, một Spell, một Gear, một Legend → vào đúng mục, số lượng đúng, màn xem deck cập nhật, `rb_decks` được lưu; quét lại cùng thẻ → +1; Hoàn tác đúng; ≥10 thẻ mẫu, báo tỉ lệ.
-- [ ] Màn xem deck và bản xem trước chia nhóm Legend / Units / Gears / Spells / Battlefields / Runes / Sideboard (chỉ nhóm có thẻ), tiêu đề + số lá đúng; deck mẫu ≥ 2 deck kiểm bằng tay; xuất .txt và nhập deck không đổi.
-- [ ] i18n vi + en (EN không lộ tiếng Việt ở khối mới và nút/tiêu đề quét tìm).
-- [ ] Ảnh chụp dọc, ngang, chia đôi, sáng/tối; không lỗi console; dock/pill/chia đôi/bulk chung không hỏng.
+- [x] Bulk Riêng: khối tổng nổi bật hiện giá trị USD + VND, số thẻ, số bản; đúng với ≥3 thẻ mẫu (đối chiếu tay với `prices.json`); cập nhật khi thêm/bớt.
+- [x] Bulk Chung (adapter giả hoặc `?rbfake`): có khối tổng tương tự, cập nhật ngay khi thao tác ở trình duyệt khác; thẻ thiếu giá có ghi chú; bulk rỗng không hiện giá.
+- [x] Chưa tải giá: ẩn phần tiền, không lỗi console.
+- [x] Thanh tìm kiếm nổi ở Thư viện và Bulk (Riêng + Chung) có nút camera; Keyword thì không.
+- [x] Camera giả (ảnh thẻ trong `img/`): quét tìm → đóng lớp quét → ô tìm có đúng tên thẻ → danh sách lọc đúng; kiểm ≥10 thẻ mẫu, báo tỉ lệ.
+- [x] Mơ hồ → bảng chọn, chọn xong điền tên; từ chối camera → báo lỗi, ô tìm không đổi.
+- [x] ✕ sau khi quét xóa chữ và giữ thanh mở (như hiện tại); chấm "đang lọc" bật.
+- [x] Quét thêm vào bulk (Tự thêm/Xác nhận/Hoàn tác) vẫn chạy như cũ (kiểm lại nhanh).
+- [x] Tab Deck, đang xem deck: dock hiện nút camera thay cho 🔍; danh sách deck/màn sửa không có nút.
+- [x] Camera giả: quét một Unit, một Spell, một Gear, một Legend → vào đúng mục, số lượng đúng, màn xem deck cập nhật, `rb_decks` được lưu; quét lại cùng thẻ → +1; Hoàn tác đúng; ≥10 thẻ mẫu, báo tỉ lệ.
+- [x] Màn xem deck và bản xem trước chia nhóm Legend / Units / Gears / Spells / Battlefields / Runes / Sideboard (chỉ nhóm có thẻ), tiêu đề + số lá đúng; deck mẫu ≥ 2 deck kiểm bằng tay; xuất .txt và nhập deck không đổi.
+- [x] i18n vi + en (EN không lộ tiếng Việt ở khối mới và nút/tiêu đề quét tìm).
+- [x] Ảnh chụp dọc, ngang, chia đôi, sáng/tối; không lỗi console; dock/pill/chia đôi/bulk chung không hỏng.
 - [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro

@@ -490,6 +490,7 @@ body.sopen :is(.view.on .vrow,.view.on .nb){visibility:hidden}   /* thanh tìm k
 .sscan{position:absolute;right:44px;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
 .search .sscan svg{position:static;transform:none;color:inherit}
 .view .search.hasscan input{padding-right:88px}
+#dock .sbtn[hidden]{display:none}
 .scan .vseg[hidden],.scan .sc-info [hidden]{display:none}
 /* biến thể viên thuốc của .seg (Deck: Danh sách/Lưới; Cài đặt: EN|VIE) */
 .seg.pill{border-radius:var(--radius-pill);padding:3px}
@@ -877,7 +878,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
     <button data-v="vSet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span data-i18n="nav.set">Cài đặt</span></button>
   </nav>
   <!-- dock dưới (v7.2): nút tìm kiếm kế bên tab bar, dùng chung cho Thư viện, Bulk, Keyword (pill Lưới/Danh sách nằm đầu màn) -->
-  <div id="dock" hidden><button type="button" id="sbtn" class="sbtn glass" aria-label="Tìm kiếm" data-i18n-al="search.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+  <div id="dock" hidden><button type="button" id="sbtn" class="sbtn glass" aria-label="Tìm kiếm" data-i18n-al="search.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" id="dbtn" class="sbtn glass" aria-label="Quét thẻ vào deck" data-i18n-al="sc.deckBtn" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button></div>
 </div>
 
 <!-- ---- lớp chi tiết + phóng to ---- -->
@@ -1043,6 +1044,8 @@ vi: {
   "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
   "sh.value":"Giá trị bulk chung",
   "sc.findBtn":"Quét thẻ để tìm","sc.findTitle":"Quét để tìm",
+  "sc.deckBtn":"Quét thẻ vào deck","sc.to.deck":"Vào deck: {0}","sc.foundD":"Nhận ra thẻ — thêm vào deck?","sc.deckGone":"Không tìm thấy deck này.",
+  "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Không rõ",
   "upd.msg":"Đã có bản mới","upd.go":"Tải lại"
 },
 en: {
@@ -1122,6 +1125,8 @@ en: {
   "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
   "sh.value":"Shared bulk value",
   "sc.findBtn":"Scan a card to search","sc.findTitle":"Scan to search",
+  "sc.deckBtn":"Scan cards into deck","sc.to.deck":"To deck: {0}","sc.foundD":"Card found — add to deck?","sc.deckGone":"This deck was not found.",
+  "dk.g.legend":"Legend","dk.g.champion":"Champions","dk.g.unit":"Units","dk.g.gear":"Gears","dk.g.spell":"Spells","dk.g.token":"Tokens","dk.g.battlefields":"Battlefields","dk.g.runes":"Runes","dk.g.sideboard":"Sideboard","dk.g.unknown":"Unknown",
   "upd.msg":"A new version is available","upd.go":"Reload"
 }};
 const t = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => a[+i] ?? "");
@@ -1328,9 +1333,11 @@ const SEARCH_ID = { vLib: "q", vBulk: "qb", vKw: "qk" };
 const curSearch = () => { const v = document.querySelector(".view.on"); return v && SEARCH_ID[v.id]; };
 function syncDock(){
   const id = curSearch(), body = document.body;
-  const on = !!id && ($("detail").hidden || body.classList.contains("split"));
+  const dkv = !id && $("vDeck").classList.contains("on") && DK.mode === "view";      // đang xem một deck: nút camera (quét vào deck) thay cho 🔍
+  const on = (!!id || dkv) && ($("detail").hidden || body.classList.contains("split"));
   body.classList.toggle("dockon", on);
   $("dock").hidden = !on || body.classList.contains("sopen");
+  $("sbtn").hidden = dkv; $("dbtn").hidden = !dkv;
   $("sbtn").classList.toggle("filtered", !!id && $(id).value.trim() !== "");
 }
 function searchOpen(open){
@@ -1344,6 +1351,7 @@ function searchOpen(open){
 $("sbtn").onclick = () => searchOpen(true);
 /* nút camera trong thanh tìm kiếm (Thư viện + Bulk): quét thẻ rồi điền tên vào đúng ô đang mở */
 document.querySelectorAll(".sscan").forEach(b => b.onclick = e => { e.preventDefault(); const inp = b.closest(".search").querySelector("input"); if (inp) scanOpen("find", inp.id); });
+$("dbtn").onclick = () => scanOpen("deck");
 /* nút ✕: có chữ thì XÓA chữ (giữ thanh mở, giữ focus); ô trống thì đóng thanh */
 document.querySelectorAll(".sclose").forEach(b => b.onclick = e => {
   e.preventDefault();
@@ -1733,9 +1741,30 @@ function parseDeck(text){
   });
   return sec;
 }
+const deckKeyOf = card => card.type === "Legend" ? "legend" : card.type === "Battlefield" ? "battlefields" : card.type === "Rune" ? "runepool" : "maindeck";
+/* bớt 1 bản khỏi văn bản deck (hoàn tác quét): đúng mục deckAddText đã đặt; về 0 thì xóa dòng */
+function deckSubText(text, card){
+  const key = deckKeyOf(card), nm = norm(card.name), lines = text ? text.split(/\r?\n/) : [];
+  let cur = "maindeck";
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim(); if (!l) continue;
+    const hk = HEAD[l.toLowerCase().replace(/[\s:]/g, "")];
+    if (hk) { cur = hk; continue; }
+    if (cur !== key) continue;
+    const m = l.match(/^(\d+)\s*x?\s+(.+)$/i), qty = m ? +m[1] : 1, name = (m ? m[2] : l).trim();
+    const list = BY_NAME.get(norm(name)) || [], c0 = list.length ? [...list].sort(byPref)[0] : null;
+    if (c0 && norm(c0.name) === nm) { if (qty > 1) lines[i] = `${qty - 1} ${name}`; else lines.splice(i, 1); return lines.join("\n"); }
+  }
+  return text;
+}
+const deckCount = (id, card) => Object.values(parseDeck(DECKS.get(id).text)).flat().filter(r => r.card && norm(r.card.name) === norm(card.name)).reduce((a, r) => a + r.qty, 0);
+function subCardFromDeck(id, card){                          // trả về số bản còn lại, hoặc null nếu deck không còn
+  const d = DECKS.get(id); if (!d) return null;
+  DECKS.save(id, d.name, deckSubText(d.text, card)); refreshViews(); return deckCount(id, card);
+}
 /* cộng 1 bản vào văn bản deck: tăng số lượng nếu đã có dòng đó, không thì thêm dòng vào đúng mục */
 function deckAddText(text, card){
-  const key = card.type === "Legend" ? "legend" : card.type === "Battlefield" ? "battlefields" : card.type === "Rune" ? "runepool" : "maindeck";
+  const key = deckKeyOf(card);
   const nm = norm(card.name), lines = text ? text.split(/\r?\n/) : [];
   let cur = "maindeck", hdr = -1, last = -1;
   for (let i = 0; i < lines.length; i++) {
@@ -1756,7 +1785,7 @@ function deckAddText(text, card){
 function addCardToDeck(id, card){                           // trả về số bản của thẻ này trong deck sau khi thêm
   const d = DECKS.get(id); DECKS.save(id, d.name, deckAddText(d.text, card));
   refreshViews();
-  return Object.values(parseDeck(DECKS.get(id).text)).flat().filter(r => r.card && norm(r.card.name) === norm(card.name)).reduce((a, r) => a + r.qty, 0);
+  return deckCount(id, card);
 }
 /* --- 8a. kho deck đã lưu (localStorage "rb_decks": [{id,name,text,t}]) --- */
 const DECKS = {
@@ -1790,10 +1819,20 @@ function deckBulk(sec){
   let have = 0, tot = 0; need.forEach((n, k) => { tot += n; have += Math.min(n, bk[k] || 0); });
   return { need, bk, have, tot };
 }
+/* chia nhóm hiển thị theo loại thẻ (chỉ ảnh hưởng cách vẽ, văn bản deck đã lưu giữ nguyên):
+   các mục Legend/Champion/Battlefields/Runes/Sideboard giữ nguyên; MainDeck tách theo card.type; MainDeck không tìm thấy thẻ → "Không rõ" */
+const DECK_GROUPS = ["legend", "champion", "unit", "gear", "spell", "token", "battlefields", "runes", "sideboard", "unknown"];
+const GROUP_OF_SEC = { legend: "legend", champion: "champion", battlefields: "battlefields", runepool: "runes", sideboard: "sideboard" };
+const GROUP_OF_TYPE = { Unit: "unit", Gear: "gear", Spell: "spell", Token: "token", Legend: "legend", Battlefield: "battlefields", Rune: "runes" };
+function deckGroups(sec){
+  const g = Object.fromEntries(DECK_GROUPS.map(k => [k, []]));
+  SECTIONS.forEach(([k]) => sec[k].forEach(r => g[GROUP_OF_SEC[k] || (r.card ? GROUP_OF_TYPE[r.card.type] || "unknown" : "unknown")].push(r)));
+  return g;
+}
 function deckBody(sec, layout){                              // dùng cho màn xem deck và xem trước khi sửa deck
-  const codes = [], banned = [], B = deckBulk(sec);
-  const html = SECTIONS.map(([k, label]) => {
-    const rows = sec[k]; if (!rows.length) return "";
+  const codes = [], banned = [], B = deckBulk(sec), grp = deckGroups(sec);
+  const html = DECK_GROUPS.map(k => {
+    const rows = grp[k], label = t("dk.g." + k); if (!rows.length) return "";
     const items = rows.map(r => {
       if (!r.card) return layout === "grid" ? `<div class="tile miss"><div class="im">${esc(r.name)}<br>${t("dk.notFoundTile")}</div></div>`
         : `<div class="drow err"><span></span><div><div class="dn">${esc(r.name)}</div><div class="dsub">${t("dk.notFound")}</div></div><span class="dq">×${r.qty}</span></div>`;
@@ -1829,7 +1868,7 @@ function deckShow(mode, id = ""){                          // vẽ lại toàn b
   if (mode === "list") drawDeckList();
   if (mode === "view") drawDeckView(d);
   if (mode === "edit") { $("deckName").value = d ? d.name : ""; $("deckText").value = d ? d.text : ""; $("saveMsg").textContent = ""; drawLive(); }
-  $("vDeck").scrollTop = 0;
+  $("vDeck").scrollTop = 0; syncDock();
 }
 function drawDeckList(){
   const l = DECKS.all();
@@ -2502,6 +2541,10 @@ function scHandle(d, now){
 /* thêm / hoàn tác vào bulk đích (chốt lúc mở lớp: pill Riêng hoặc Chung) */
 function scDelta(k, d){                                          // → số lượng mới, hoặc null nếu không ghi được
   const c = REP.get(k); if (!c) return null;
+  if (SC.kind === "deck") {                                      // vào deck đang xem: deckAddText đặt đúng mục, lưu rb_decks, vẽ lại màn xem deck
+    if (!DECKS.get(SC.deckId)) { scMsg(t("sc.deckGone"), true); return null; }
+    return d > 0 ? addCardToDeck(SC.deckId, c) : subCardFromDeck(SC.deckId, c);
+  }
   if (SC.to === "shared") {
     if (!SH.code) { scMsg(t("sc.noRoom"), true); return null; }
     const n = shChange(k, fullName(c), d); if (n == null) scMsg(t(d > 0 ? "sc.full" : "sc.shFail"), true); return n;
@@ -2556,7 +2599,7 @@ function scPanel(kind, data){
     el.innerHTML = `<div class="sc-pc">${scThumb(data.k)}<div class="sc-t" aria-live="polite">${esc(bulkName(data.k))}<small>${esc(t("sc.added", data.n))}</small></div></div><div class="sc-act"><button type="button" data-sc="undo">${t("sc.undo")}</button><button type="button" class="pri" data-sc="more">${t("sc.more")}</button></div>`;
     SC.panelT = setTimeout(() => { if (SC.panel && SC.panel.kind === "added") scPanel(null); }, 5000);
   } else if (kind === "confirm") {
-    el.innerHTML = `<div class="sc-cap">${t("sc.found")}</div><div class="sc-pc">${scItem(data.k)}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button><button type="button" class="pri" data-sc="ok">${t("sc.add")}</button></div>`;
+    el.innerHTML = `<div class="sc-cap">${t(SC.kind === "deck" ? "sc.foundD" : "sc.found")}</div><div class="sc-pc">${scItem(data.k)}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button><button type="button" class="pri" data-sc="ok">${t("sc.add")}</button></div>`;
   } else {
     el.innerHTML = `<div class="sc-cap">${t("sc.pick")}</div><div class="sc-pick">${data.keys.map(k => `<button type="button" data-sc="pick" data-k="${esc(k)}"><span class="sc-pc" style="flex:1">${scItem(k)}</span></button>`).join("")}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button></div>`;
   }
