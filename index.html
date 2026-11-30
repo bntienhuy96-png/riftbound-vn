@@ -366,6 +366,34 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 #updToast button,#apkToast a,#apkToast button{min-height:36px;padding:0 14px;border-radius:var(--radius-pill);background:#FFFFFF;color:#000000;font-weight:600;font-size:14px;flex:none}
 #apkToast a{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
 #updToast button.x,#apkToast button.x{background:transparent;color:var(--on-dark);padding:0;min-width:36px;font-size:16px}
+/* Lưới / Danh sách dùng chung (v7.0): thanh viên thuốc .vseg. Dọc: nằm dưới ô tìm kiếm (cao 36px, vùng chạm nới thành 44px bằng ::after); ngang: cùng hàng bên phải ô tìm kiếm */
+.sbar{display:flex;flex-direction:column;gap:6px}
+.top:not(.float) .sbar{margin-top:6px}
+.sbar .search{flex:1;min-width:0}
+.vseg{display:flex;gap:2px;padding:3px;height:36px;border-radius:var(--radius-pill);flex:none}
+.vseg:not(.glass){background:var(--surface-2)}
+.vseg button{position:relative;flex:1;min-height:30px;height:30px;padding:0 14px;border-radius:var(--radius-pill);background:transparent;color:var(--text);font-size:14px;white-space:nowrap}
+.vseg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+.vseg button.on{background:var(--seg-active);box-shadow:var(--shadow-sm);font-weight:600}
+/* biến thể viên thuốc của .seg (Deck: Danh sách/Lưới; Cài đặt: EN|VIE) */
+.seg.pill{border-radius:var(--radius-pill);padding:3px}
+.seg.pill button{border-radius:var(--radius-pill)}
+/* thư viện dạng danh sách: hàng ảnh nhỏ + tên + loại/set + giá */
+.lst{margin:0 12px 14px}
+.drow.land img{object-fit:contain}
+.drow .lp{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow .lt{color:var(--text-2);font-size:13px}
+/* Bulk dạng lưới: ảnh + số lượng + hai nút − / + */
+.grid.nopad{padding:0}
+.tile .stp{display:flex;gap:4px;margin-top:4px}
+.tile .stp button{flex:1;min-width:0;padding:0;font-size:22px;background:var(--surface-2);color:var(--accent)}
+.tile .im[data-open]{cursor:pointer}
+/* Keyword dạng lưới: thẻ nhiều cột */
+#kwList.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;align-items:start}
+.kwg .kwcard{padding:12px;font-size:14px;line-height:1.55}
+/* Deck: nút xuất .txt */
+.saved{grid-template-columns:minmax(0,1fr) auto auto}
+.saved .exp{background:transparent;color:var(--accent-text);border-radius:0}
 @media (min-width:640px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   .pad,.top .nb,.lhead>*{max-width:720px;margin-left:auto;margin-right:auto}
@@ -599,6 +627,11 @@ html[data-style=hextech] .bn{color:var(--danger)}
   /* full ngang: bỏ giới hạn bề rộng; lề 12px cộng vùng an toàn (tai thỏ) */
   .pad,.top .nb,.lhead>*{max-width:none;margin-left:0;margin-right:0}
   .pad{padding-left:12px;padding-right:12px}
+  .sbar{flex-direction:row;align-items:center;gap:10px}
+  .vseg{height:44px}
+  .vseg button{height:38px;min-height:38px;padding:0 18px}
+  .vseg button::after{top:-3px;bottom:-3px}
+  #kwList.kwg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
   .nav{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-width:none;margin:0;bottom:calc(10px + var(--safeB));height:56px;padding:4px;align-items:center}
   .nav button{min-height:46px;height:46px}
   /* nhiều cột khi đủ rộng: Cài đặt 2 cột; danh sách (deck/bulk/keyword) tự chia cột */
@@ -628,8 +661,9 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <!-- ---- thư viện ---- -->
   <section class="view on" id="vLib">
     <header class="top float lhead" id="lhead">
-      <div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="q" placeholder="Tìm tên, mã, keyword…" autocomplete="off"></div>
+        <div class="vseg glass" data-vm role="group"></div></div>
       <div class="chips" id="fchips"></div>
     </header>
     <div class="fpanel" id="fpanel" hidden>
@@ -664,8 +698,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vBulk">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1>Bulk</h1><span class="r"></span></div>
-      <div class="search" style="margin-top:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="qb" placeholder="Tìm trong bulk…" autocomplete="off"></div>
+      <div class="sbar"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="qb" placeholder="Tìm trong bulk…" autocomplete="off"></div><div class="vseg" data-vm role="group"></div></div>
     </header>
     <div class="pad">
       <div class="note" id="bkSum"></div>
@@ -680,8 +714,8 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vKw">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1>Keyword</h1><span class="r"></span></div>
-      <div class="search" style="margin-top:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="qk" placeholder="Tìm keyword…" autocomplete="off"></div>
+      <div class="sbar"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="qk" placeholder="Tìm keyword…" autocomplete="off"></div><div class="vseg" data-vm role="group"></div></div>
     </header>
     <div class="pad" id="kwList"></div>
   </section>
@@ -989,6 +1023,13 @@ const bulkNote = (have, need) => have >= need ? `<span class="btag ok">Có trong
 /* =========================================================
    6. THƯ VIỆN — bộ lọc, lưới cuộn vô hạn
    ========================================================= */
+/* Lưới/Danh sách dùng chung cho Thư viện, Bulk, Keyword (khóa "rb_view": grid|list; Deck có khóa riêng rb_dkview) */
+let VIEW = store.get("rb_view", "grid") === "list" ? "list" : "grid";
+function paintVseg(){
+  document.querySelectorAll("[data-vm]").forEach(el => { el.innerHTML = [["grid", "Lưới"], ["list", "Danh sách"]].map(([v, n]) => `<button type="button" data-vm-set="${v}" aria-pressed="${VIEW === v}" class="${VIEW === v ? "on" : ""}">${n}</button>`).join(""); });
+}
+function setView(v){ VIEW = v; store.set("rb_view", v); paintVseg(); drawGrid(); drawBulk(); drawKw(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-vm-set]"); if (b && b.dataset.vmSet !== VIEW) setView(b.dataset.vmSet); });
 const ST = { set: store.get("rb_set", "RAD"), dom: "", type: "", variant: "base", ban: false, q: "", shown: 0, list: [] };
 const PAGE = 45;
 function drawFilters(){
@@ -1023,6 +1064,7 @@ function filtered(){
 function drawGrid(){
   ST.list = filtered(); ST.shown = 0;
   $("cnt").textContent = ST.list.length + " thẻ";
+  $("grid").className = VIEW === "list" ? "group vlist lst" : "grid";
   $("grid").innerHTML = ""; $("vLib").scrollTop = 0;
   moreGrid();
 }
@@ -1030,6 +1072,13 @@ const tilePrice = c => { const p = priceOf(c.code); return p && p[0] != null ? `
 function moreGrid(){
   const chunk = ST.list.slice(ST.shown, ST.shown + PAGE); if (!chunk.length) return;
   const bk = BULK.all();
+  if (VIEW === "list") {
+    $("grid").insertAdjacentHTML("beforeend", chunk.map((c, i) => { const p = priceOf(c.code), q = bk[norm(c.name)];
+      return `<div class="drow lrow ${c.landscape ? "land" : ""}" data-i="${ST.shown + i}" data-k="${esc(norm(c.name))}"><img loading="lazy" src="${img(c)}" alt="">`
+        + `<div><div class="dn">${esc(fullName(c))}</div><div class="dsub"><span class="lt">${esc(c.type)} · ${esc(c.setName)}</span>${banOf(c) ? `<span class="tag bant">${banLabel(banOf(c))}</span>` : ""}${q ? `<span class="btag ok lq">×${q}</span>` : ""}</div></div>`
+        + `<span class="lp">${p && p[0] != null ? fmtUSD(p[0]) : ""}</span></div>`; }).join(""));
+    ST.shown += chunk.length; return;
+  }
   $("grid").insertAdjacentHTML("beforeend", chunk.map((c, i) =>
     `<div class="tile ${c.landscape ? "land" : ""}" data-i="${ST.shown + i}" data-k="${esc(norm(c.name))}">
        ${banOf(c) ? `<span class="ban">${banLabel(banOf(c))}</span>` : ""}<img class="im" loading="lazy" src="${img(c)}" alt="">${bk[norm(c.name)] ? `<span class="bq">×${bk[norm(c.name)]}</span>` : ""}${tilePrice(c)}<div class="nm">${esc(fullName(c))}</div></div>`).join(""));
@@ -1037,6 +1086,12 @@ function moreGrid(){
 }
 function paintBadges(){                                      // cập nhật số bulk trên lưới mà không vẽ lại / mất vị trí cuộn
   const bk = BULK.all();
+  document.querySelectorAll("#grid .lrow").forEach(r => {                  // dạng danh sách: nhãn ×n cạnh loại/set
+    const n = bk[r.dataset.k] || 0; let b = r.querySelector(".lq");
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("span"); b.className = "btag ok lq"; r.querySelector(".dsub").append(b); }
+    b.textContent = "×" + n;
+  });
   document.querySelectorAll("#grid .tile").forEach(t => {
     const n = bk[t.dataset.k] || 0; let b = t.querySelector(".bq");
     if (!n) { if (b) b.remove(); return; }
@@ -1045,7 +1100,7 @@ function paintBadges(){                                      // cập nhật s�
   });
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting) moreGrid(); }, { root: $("vLib"), rootMargin: "600px" }).observe($("sentinel"));
-$("grid").onclick = e => { const t = e.target.closest(".tile");
+$("grid").onclick = e => { const t = e.target.closest(".tile,.lrow");
   if (t && document.body.classList.contains("split") && ST.list[+t.dataset.i].code === DT.codes[DT.i]) { history.back(); return; }   // ngang: chạm lại thẻ đang chọn = bỏ chọn
   if (t) openDetail(ST.list.map(c => c.code), +t.dataset.i); };
 /* bộ lọc: bấm Lọc để xổ ra / thu về; chạm ra ngoài menu cũng thu về */
@@ -1379,17 +1434,19 @@ function deckShow(mode, id = ""){                          // vẽ lại toàn b
 function drawDeckList(){
   const l = DECKS.all();
   $("dkList").innerHTML = l.length
-    ? `<div class="group vlist">` + l.map(d => { const sec = parseDeck(d.text), st = deckStat(d.text), B = deckBulk(sec); return `
+    ? `<div class="row2"><button data-expall>Xuất tất cả deck (.txt)</button>${navigator.share ? `<button data-shrall>Chia sẻ tất cả</button>` : ""}</div><div class="group vlist">` + l.map(d => { const sec = parseDeck(d.text), st = deckStat(d.text), B = deckBulk(sec); return `
       <div class="saved"><button class="open" data-open="${d.id}">${esc(d.name)}<small>${st.total} lá · lưu ${new Date(d.t).toLocaleDateString("vi-VN")}${st.banned ? ` · <span class="bn">${st.banned} lá bị cấm</span>` : ""}</small>
       <small>${B.tot ? `Có ${B.have}/${B.tot} trong bulk` : "Chưa có thẻ"}</small>${B.tot ? `<span class="minibar"><i style="width:${Math.round(100 * B.have / B.tot)}%"></i></span>` : ""}</button>
-      <button class="del" data-del="${d.id}">Xóa</button></div>`; }).join("") + `</div>`
+      <button class="exp" data-exp="${d.id}">Xuất .txt</button><button class="del" data-del="${d.id}">Xóa</button></div>`; }).join("") + `</div>`
     : `<div class="note">Chưa có deck nào. Bấm "+ Mới", dán danh sách deck theo mẫu (Legend:, Champion:, MainDeck:, Battlefields:, Rune Pool:, Sideboard:), đặt tên rồi Lưu deck. Hoặc thêm từng thẻ bằng nút "Vào deck" trong chi tiết thẻ.</div>`;
 }
 function drawDeckView(d){
   if (!d) { $("dkView").innerHTML = ""; return; }
   const b = deckBody(parseDeck(d.text), DK.layout);
-  $("dkView").innerHTML = `<div class="viewseg"><div class="seg"><button data-lay="list" class="${DK.layout === "list" ? "on" : ""}">Danh sách</button><button data-lay="grid" class="${DK.layout === "grid" ? "on" : ""}">Lưới</button></div></div>` + b.html;
+  $("dkView").innerHTML = `<div class="row2"><button data-exp>Xuất .txt</button>${navigator.share ? `<button data-shr>Chia sẻ</button>` : ""}</div><div class="viewseg"><div class="seg pill"><button data-lay="list" class="${DK.layout === "list" ? "on" : ""}">Danh sách</button><button data-lay="grid" class="${DK.layout === "grid" ? "on" : ""}">Lưới</button></div></div>` + b.html;
   $("dkView").onclick = e => {
+    if (e.target.closest("[data-exp]")) { exportDeck(DK.id); return; }
+    if (e.target.closest("[data-shr]")) { const d = DECKS.get(DK.id); if (d) shareText(deckFile(d), d.text); return; }
     const lay = e.target.closest("[data-lay]"); if (lay) { DK.layout = lay.dataset.lay; store.set("rb_dkview", DK.layout); drawDeckView(DECKS.get(DK.id)); return; }
     const t = e.target.closest("[data-i]"); if (t) openDetail(b.codes, +t.dataset.i);
   };
@@ -1404,6 +1461,12 @@ function drawLive(){                                         // xem trước khi
 $("dkLive").onclick = e => { const t = e.target.closest("[data-i]"); if (t) openDetail(liveCodes, +t.dataset.i); };
 let liveT; $("deckText").addEventListener("input", () => { clearTimeout(liveT); liveT = setTimeout(drawLive, 200); });
 
+/* --- 8b2. xuất .txt: một deck = đúng văn bản đã lưu, tên tệp theo tên deck; tất cả = một tệp gộp, mỗi deck có dòng tiêu đề "# <tên deck>" --- */
+const deckFile = d => (d.name.replace(/[\\/:*?"<>|\r\n]+/g, "-").trim() || "deck") + ".txt";
+const allDecksText = () => DECKS.all().map(d => `# ${d.name}\n${d.text.trim()}`).join("\n\n") + "\n";
+function exportDeck(id){ const d = DECKS.get(id); if (!d) return; downloadText(deckFile(d), d.text); toast(`Đã tải ${deckFile(d)}`); }
+function exportAllDecks(){ if (!DECKS.all().length) return; downloadText("riftbound-decks.txt", allDecksText()); toast("Đã tải riftbound-decks.txt"); }
+
 /* --- 8c. thao tác: mở deck / deck mới đi vào lớp "deck" → nút Back điện thoại quay về danh sách --- */
 function deckOpen(mode, id){ if (DK.mode === "list") openLayer("deck"); deckShow(mode, id); }
 $("dkTop").onclick = e => {
@@ -1413,7 +1476,10 @@ $("dkTop").onclick = e => {
   if (a.dataset.act === "back") history.back();
 };
 $("dkList").onclick = e => {
-  const o = e.target.closest("[data-open]"), x = e.target.closest("[data-del]");
+  const o = e.target.closest("[data-open]"), x = e.target.closest("[data-del]"), ex = e.target.closest("[data-exp]");
+  if (ex) { exportDeck(ex.dataset.exp); return; }
+  if (e.target.closest("[data-expall]")) { exportAllDecks(); return; }
+  if (e.target.closest("[data-shrall]")) { shareText("riftbound-decks.txt", allDecksText()); return; }
   if (o) deckOpen("view", o.dataset.open);
   if (x) { const d = DECKS.get(x.dataset.del); if (d && confirm(`Xóa deck "${d.name}"?`)) { DECKS.del(d.id); drawDeckList(); } }
 };
@@ -1440,7 +1506,11 @@ function drawBulk(){
   const vals = keys.filter(k => REP.has(k)).map(k => [k, o[k], 0]);
   $("bkVal").innerHTML = keys.length ? priceSum(vals, "Giá trị bộ sưu tập", "") : ""; $("bkVal").hidden = !keys.length || !PR;
   $("bkList").hidden = !shown.length;
-  $("bkList").innerHTML = shown.map(k => { const c = REP.get(k); return `<div class="brow" data-k="${esc(k)}">
+  $("bkList").className = VIEW === "list" ? "group vlist" : "grid nopad";
+  if (VIEW === "grid") $("bkList").innerHTML = shown.map(k => { const c = REP.get(k), op = c ? c.code : "";
+    return `<div class="tile ${c && c.landscape ? "land" : ""}" data-k="${esc(k)}"><img class="im" loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${op}"><span class="qty">×${o[k]}</span>`
+      + `<div class="nm" data-open="${op}">${esc(bulkName(k))}</div><div class="stp"><button data-dec aria-label="Giảm">−</button><button data-inc aria-label="Tăng">+</button></div></div>`; }).join("");
+  else $("bkList").innerHTML = shown.map(k => { const c = REP.get(k); return `<div class="brow" data-k="${esc(k)}">
     <img loading="lazy" src="${c ? img(c) : ""}" alt="" data-open="${c ? c.code : ""}">
     <div data-open="${c ? c.code : ""}" class="bn2">${esc(bulkName(k))}<br><small>${c ? esc(c.setName) + " · " + esc(c.type) : ""}</small></div>
     <div class="step"><button data-dec aria-label="Giảm">−</button><b>${o[k]}</b><button data-inc aria-label="Tăng">+</button><button class="x" data-rm aria-label="Xóa">✕</button></div></div>`; }).join("");
@@ -1448,10 +1518,10 @@ function drawBulk(){
 }
 $("qb").oninput = drawBulk;
 $("bkList").onclick = e => {
-  const row = e.target.closest(".brow"); if (!row) return;
+  const row = e.target.closest(".brow,.tile"); if (!row) return;
   const k = row.dataset.k, n = BULK.qtyKey(k);
   if (e.target.closest("[data-inc]")) BULK.set(k, n + 1);
-  else if (e.target.closest("[data-dec]")) BULK.set(k, Math.max(1, n - 1));
+  else if (e.target.closest("[data-dec]")) { if (n <= 1 && row.classList.contains("tile")) { if (!confirm(`Xóa "${bulkName(k)}" khỏi bulk?`)) return; BULK.set(k, 0); } else BULK.set(k, Math.max(1, n - 1)); }
   else if (e.target.closest("[data-rm]")) { if (!confirm(`Xóa "${bulkName(k)}" khỏi bulk?`)) return; BULK.set(k, 0); }
   else { const op = e.target.closest("[data-open]"); if (op && op.dataset.open) openDetail([op.dataset.open], 0); return; }
   refreshViews();
@@ -1496,6 +1566,7 @@ function refreshViews(){
 function drawKw(){
   const q = norm($("qk").value);
   const ks = Object.keys(GLO).sort().filter(k => !q || norm(k + " " + GLO[k]).includes(q));
+  $("kwList").className = VIEW === "grid" ? "pad kwg" : "pad";
   $("kwList").innerHTML = ks.map(k => `<div class="kwcard"><span class="kw">${k}</span><div style="margin-top:6px">${esc(GLO[k])}</div></div>`).join("") || `<div class="note">Không có keyword phù hợp.</div>`;
 }
 $("qk").oninput = drawKw;
@@ -1631,7 +1702,7 @@ async function apkCheck(){
 /* =========================================================
    12. KHỞI ĐỘNG
    ========================================================= */
-drawFilters(); drawGrid(); drawKw(); drawBulk();
+paintVseg(); drawFilters(); drawGrid(); drawKw(); drawBulk();
 deckShow("list");
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js");
 setTimeout(trimCache, 3000);
