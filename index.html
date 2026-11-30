@@ -283,6 +283,65 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .empty{color:var(--text-2);font-style:italic}
 .zoom{position:fixed;inset:0;z-index:20;background:var(--scrim-strong);display:flex;align-items:center;justify-content:center;padding:10px}
 .zoom img{max-width:100%;max-height:100%}
+/* ---- lớp quét thẻ bằng camera (v7.3): toàn màn hình, nền đen; dọc: thanh trên + khung ngắm + cụm dưới; ngang: khung ngắm bên trái, cột điều khiển bên phải ---- */
+.scan{position:fixed;inset:0;z-index:25;background:#000;color:#fff;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.scan[hidden]{display:none}
+.scan .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.sc-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:calc(138px + var(--safeT)) 0 calc(276px + var(--safeB))}
+.sc-vf{position:relative;aspect-ratio:63/88;width:min(78vw,calc((100dvh - 414px - var(--safeT) - var(--safeB)) * 63 / 88));border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.9)}
+.sc-vf.hit{border-color:var(--success)}
+.sc-vf i{position:absolute;width:22px;height:22px;border:3px solid #fff;opacity:.95}
+.sc-vf i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.sc-vf i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.sc-vf i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.sc-vf i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.sc-side{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:calc(8px + var(--safeT)) 12px calc(12px + var(--safeB));pointer-events:none}
+.sc-side>*{pointer-events:auto}
+.sc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-top .sc-x,.sc-top .sc-snd{flex:none;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.sc-dark{background:rgba(28,28,30,.66);color:#fff;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:var(--hair) solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.scan .sc-top .vseg{background:rgba(28,28,30,.66);height:44px;width:auto;flex:0 1 auto;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:var(--hair) solid rgba(255,255,255,.28)}
+.scan .sc-top .vseg button{height:38px;min-height:38px;padding:0 14px;color:#fff;font-size:14px}
+.scan .sc-top .vseg button.on{background:#fff;color:#000}
+.sc-top .sc-snd[aria-pressed=false]{opacity:.55}
+.sc-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.sc-info span{padding:5px 12px;border-radius:var(--radius-pill)}
+.sc-grow{flex:1 1 0;min-height:0}
+.sc-msg{align-self:center;max-width:94%;text-align:center;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:var(--radius-lg);background:rgba(28,28,30,.72);color:#fff}
+.sc-msg:empty{display:none}
+.sc-msg.err{background:var(--danger-bg);color:var(--on-danger)}
+.sc-panel{background:var(--surface);color:var(--text);border-radius:var(--radius-lg);padding:10px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
+.sc-panel[hidden]{display:none}
+.sc-pc{display:flex;align-items:center;gap:10px;min-width:0}
+.sc-pc img{width:44px;aspect-ratio:744/1039;object-fit:cover;border-radius:5px;background:var(--surface-2);flex:none}
+.sc-pc .sc-t{flex:1;min-width:0;font-size:15px;line-height:1.3;font-weight:600}
+.sc-pc .sc-t small{display:block;font-weight:400;font-size:12px;color:var(--text-2)}
+.sc-act{display:flex;gap:8px}
+.sc-act button{flex:1;min-height:44px;font-size:16px;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--text)}
+.sc-act button.pri{background:var(--accent);color:var(--on-accent)}
+.sc-pick{display:flex;flex-direction:column;gap:2px}
+.sc-pick button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:var(--text);padding:4px 6px;border-radius:var(--radius-sm);min-height:52px;width:100%}
+.sc-cap{font-size:13px;color:var(--text-2)}
+.sc-recent{display:flex;flex-direction:column;gap:2px;font-size:12px;min-height:0}
+.sc-recent:empty{display:none}
+.sc-recent div{display:flex;gap:8px;align-items:center;padding:2px 10px;border-radius:var(--radius-pill);background:rgba(28,28,30,.66);min-width:0}
+.sc-recent b{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-recent em{font-style:normal;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+#scanBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-height:40px;padding:0 16px;border-radius:var(--radius-pill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+#scanBtn svg{flex:none}
+.vrow.bkrow{flex-wrap:wrap;row-gap:6px}
+.vrow.bkrow #scanBtn{order:1}.vrow.bkrow .vseg:not(.bkm){order:2}
+@media (max-width:520px){.vrow.bkrow #scanBtn{order:3;flex:1 0 100%}}
+@media (orientation:portrait) and (max-height:760px){.sc-recent div:nth-child(n+4){display:none}}
+@media (orientation:landscape) and (max-height:520px){
+  .sc-stage{right:min(44vw,330px);padding:calc(10px + var(--safeT)) 0 calc(10px + var(--safeB)) 0}
+  .sc-vf{width:min(40vw,calc((100dvh - 28px - var(--safeT) - var(--safeB)) * 63 / 88))}
+  .sc-side{left:auto;width:min(44vw,330px);padding-right:calc(12px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);overflow-y:auto}
+  .sc-grow{display:none}
+  .sc-msg{align-self:stretch;max-width:none}
+  .scan.pn .sc-msg{display:none}
+}
 
 /* ---- sheet + toast ---- */
 .sheetbg{position:fixed;inset:0;z-index:30;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center}
@@ -747,7 +806,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <section class="view" id="vBulk">
     <header class="top glass">
       <div class="nb"><span class="l"></span><h1 data-i18n="bk.title">Bulk</h1><span class="r"></span></div>
-      <div class="vrow"><div class="vseg glass bkm" id="bkMode" role="group"></div><div class="vseg glass" data-vm role="group"></div></div>
+      <div class="vrow bkrow"><div class="vseg glass bkm" id="bkMode" role="group"></div><button type="button" id="scanBtn" class="glass" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1.5 1.5 0 0 0 1.2-.6l.7-1A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.2.4l.7 1a1.5 1.5 0 0 0 1.2.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg><span data-i18n="sc.btn">Quét thẻ</span></button><div class="vseg glass" data-vm role="group"></div></div>
       <div class="sbar"><div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="qb" placeholder="Tìm trong bulk…" data-i18n-ph="search.bulk" autocomplete="off"><button type="button" class="sclose" aria-label="Đóng tìm kiếm" data-i18n-al="search.close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     </header>
@@ -818,6 +877,24 @@ html[data-style=hextech] .bn{color:var(--danger)}
   <div class="hxd" aria-hidden="true"><i class="hx-ring"></i><svg class="orn" viewBox="0 0 120 16" aria-hidden="true"><path d="M0 1H44L60 13L76 1H120"/><path class="o2" d="M50 1L60 8.5L70 1"/><rect x="57" y="10" width="6" height="6" transform="rotate(45 60 13)"/></svg><i class="gem"></i></div>
 </div>
 <div class="zoom" id="zoom" hidden><img id="zImg" alt=""></div>
+<!-- lớp quét thẻ bằng camera (v7.3): OCR chạy trong máy, không gửi ảnh đi đâu -->
+<div class="scan" id="scan" hidden role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <video id="scVid" playsinline muted autoplay></video>
+  <div class="sc-stage"><div class="sc-vf" id="scVf"><i></i><i></i><i></i><i></i></div></div>
+  <div class="sc-side">
+    <h2 id="scTitle" class="sr" data-i18n="sc.title">Quét thẻ</h2>
+    <div class="sc-top">
+      <button type="button" id="scClose" class="sc-x sc-dark" aria-label="Đóng" data-i18n-al="sc.close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="vseg" id="scMode" role="group"></div>
+      <button type="button" id="scSnd" class="sc-snd sc-dark" aria-pressed="true" aria-label="Âm báo" data-i18n-al="sc.sound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+    </div>
+    <div class="sc-info"><span class="sc-dark" id="scTarget"></span><span class="sc-dark" id="scCnt"></span></div>
+    <div class="sc-msg" id="scMsg" role="status" aria-live="polite"></div>
+    <div class="sc-grow"></div>
+    <div class="sc-panel" id="scPanel" hidden></div>
+    <div class="sc-recent" id="scRecent" aria-live="off"></div>
+  </div>
+</div>
 <div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="apkToast" role="status" hidden><span id="apkMsg"></span><a id="apkGo" href="#" target="_blank" rel="noopener" data-i18n="apk.dl">Tải về</a><button class="x" id="apkX" aria-label="Để sau" data-i18n-al="apk.later">✕</button></div>
@@ -946,6 +1023,12 @@ vi: {
   "s.clearConfirm":"Xóa toàn bộ ảnh đã lưu? Chữ dịch vẫn giữ.",
   "appver":"v6.8 · giá TCGplayer (USD + VND) · tự cập nhật dữ liệu · set mới tiếng Anh · 3 phong cách + Bulk · 5 set đã dịch: Radiance, Vendetta, Unleashed, Spiritforged, Origins",
   "apk.title":"Cập nhật ứng dụng","apk.body":"Có bản APK mới (#{0}) —","apk.dl":"Tải về","apk.note":"Bản đang cài: #{0}{1}. Tải về rồi mở file để cài đè, dữ liệu trong app được giữ.","apk.toast":"Có bản APK mới (#{0})","apk.later":"Để sau",
+  "sc.btn":"Quét thẻ","sc.title":"Quét thẻ","sc.close":"Đóng","sc.sound":"Âm báo","sc.mode.auto":"Tự thêm","sc.mode.confirm":"Xác nhận","sc.modeAria":"Chế độ quét",
+  "sc.to.priv":"Vào bulk riêng","sc.to.shr":"Vào bulk chung","sc.count":"Đã thêm {0} thẻ","sc.noRoomS":"Chưa vào phòng Bulk chung — chưa quét","sc.noRoom":"Bạn chưa vào phòng Bulk chung. Hãy vào hoặc tạo phòng (hoặc chuyển sang Riêng) rồi quét lại — chưa có thẻ nào được thêm.",
+  "sc.loading":"Đang tải bộ nhận diện chữ…","sc.loadFail":"Không tải được bộ nhận diện chữ. Kiểm tra kết nối hoặc cập nhật ứng dụng rồi thử lại.","sc.noWasm":"Trình duyệt/WebView quá cũ (thiếu WebAssembly SIMD) nên không nhận diện chữ được.",
+  "sc.starting":"Đang mở camera…","sc.hint":"Đặt thẻ khớp khung, đưa lại gần để đọc rõ tên và mã ở chân thẻ","sc.insecure":"Camera chỉ dùng được trên kết nối bảo mật (https) hoặc trong ứng dụng.",
+  "sc.denied":"Chưa được cấp quyền camera. Hãy bật quyền Camera cho ứng dụng trong Cài đặt của máy rồi mở lại. Bulk vẫn dùng bình thường.","sc.nocam":"Không tìm thấy camera trên thiết bị này.","sc.camErr":"Không mở được camera: {0}",
+  "sc.added":"Đã thêm — hiện có ×{0}","sc.undo":"Hoàn tác","sc.more":"+1 thêm","sc.undone":"Đã hoàn tác {0}","sc.add":"Thêm","sc.skip":"Bỏ qua","sc.found":"Nhận ra thẻ — thêm vào bulk?","sc.pick":"Chưa chắc chắn — chọn đúng thẻ","sc.recent":"Vừa thêm","sc.full":"Thẻ này đã đạt số lượng tối đa.","sc.shFail":"Chưa ghi được vào bulk chung. Kiểm tra kết nối.",
   "upd.msg":"Đã có bản mới","upd.go":"Tải lại"
 },
 en: {
@@ -1016,6 +1099,12 @@ en: {
   "s.clearConfirm":"Delete all saved images? Card text is kept.",
   "appver":"v6.8 · TCGplayer prices (USD + VND) · automatic data updates · new English-only sets · 3 styles + Bulk · 5 translated sets: Radiance, Vendetta, Unleashed, Spiritforged, Origins",
   "apk.title":"App update","apk.body":"A new APK is available (#{0}) —","apk.dl":"Download","apk.note":"Installed: #{0}{1}. Download and open the file to update in place; your app data is kept.","apk.toast":"New APK available (#{0})","apk.later":"Later",
+  "sc.btn":"Scan cards","sc.title":"Scan cards","sc.close":"Close","sc.sound":"Beep","sc.mode.auto":"Auto-add","sc.mode.confirm":"Confirm","sc.modeAria":"Scan mode",
+  "sc.to.priv":"To private bulk","sc.to.shr":"To shared bulk","sc.count":"{0} added","sc.noRoomS":"Not in a shared room — not scanning","sc.noRoom":"You have not joined a shared bulk room. Join or create one (or switch to Private) and scan again — nothing was added.",
+  "sc.loading":"Loading text recognition…","sc.loadFail":"Could not load text recognition. Check your connection or update the app, then try again.","sc.noWasm":"This browser/WebView is too old (no WebAssembly SIMD), so text cannot be read.",
+  "sc.starting":"Opening the camera…","sc.hint":"Fit the card in the frame and move closer so the name and the code at the bottom are readable","sc.insecure":"The camera needs a secure (https) connection or the app.",
+  "sc.denied":"Camera permission was not granted. Turn on Camera access for this app in your device settings and reopen. Bulk still works as usual.","sc.nocam":"No camera was found on this device.","sc.camErr":"Could not open the camera: {0}",
+  "sc.added":"Added — now ×{0}","sc.undo":"Undo","sc.more":"+1 more","sc.undone":"Undid {0}","sc.add":"Add","sc.skip":"Skip","sc.found":"Card found — add to bulk?","sc.pick":"Not sure — pick the right card","sc.recent":"Just added","sc.full":"This card is at the maximum quantity.","sc.shFail":"Could not write to the shared bulk. Check your connection.",
   "upd.msg":"A new version is available","upd.go":"Reload"
 }};
 const t = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => a[+i] ?? "");
@@ -1186,6 +1275,7 @@ window.addEventListener("popstate", () => {
   const top = LAYERS.pop();
   if (top === "sheet") $("sheetbg").hidden = true;
   if (top === "zoom") $("zoom").hidden = true;
+  if (top === "scan") scanHide();
   if (top === "detail") { $("detail").hidden = true; document.body.style.overflow = ""; syncSplit(); }
   if (top === "deck") deckShow("list");
 });
@@ -2083,6 +2173,369 @@ function refreshViews(){
     else if (DK.mode === "edit") drawLive();
   }
 }
+
+/* =========================================================
+   9c. QUÉT THẺ (v7.3) — camera → OCR trong máy (Tesseract.js chạy trong Web Worker, vendor/tesseract/, KHÔNG gửi ảnh đi đâu) → thêm vào bulk
+   theo pill Riêng | Chung. Đọc MÃ thẻ ("RAD • 002/167 • EN") và TÊN thẻ rồi khớp mờ với danh sách; mã + tên cùng chỉ một thẻ → chắc chắn,
+   khác nhau → bảng chọn. Thư viện chỉ tải khi mở lớp quét lần đầu. Giới hạn: thẻ nằm ngang (Battlefield) chưa nhận được ở khung dọc.
+   ========================================================= */
+/* --- khớp chữ OCR với danh sách thẻ (thuần hàm, không đụng DOM) --- */
+const SL = (() => {
+  const normS = s => (s || "").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
+  const simp = s => normS(s).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  function lev(a, b){ const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = new Array(n + 1), q = new Array(n + 1);
+    for (let j = 0; j <= n; j++) p[j] = j;
+    for (let i = 1; i <= m; i++) { q[0] = i; const ca = a.charCodeAt(i - 1); for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (ca === b.charCodeAt(j - 1) ? 0 : 1)); const t = p; p = q; q = t; }
+    return p[n]; }
+  const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length);
+  /* cards: mảng thẻ {code,set,name,champ,type}; keyOf(c) = khóa bulk (norm(name)) */
+  function build(cards, keyOf){
+    const names = new Map(), byNum = new Map(), byCode = new Map(), totals = new Map();
+    cards.forEach(c => {
+      const key = keyOf(c); let e = names.get(key);
+      if (!e) { e = { key, card: c, t: [], p: [], land: true, tok: true }; names.set(key, e); }
+      if (!c.landscape) e.land = false;
+      if (!/^(Token|Rune)$/.test(c.type) && !/-t\d+$/.test(c.code)) e.tok = false;   // chỉ có bản Token/Rune → tên hay xuất hiện trong luật thẻ khác
+      const add = s => { s = simp(s); if (s.length >= 3 && !e.t.includes(s)) e.t.push(s); };
+      add(c.name); if (c.champ) add(c.champ + " " + c.name);
+      const pm = /^(.+?), (.+)$/.exec(c.name); if (pm && !e.p.length) { const a = simp(pm[1]), b = simp(pm[2]); if (a.length >= 2 && b.length >= 4) e.p = [a, b]; }
+      const m = /^([a-z0-9]+)-(\d{3})([a-z]?)-(\d{3})$/.exec(c.code);
+      if (m) {
+        byCode.set(c.code, key);
+        const k = m[1] + "-" + m[2]; if (!byNum.has(k)) byNum.set(k, new Set()); byNum.get(k).add(key);
+        const tk = m[4]; if (!totals.has(tk)) totals.set(tk, new Set()); totals.get(tk).add(m[1]);
+      }
+    });
+    const arr = [...names.values()], tri = new Map();
+    arr.forEach((e, i) => { e.nt = e.t.length; e.all = e.t.concat(e.p); e.all.forEach((T, j) => grams(T).forEach(g => { let l = tri.get(g); if (!l) tri.set(g, l = []); l.push(i * 8 + j); })); });
+    return { names: arr, byNum, byCode, totals, tri };
+  }
+  const grams = s => { const p = " " + s + " ", o = new Set(); for (let i = 0; i + 3 <= p.length; i++) o.add(p.substr(i, 3)); return o; };
+  const DIG = { O: "0", o: "0", Q: "0", D: "0", I: "1", l: "1", i: "1", "|": "1", S: "5", s: "5", B: "8", Z: "2", z: "2", g: "9" };
+  const toDig = s => s.replace(/[OoQDIli|SsBZzg]/g, ch => DIG[ch]);
+  /* đọc mã từ chữ OCR (có thể nhiều dòng) → [{set, num, alt, total}] */
+  function parseCodes(text){
+    const out = [], re = /([A-Za-z]{0,5})[^A-Za-z0-9\n/]{0,5}([0-9OoQDIli|SsBZ]{2,4})([a-z]?)\s*[\/\\|!]\s*([0-9OoQDIli|SsBZ]{3})(?![0-9])/g;
+    let m; while ((m = re.exec(text))) out.push({ set: m[1].toLowerCase(), num: toDig(m[2]), alt: m[3] || "", total: toDig(m[4]) });
+    return out;
+  }
+  function codeKeys(ix, text){                    // → { exact:Set<key>, weak:Set<key>, info:[...] }
+    const exact = new Set(), weak = new Set(), info = [];
+    parseCodes(text).forEach(p => {
+      const sets = ix.totals.get(p.total); if (!sets) return;                // tổng không thuộc set nào → bỏ
+      let cand = [...sets]; if (p.set.length >= 2) { const f = cand.filter(s => lev(s, p.set) <= 1 || s.endsWith(p.set) || p.set.endsWith(s)); if (f.length) cand = f; }
+      if (p.num.length === 3) {
+        let hit = false;
+        cand.forEach(s => { const ks = ix.byNum.get(s + "-" + p.num); if (ks) { ks.forEach(k => exact.add(k)); hit = true; } });
+        if (hit) { info.push(p); return; }
+      }
+      // yếu: số sai 1 chữ số (thiếu / dư / đọc nhầm) trong cùng set
+      cand.forEach(s => ix.byNum.forEach((ks, k) => { if (k.startsWith(s + "-") && lev(k.slice(s.length + 1), p.num) <= 1) ks.forEach(x => weak.add(x)); }));
+      info.push(p);
+    });
+    return { exact, weak, info };
+  }
+  /* so mờ các dòng OCR với tên thẻ → Map<khóa, điểm> (chỉ điểm >= min). Lọc trước bằng trigram để không phải tính khoảng cách sửa cho ~1000 tên */
+  function nameScores(ix, text, min = 0.72){
+    const lines = text.split(/\n/).map(simp).filter(s => s.length >= 3 && /[a-z]{3}/.test(s));
+    const wins = new Map();                                   // cụm chữ → { whole: nguyên một dòng (hoặc 2 dòng liền nhau), lw: số từ của dòng chứa nó }
+    const put = (x, whole, lw) => { const o = wins.get(x); if (!o || (whole && !o.whole)) wins.set(x, { whole, lw: o ? Math.min(o.lw, lw) : lw }); else if (lw < o.lw) o.lw = lw; };
+    lines.forEach((l, i) => {
+      const w = l.split(" ");
+      for (let a = 0; a < w.length; a++) for (let n = 1; n <= 5 && a + n <= w.length; n++) { const x = w.slice(a, a + n).join(" "); if (x.length >= 2 && x.length <= 40) put(x, false, w.length); }
+      put(l, true, w.length);
+      if (i + 1 < lines.length) { const x = l + " " + lines[i + 1]; if (x.length <= 48) put(x, true, w.length); }
+    });
+    const res = new Map(), part = new Map();
+    wins.forEach(({ whole, lw }, Wn) => {
+      const g = grams(Wn), need = Math.max(2, Math.ceil(g.size * 0.4)), votes = new Map();
+      g.forEach(x => { const l = ix.tri.get(x); if (l) for (let k = 0; k < l.length; k++) votes.set(l[k], (votes.get(l[k]) || 0) + 1); });
+      votes.forEach((v, id) => {
+        if (v < need) return;
+        const e = ix.names[id >> 3], j = id & 7, T = e.all[j], L = T.length;
+        if (Math.abs(Wn.length - L) > L * 0.35 + 2) return;
+        let sc = sim(Wn, T);
+        if (j >= e.nt) { let pp = part.get(e.key); if (!pp) part.set(e.key, pp = [0, 0]); if (sc > pp[j - e.nt]) pp[j - e.nt] = sc; return; }
+        if (!whole && lw > T.split(" ").length + 2) return;     // tên chỉ là một đoạn trong dòng dài (câu luật, đoạn văn) → chỉ là nhắc tới, bỏ
+        if (e.tok && !whole) return;                           // tên token (Recruit, Reflection…) nằm lẫn trong dòng luật = nhắc tới, không phải thẻ đang cầm
+        if (!whole) sc -= 0.05;                                // chữ nằm lẫn trong dòng dài (vd. luật thẻ nhắc tên thẻ khác) kém tin cậy hơn dòng tên riêng
+        if (e.land) sc -= 0.1;                                 // thẻ nằm ngang (Battlefield) không quét được ở khung dọc: tên chỉ có thể là nhắc trong luật
+        if (sc >= min && !(e.t[0].length <= 5 && sc < 0.99) && sc > (res.get(e.key) || 0)) res.set(e.key, sc);
+      });
+    });
+    part.forEach((pp, key) => { if (pp[0] >= 0.8 && pp[1] >= 0.8) { const sc = (pp[0] + pp[1]) / 2 - 0.03; if (sc >= min && sc > (res.get(key) || 0)) res.set(key, sc); } });   // "Riven" + "DESERTER" ở hai dòng
+    return res;
+  }
+  /* quyết định: { status: "sure"|"maybe"|"none", keys:[khóa…], via:"code"|"name"|"both" } */
+  function decide(ix, texts){                      // texts: { name: <chữ cả khung>, code: <chữ chân thẻ> } (đều tùy chọn)
+    const all = (texts.name || "") + "\n" + (texts.code || "");
+    const ck = codeKeys(ix, all), ns = nameScores(ix, texts.name || "");
+    const nameTop = [...ns.entries()].sort((a, b) => b[1] - a[1]);
+    const [n1, n2] = nameTop;
+    const nameSure = n1 && n1[1] >= 0.88 && (!n2 || n1[1] - n2[1] >= 0.06);
+    const codeSet = ck.exact.size ? ck.exact : null;
+    if (codeSet && codeSet.size === 1) {
+      const K = [...codeSet][0];
+      if (ns.has(K) && ns.get(K) >= 0.75) return { status: "sure", keys: [K], via: "both" };
+      if (nameSure && n1[0] !== K) return { status: "maybe", keys: [K, n1[0]], via: "both" };
+      return { status: "sure", keys: [K], via: "code" };
+    }
+    if (codeSet && codeSet.size > 1) {            // một số/set khớp nhiều tên: lấy cái trùng tên, không thì mơ hồ
+      const inter = [...codeSet].filter(k => ns.has(k) && ns.get(k) >= 0.75).sort((a, b) => ns.get(b) - ns.get(a));
+      if (inter.length === 1) return { status: "sure", keys: inter, via: "both" };
+      return { status: "maybe", keys: (inter.length ? inter : [...codeSet]).slice(0, 4), via: "code" };
+    }
+    if (ck.weak.size) {                            // mã đọc chưa trọn: chỉ chấp nhận khi tên xác nhận
+      const inter = [...ck.weak].filter(k => ns.has(k) && ns.get(k) >= 0.8).sort((a, b) => ns.get(b) - ns.get(a));
+      if (inter.length && (!nameTop[1] || ns.get(inter[0]) >= nameTop[0][1] - 0.001)) return { status: "sure", keys: [inter[0]], via: "both" };
+    }
+    if (nameSure) return { status: "sure", keys: [n1[0]], via: "name" };
+    if (n1 && n1[1] >= 0.8) return { status: "maybe", keys: nameTop.filter(x => x[1] >= 0.72 && n1[1] - x[1] <= 0.15).slice(0, 4).map(x => x[0]), via: "name" };   // dưới 0.8: coi là rác OCR, không bật bảng chọn
+    return { status: "none", keys: [] };
+  }
+  return { simp, lev, sim, build, parseCodes, codeKeys, nameScores, decide };
+})();
+
+/* --- giao diện + camera + vòng quét --- */
+const SIMD_OK = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch (e) { return false; } })();   // lõi OCR vendor là bản SIMD
+const SC_DIR = "vendor/tesseract/";
+const SC_REARM = 2000;                                           // thẻ vừa xử lý: sau ngần này ms vắng mặt mới được tính lại
+/* các lượt OCR trên khung ngắm (tỉ lệ x,y,w,h trong khung; dw = bề rộng ảnh đưa vào OCR; psm = kiểu bố cục Tesseract).
+   Kênh "min" (min(R,G,B), đảo màu): chữ trắng trên thanh tên màu / nền tối nổi rõ, nền sáng/tranh màu thì tối đi */
+const SC_PASS = {
+  name: { x: 0, y: 0.45, w: 1, h: 0.40, dw: 900, psm: "6" },      // dải chứa tên thẻ (thanh tên nằm khoảng 55-75% chiều cao)
+  foot: { x: 0, y: 0.90, w: 0.58, h: 0.10, dw: 1000, psm: "6" },  // chân thẻ, bên trái: "RAD • 002/167 • EN"
+  all:  { x: 0, y: 0, w: 1, h: 1, dw: 640, psm: "11" },           // dự phòng: cả khung, chữ rời rạc
+  foot2:{ x: 0, y: 0.90, w: 1, h: 0.10, dw: 1400, psm: "11" }
+};
+const SC = {
+  open: false, tok: 0, stream: null, worker: null, ix: null, to: "priv", added: 0, recent: [], last: null, cand: { sig: "", n: 0 },
+  handled: new Map(), flight: null, pending: false, panel: null, panelT: 0, hitT: 0, actx: null, psm: "",
+  mode: store.get("rb_scanmode", "auto") === "confirm" ? "confirm" : "auto",
+  snd: store.get("rb_scansnd", "1") !== "0"
+};
+let scLibP = null;
+function scLoadLib(){                                           // chỉ tải thư viện OCR khi mở lớp quét lần đầu
+  if (window.Tesseract) return Promise.resolve();
+  return scLibP || (scLibP = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = SC_DIR + "tesseract.min.js";
+    s.onload = () => ok(); s.onerror = () => { scLibP = null; no(new Error("lib")); };
+    document.head.appendChild(s);
+  }));
+}
+async function scLoadOcr(tok){
+  if (!SIMD_OK) { const e = new Error("simd"); e.noWasm = 1; throw e; }
+  await scLoadLib();
+  if (SC.worker) return;
+  const base = new URL(SC_DIR, location.href).href;      // đường dẫn tuyệt đối: worker tạo từ blob không tự suy ra được đường dẫn tương đối
+  const w = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "tesseract-core-simd-lstm.wasm.js", langPath: base, cacheMethod: "none", gzip: true },
+    { debug_file: "/dev/null" });                           // debug_file: tắt các dòng cảnh báo "Detected N diacritics" in ra console
+  if (tok !== SC.tok || !SC.open) { w.terminate(); throw Object.assign(new Error("closed"), { closed: 1 }); }
+  try { await w.setParameters({ user_defined_dpi: "300" }); } catch (e) {}      // ảnh chụp không có DPI: nói trước để Tesseract khỏi ước lượng + in cảnh báo
+  SC.worker = w; SC.psm = "";
+}
+function scKillWorker(){                                          // gỡ worker khỏi SC ngay; terminate sau khi lượt OCR đang chạy (nếu có) xong để Tesseract.js khỏi gửi lệnh vào worker đã chết
+  const w = SC.worker; SC.worker = null; if (!w) return;
+  const done = () => { try { w.terminate(); } catch (e) {} }, f = SC.flight;
+  if (f) f.then(done, done); else done();
+}
+function scStopCam(){
+  const st = SC.stream; SC.stream = null;
+  if (st) st.getTracks().forEach(x => { try { x.stop(); } catch (e) {} });
+  const v = $("scVid"); if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
+}
+const scErrText = e => {
+  const n = (e && e.name) || "";
+  if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return t("sc.denied");
+  if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") return t("sc.nocam");
+  return t("sc.camErr", (e && (e.message || e.name)) || "?");
+};
+function scMsg(text, err){ const m = $("scMsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); }
+const scCode = c => { const m = /^([a-z0-9]+)-(\d{3}[a-z]?)-(\d{3})$/.exec(c.code); return m ? `${m[1].toUpperCase()} · ${m[2]}/${m[3]}` : c.code.toUpperCase(); };
+
+/* mở / đóng lớp quét */
+function scanOpen(){
+  if (SC.open) return;
+  if (SH.mode === "shared" && !SH.code) { shMsg(t("sc.noRoom"), true); toast(t("sc.noRoomS")); return; }   // Chung mà chưa vào phòng: không mở, không thêm vào bulk nào
+  SC.to = SH.mode === "shared" ? "shared" : "priv";
+  SC.open = true; SC.added = 0; SC.recent = []; SC.last = null; SC.cand = { sig: "", n: 0 }; SC.handled.clear();
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !SC.actx) SC.actx = new AC(); if (SC.actx && SC.actx.state === "suspended") SC.actx.resume(); } catch (e) {}   // tạo trong cử chỉ bấm để được phát tiếng
+  $("scan").hidden = false; scPanel(null); scPaint(); scMsg(""); openLayer("scan");
+  scanStart();
+}
+function scanHide(){                                             // gọi khi lớp "scan" bị bỏ khỏi lịch sử (Back / ✕)
+  SC.open = false; SC.tok++; clearTimeout(SC.panelT); clearTimeout(SC.hitT);
+  scStopCam(); scKillWorker();
+  $("scan").hidden = true; scPanel(null);
+}
+async function scanStart(){
+  const tok = ++SC.tok;
+  scMsg(t("sc.starting"));
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scMsg(t("sc.insecure"), true); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  catch (e) { if (tok === SC.tok) scMsg(scErrText(e), true); return; }
+  if (tok !== SC.tok || !SC.open) { stream.getTracks().forEach(x => x.stop()); return; }
+  SC.stream = stream;
+  const v = $("scVid"); v.srcObject = stream; try { await v.play(); } catch (e) {}
+  scMsg(t("sc.loading"));
+  try { await scLoadOcr(tok); }
+  catch (e) { if (tok === SC.tok && SC.open) scMsg(t(e && e.noWasm ? "sc.noWasm" : "sc.loadFail"), true); return; }
+  if (tok !== SC.tok || !SC.open) return;
+  if (!SC.ix) SC.ix = SL.build(CARDS, c => norm(c.name));
+  scMsg(t("sc.hint"));
+  scLoop(tok);
+}
+function scSuspend(){ SC.tok++; scStopCam(); scKillWorker(); }   // app ẩn nền: nhả camera + worker, quay lại thì mở lại
+document.addEventListener("visibilitychange", () => { if (!SC.open) return; if (document.hidden) scSuspend(); else scanStart(); });
+window.addEventListener("pagehide", () => { if (SC.open) scSuspend(); });
+
+/* chụp khung ngắm từ video → ảnh xám đảo màu (kênh min) kéo giãn tương phản → canvas */
+function scRegion(){
+  const v = $("scVid"), vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
+  const vr = v.getBoundingClientRect(), fr = $("scVf").getBoundingClientRect();
+  const s = Math.max(vr.width / vw, vr.height / vh), ox = (vr.width - vw * s) / 2, oy = (vr.height - vh * s) / 2;   // object-fit: cover
+  const x = (fr.left - vr.left - ox) / s, y = (fr.top - vr.top - oy) / s, w = fr.width / s, h = fr.height / s;
+  const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(vw, x + w), y1 = Math.min(vh, y + h);
+  return x1 - x0 < 40 || y1 - y0 < 40 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+function scGrab(reg, p){
+  const dw = p.dw, dh = Math.max(8, Math.round(dw * (reg.h * p.h) / (reg.w * p.w))), cv = document.createElement("canvas"); cv.width = dw; cv.height = dh;
+  const g = cv.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high";
+  g.drawImage($("scVid"), reg.x + reg.w * p.x, reg.y + reg.h * p.y, reg.w * p.w, reg.h * p.h, 0, 0, dw, dh);
+  const d = g.getImageData(0, 0, dw, dh), a = d.data, n = dw * dh, Y = new Uint8Array(n), hist = new Uint32Array(256);
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const r = a[i], gg = a[i + 1], b = a[i + 2], v = r < gg ? (r < b ? r : b) : (gg < b ? gg : b); Y[j] = v; hist[v]++; }
+  let lo = 0, hi = 255, c = 0; const cut = n * 0.02;
+  for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= cut) { lo = v; break; } }
+  c = 0; for (let v = 255; v >= 0; v--) { c += hist[v]; if (c >= cut) { hi = v; break; } }
+  const sc = 255 / Math.max(40, hi - lo);
+  for (let i = 0, j = 0; j < n; i += 4, j++) { let v = (Y[j] - lo) * sc; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = 255 - v; }   // đảo: chữ sáng → chữ đen trên nền trắng
+  g.putImageData(d, 0, 0);
+  return cv;
+}
+async function scOcr(reg, p){
+  const w = SC.worker; if (!w) return "";
+  try {
+    if (SC.psm !== p.psm) { await w.setParameters({ tessedit_pageseg_mode: p.psm }); SC.psm = p.psm; }
+    const r = await w.recognize(scGrab(reg, p));
+    return (r && r.data && r.data.text) || "";
+  } catch (e) {
+    if (SC.worker !== w) return "";                              // worker đã bị đóng giữa chừng (đóng lớp / ẩn nền): bỏ lượt này
+    throw e;
+  }
+}
+async function scCycle(tok){
+  const reg = scRegion(); if (!reg) return;
+  const tx = { name: await scOcr(reg, SC_PASS.name), code: "" };
+  if (tok !== SC.tok) return;
+  tx.code = await scOcr(reg, SC_PASS.foot);
+  let d = SL.decide(SC.ix, tx);
+  if (d.status !== "sure" && tok === SC.tok) {                  // chưa chắc → thêm lượt cả khung + cả chân thẻ
+    tx.name += "\n" + await scOcr(reg, SC_PASS.all); tx.code += "\n" + await scOcr(reg, SC_PASS.foot2);
+    d = SL.decide(SC.ix, tx);
+  }
+  if (tok === SC.tok && SC.open) scHandle(d, Date.now());
+}
+async function scLoop(tok){
+  while (tok === SC.tok && SC.open) {
+    const t0 = performance.now();
+    if (!SC.pending) {
+      const f = scCycle(tok).catch(e => { if (tok === SC.tok) console.warn("scan", e); });
+      SC.flight = f; await f; if (SC.flight === f) SC.flight = null;
+    }
+    const wait = Math.max(150, 700 - (performance.now() - t0));
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+/* kết quả một lượt: cần cùng một thẻ ổn định ≥2 lượt liên tiếp; thẻ vừa xử lý còn trong khung (hoặc mới vắng < SC_REARM) thì bỏ qua */
+function scHandle(d, now){
+  if (d.status === "none" || !d.keys.length) { SC.cand = { sig: "", n: 0 }; return; }
+  const top = d.keys[0], hs = SC.handled.get(top);
+  if (hs !== undefined && now - hs < SC_REARM) { SC.handled.set(top, now); SC.cand = { sig: "", n: 0 }; return; }
+  const sig = d.status + ":" + top;
+  SC.cand = SC.cand.sig === sig ? { sig, n: SC.cand.n + 1 } : { sig, n: 1 };
+  if (SC.cand.n < 2) return;
+  SC.cand = { sig: "", n: 0 };
+  if (d.status === "sure") { if (SC.mode === "auto") scAdd(top); else scPanel("confirm", { k: top }); }
+  else scPanel("pick", { keys: d.keys });
+}
+/* thêm / hoàn tác vào bulk đích (chốt lúc mở lớp: pill Riêng hoặc Chung) */
+function scDelta(k, d){                                          // → số lượng mới, hoặc null nếu không ghi được
+  const c = REP.get(k); if (!c) return null;
+  if (SC.to === "shared") {
+    if (!SH.code) { scMsg(t("sc.noRoom"), true); return null; }
+    const n = shChange(k, fullName(c), d); if (n == null) scMsg(t(d > 0 ? "sc.full" : "sc.shFail"), true); return n;
+  }
+  const cur = BULK.qtyKey(k), n = cur + d;
+  if (n > 999) { scMsg(t("sc.full"), true); return null; }
+  if (n < 0) return null;
+  BULK.set(k, n); refreshViews(); return n;
+}
+function scAdd(k){
+  const n = scDelta(k, 1); if (n == null) return false;
+  SC.added++; SC.handled.set(k, Date.now()); SC.last = { k, n };
+  const r = SC.recent[0]; if (r && r.k === k) r.n++; else { SC.recent.unshift({ k, n: 1 }); SC.recent.length = Math.min(SC.recent.length, 5); }
+  if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+  scBeep(); $("scVf").classList.add("hit"); clearTimeout(SC.hitT); SC.hitT = setTimeout(() => $("scVf").classList.remove("hit"), 500);
+  scMsg(t("sc.hint")); scPaint(); scPanel("added", { k, n });
+  return true;
+}
+function scUndo(){
+  const L = SC.last; if (!L) return;
+  const n = scDelta(L.k, -1); if (n == null) return;
+  SC.added = Math.max(0, SC.added - 1); SC.last = null; SC.handled.set(L.k, Date.now());   // thẻ còn trong khung: giữ khóa để không bị thêm lại ngay
+  const i = SC.recent.findIndex(r => r.k === L.k); if (i >= 0) { if (--SC.recent[i].n <= 0) SC.recent.splice(i, 1); }
+  scPaint(); scPanel(null); toast(t("sc.undone", bulkName(L.k)));
+}
+function scBeep(){
+  if (!SC.snd) return;
+  try {
+    const a = SC.actx; if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime;
+    o.type = "sine"; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.25, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.12);
+    o.connect(g); g.connect(a.destination); o.start(n); o.stop(n + 0.14);
+  } catch (e) {}
+}
+/* bảng dưới: "added" (toast + Hoàn tác / +1) · "confirm" (Thêm / Bỏ qua) · "pick" (nhiều ứng viên) */
+const scThumb = k => { const c = REP.get(k); return c ? `<img src="${esc(img(c))}" alt="">` : ""; };
+const scItem = k => { const c = REP.get(k); return `${scThumb(k)}<div class="sc-t">${esc(bulkName(k))}<small>${c ? esc(c.setName) + " · " + esc(scCode(c)) : ""}</small></div>`; };
+function scPanel(kind, data){
+  const el = $("scPanel"); clearTimeout(SC.panelT);
+  SC.panel = kind ? { kind, data } : null; SC.pending = kind === "confirm" || kind === "pick";
+  $("scan").classList.toggle("pn", !!kind);
+  if (!kind) { el.hidden = true; el.innerHTML = ""; return; }
+  if (kind === "added") {
+    el.innerHTML = `<div class="sc-pc">${scThumb(data.k)}<div class="sc-t" aria-live="polite">${esc(bulkName(data.k))}<small>${esc(t("sc.added", data.n))}</small></div></div><div class="sc-act"><button type="button" data-sc="undo">${t("sc.undo")}</button><button type="button" class="pri" data-sc="more">${t("sc.more")}</button></div>`;
+    SC.panelT = setTimeout(() => { if (SC.panel && SC.panel.kind === "added") scPanel(null); }, 5000);
+  } else if (kind === "confirm") {
+    el.innerHTML = `<div class="sc-cap">${t("sc.found")}</div><div class="sc-pc">${scItem(data.k)}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button><button type="button" class="pri" data-sc="ok">${t("sc.add")}</button></div>`;
+  } else {
+    el.innerHTML = `<div class="sc-cap">${t("sc.pick")}</div><div class="sc-pick">${data.keys.map(k => `<button type="button" data-sc="pick" data-k="${esc(k)}"><span class="sc-pc" style="flex:1">${scItem(k)}</span></button>`).join("")}</div><div class="sc-act"><button type="button" data-sc="skip">${t("sc.skip")}</button></div>`;
+  }
+  el.hidden = false;
+}
+$("scPanel").onclick = e => {
+  const b = e.target.closest("[data-sc]"); if (!b || !SC.panel) return;
+  const a = b.dataset.sc, P = SC.panel;
+  if (a === "undo") scUndo();
+  else if (a === "more") { if (SC.last && scAdd(SC.last.k)) { /* scAdd đã vẽ lại bảng */ } }
+  else if (a === "ok") { const k = P.data.k; scPanel(null); scAdd(k); }
+  else if (a === "pick") { const k = b.dataset.k; P.data.keys.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); scAdd(k); }
+  else if (a === "skip") { const ks = P.data.keys || [P.data.k]; ks.forEach(x => SC.handled.set(x, Date.now())); scPanel(null); }
+};
+function scPaint(){
+  $("scMode").innerHTML = ["auto", "confirm"].map(m => `<button type="button" data-sm="${m}" aria-pressed="${SC.mode === m}" class="${SC.mode === m ? "on" : ""}">${t("sc.mode." + m)}</button>`).join("");
+  $("scMode").setAttribute("aria-label", t("sc.modeAria"));
+  $("scTarget").textContent = t(SC.to === "shared" ? "sc.to.shr" : "sc.to.priv");
+  $("scCnt").textContent = t("sc.count", SC.added);
+  $("scSnd").setAttribute("aria-pressed", String(SC.snd));
+  const R = $("scRecent"); R.setAttribute("aria-label", t("sc.recent"));
+  R.innerHTML = SC.recent.map(r => `<div><b>${esc(bulkName(r.k))}</b><em>+${r.n}</em></div>`).join("");
+}
+$("scMode").onclick = e => { const b = e.target.closest("[data-sm]"); if (!b || b.dataset.sm === SC.mode) return; SC.mode = b.dataset.sm; store.set("rb_scanmode", SC.mode); SC.cand = { sig: "", n: 0 }; scPaint(); };
+$("scSnd").onclick = () => { SC.snd = !SC.snd; store.set("rb_scansnd", SC.snd ? "1" : "0"); scPaint(); if (SC.snd) scBeep(); };
+$("scClose").onclick = () => history.back();
+$("scanBtn").onclick = scanOpen;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && SC.open) { e.preventDefault(); history.back(); } });
 
 /* =========================================================
    10. KEYWORD
