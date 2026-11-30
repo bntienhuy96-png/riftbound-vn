@@ -2387,7 +2387,7 @@ const SL = (() => {
       const inter = [...ck.weak].filter(k => ns.has(k) && ns.get(k) >= 0.8).sort((a, b) => ns.get(b) - ns.get(a));
       if (inter.length && (!nameTop[1] || ns.get(inter[0]) >= nameTop[0][1] - 0.001)) return { status: "sure", keys: [inter[0]], via: "both" };
     }
-    if (nameSure) return { status: "sure", keys: [n1[0]], via: "name" };
+    if (nameSure) return { status: "sure", keys: [n1[0]], via: "name", score: n1[1] };
     if (n1 && n1[1] >= 0.8) return { status: "maybe", keys: nameTop.filter(x => x[1] >= 0.72 && n1[1] - x[1] <= 0.15).slice(0, 4).map(x => x[0]), via: "name" };   // dưới 0.8: coi là rác OCR, không bật bảng chọn
     return { status: "none", keys: [] };
   }
@@ -2691,6 +2691,7 @@ async function scOcr(reg, p){
 }
 async function scCycle(tok){
   const reg = scRegion(); if (!reg) return;
+  const t0c = performance.now();
   scBlurStep(reg, Date.now());
   const tx = { name: await scOcr(reg, SC_PASS.name), code: "" };
   if (tok !== SC.tok) return;
@@ -2704,7 +2705,7 @@ async function scCycle(tok){
     const v = $("scVid"), full = { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
     if (full.w > 40 && full.h > 40) { const ft = await scOcr(full, SC_PASS.full); tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx); }
   }
-  SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
+  SC.cycMs = Math.round(performance.now() - t0c); SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
   if (tok === SC.tok && SC.open) scHandle(d, Date.now());
 }
 /* ---- chẩn đoán (bật/tắt: chạm 3 lần liên tiếp vào dòng hướng dẫn) — để gửi ảnh chụp khi nhận diện không ra ---- */
@@ -2718,7 +2719,7 @@ function scDbgPaint(){
   L.push("camera " + (SC.camIdx + 1) + "/" + ((SC.devs && SC.devs.length) || 0) + " " + lab + " · focus " + (st.focusMode || "?") + " · nét " + (SC.sharp ? (+SC.sharp).toFixed(3) : "-"));
   const D = SC.dbg;
   if (D) {
-    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · kết quả " + (D.d ? D.d.status : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
+    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · chu kỳ " + (SC.cycMs || "-") + "ms · kết quả " + (D.d ? D.d.status + "/" + (D.d.via || "-") + (D.d.score ? "@" + (+D.d.score).toFixed(2) : "") : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
     L.push("TÊN: " + String(D.tx.name || "").replace(/\s+/g, " ").trim().slice(0, 160));
     L.push("MÃ: " + String(D.tx.code || "").replace(/\s+/g, " ").trim().slice(0, 120));
   } else L.push("(chưa có lượt OCR nào)");
@@ -2738,13 +2739,17 @@ async function scLoop(tok){
 }
 /* kết quả một lượt: cần cùng một thẻ ổn định ≥2 lượt liên tiếp; thẻ vừa xử lý còn trong khung (hoặc mới vắng < SC_REARM) thì bỏ qua */
 function scHandle(d, now){
-  if (d.status === "none" || !d.keys.length) { SC.cand = { sig: "", n: 0 }; return; }
+  /* điện thoại đọc OCR chậm và chữ nhiễu → yêu cầu "2 lượt liên tiếp giống nhau" khiến thẻ nhận ra rồi vẫn không được ghi nhận.
+     Nới: chế độ Xác nhận / Quét để tìm (người dùng còn duyệt kết quả) và bằng chứng mạnh (mã thẻ khớp, tên ≥0.93) chỉ cần 1 lượt; còn lại 2 lượt trong 3 lượt gần nhất (chịu mất 1 lượt) */
+  if (d.status === "none" || !d.keys.length) { SC.cand = SC.cand.n > 0 && (SC.cand.miss || 0) < 1 ? { sig: SC.cand.sig, n: SC.cand.n, miss: (SC.cand.miss || 0) + 1 } : { sig: "", n: 0, miss: 0 }; return; }
   const top = d.keys[0], hs = SC.handled.get(top);
-  if (hs !== undefined && now - hs < SC_REARM) { SC.handled.set(top, now); SC.cand = { sig: "", n: 0 }; return; }
+  if (hs !== undefined && now - hs < SC_REARM) { SC.handled.set(top, now); SC.cand = { sig: "", n: 0, miss: 0 }; return; }
   const sig = d.status + ":" + top;
-  SC.cand = SC.cand.sig === sig ? { sig, n: SC.cand.n + 1 } : { sig, n: 1 };
-  if (SC.cand.n < 2) return;
-  SC.cand = { sig: "", n: 0 };
+  SC.cand = SC.cand.sig === sig ? { sig, n: SC.cand.n + 1, miss: 0 } : { sig, n: 1, miss: 0 };
+  const strong = d.status === "sure" && (d.via === "both" || d.via === "code" || (d.score || 0) >= 0.93);
+  const need = d.status === "sure" && (strong || SC.kind === "find" || SC.mode !== "auto") ? 1 : 2;
+  if (SC.cand.n < need) return;
+  SC.cand = { sig: "", n: 0, miss: 0 };
   if (d.status === "sure") { if (SC.kind === "find") scFind(top); else if (SC.mode === "auto") scAdd(top); else scPanel("confirm", { k: top }); }
   else scPanel("pick", { keys: d.keys });
 }
