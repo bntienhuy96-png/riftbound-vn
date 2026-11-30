@@ -588,22 +588,31 @@ html[data-style=hextech] .pbar,html[data-style=hextech] .minibar,html[data-style
 html[data-style=hextech] .prog div{background:var(--gold-grad)}
 html[data-style=hextech] .bn{color:var(--danger)}
 /* =========================================================
-   NGANG (v6.9) — điện thoại xoay ngang: chưa chọn thẻ = danh sách full; chọn thẻ (body.split, do JS đặt) = danh sách 42% | chi tiết 58%
-   (chi tiết lại chia đôi: ảnh | bản dịch). Chỉ CSS + class, chế độ dọc không bị ảnh hưởng; đặt cuối file để thắng các luật style.
+   NGANG (v6.9/v7.0) — điện thoại xoay ngang: mọi màn trải full chiều rộng (bỏ cột hẹp 720px/520px, chừa lề 12px + vùng an toàn);
+   chưa chọn thẻ = danh sách full; chọn thẻ (body.split, do JS đặt) = danh sách 50% | chi tiết 50%
+   (chi tiết lại chia đôi: ảnh 40% | bản dịch 60%). Chỉ CSS + class, chế độ dọc không bị ảnh hưởng; đặt cuối file để thắng các luật style.
    Hàng nút đáy: tab bar, Vào deck, Vào bulk cùng cao 56px, cách đáy 10px
    ========================================================= */
 @media (orientation:landscape) and (min-width:600px){
   .app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
   .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-  .nav{bottom:calc(10px + var(--safeB));height:56px;padding:4px;align-items:center}
+  /* full ngang: bỏ giới hạn bề rộng; lề 12px cộng vùng an toàn (tai thỏ) */
+  .pad,.top .nb,.lhead>*{max-width:none;margin-left:0;margin-right:0}
+  .pad{padding-left:12px;padding-right:12px}
+  .nav{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-width:none;margin:0;bottom:calc(10px + var(--safeB));height:56px;padding:4px;align-items:center}
   .nav button{min-height:46px;height:46px}
-  body.split .app{width:42%;padding-right:0}
-  body.split .nav{left:calc(8px + env(safe-area-inset-left,0px));right:calc(58% + 8px);max-width:none;margin:0}
+  /* nhiều cột khi đủ rộng: Cài đặt 2 cột; danh sách (deck/bulk/keyword) tự chia cột */
+  #setPane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;background:none;border-radius:0;overflow:visible}
+  .vlist>*{background:var(--surface);border-radius:var(--radius);overflow:hidden;border-top:0}
+  #kwList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:8px}
+  body.split .app{width:50%;padding-right:0}
+  body.split .nav{left:calc(8px + env(safe-area-inset-left,0px));right:calc(50% + 8px);max-width:none;margin:0}
   body.split .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
-  body.split .detail{left:42%;overflow:hidden;border-left:var(--hair) solid var(--line);padding-right:env(safe-area-inset-right,0px)}
+  body.split .detail{left:50%;overflow:hidden;border-left:var(--hair) solid var(--line);padding-right:env(safe-area-inset-right,0px)}
   html[data-style] body.split .detail .top{padding:calc(4px + var(--safeT)) 8px 0}
   body.split .detail .top .nb{max-width:none;margin:0}
-  body.split #dBody{flex:1 1 0;display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+  body.split #dBody{flex:1 1 0;display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
   body.split #dBody>.hint{display:none}
   body.split #dBody>.imgs{grid-column:1;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;min-height:0;padding:6px 8px 12px 12px}
   body.split .imgs figure,body.split .imgs.one figure{flex:none;width:100%;max-width:100%;margin:0 auto}
@@ -664,7 +673,7 @@ html[data-style=hextech] .bn{color:var(--danger)}
       <div class="row2"><button id="bkExp">Xuất .txt</button><button id="bkShare" hidden>Chia sẻ</button><button id="bkImp">Nhập .txt</button></div>
       <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
       <div class="msg" id="bkMsg" hidden></div>
-      <div class="group" id="bkList"></div>
+      <div class="group vlist" id="bkList"></div>
     </div>
   </section>
   <!-- ---- keyword ---- -->
@@ -1342,7 +1351,7 @@ function deckBody(sec, layout){                              // dùng cho màn x
       return `<div class="drow" data-i="${codes.length - 1}"><img loading="lazy" src="${img(r.card)}" alt=""><div><div class="dn">${esc(fullName(r.card))}</div>`
         + `<div class="dsub">${bulkNote(have, need)}${b ? `<span class="btag miss" style="background:var(--danger-bg);color:#fff">${banLabel(b)}</span>` : ""}</div></div><span class="dq">×${r.qty}</span></div>`;
     }).join("");
-    return `<div class="dhead"><span>${label}</span><span>${rows.reduce((a, r) => a + r.qty, 0)} lá</span></div>` + (layout === "grid" ? `<div class="grid" style="padding:0">${items}</div>` : `<div class="group">${items}</div>`);
+    return `<div class="dhead"><span>${label}</span><span>${rows.reduce((a, r) => a + r.qty, 0)} lá</span></div>` + (layout === "grid" ? `<div class="grid" style="padding:0">${items}</div>` : `<div class="group vlist">${items}</div>`);
   }).join("");
   const total = Object.values(sec).flat().reduce((a, r) => a + r.qty, 0), miss = B.tot - B.have;
   const prog = `<div class="pc"><div class="pt"><b>Có ${B.have}/${B.tot} trong bulk</b>${miss ? `<span>thiếu ${miss}</span>` : B.tot ? `<span class="fullc">Đủ bulk</span>` : ""}</div>`
@@ -1370,7 +1379,7 @@ function deckShow(mode, id = ""){                          // vẽ lại toàn b
 function drawDeckList(){
   const l = DECKS.all();
   $("dkList").innerHTML = l.length
-    ? `<div class="group">` + l.map(d => { const sec = parseDeck(d.text), st = deckStat(d.text), B = deckBulk(sec); return `
+    ? `<div class="group vlist">` + l.map(d => { const sec = parseDeck(d.text), st = deckStat(d.text), B = deckBulk(sec); return `
       <div class="saved"><button class="open" data-open="${d.id}">${esc(d.name)}<small>${st.total} lá · lưu ${new Date(d.t).toLocaleDateString("vi-VN")}${st.banned ? ` · <span class="bn">${st.banned} lá bị cấm</span>` : ""}</small>
       <small>${B.tot ? `Có ${B.have}/${B.tot} trong bulk` : "Chưa có thẻ"}</small>${B.tot ? `<span class="minibar"><i style="width:${Math.round(100 * B.have / B.tot)}%"></i></span>` : ""}</button>
       <button class="del" data-del="${d.id}">Xóa</button></div>`; }).join("") + `</div>`
