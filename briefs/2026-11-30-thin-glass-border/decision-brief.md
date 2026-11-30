@@ -1,5 +1,5 @@
 # Decision Brief: Làm mỏng viền sáng của UI mica (style Kính)
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Style "Kính" (mica) hiện có viền sáng dày: `--glass-bw:1px` (viền) cộng highlight mép trên `--glass-hi: inset 0 1px 0 …`. Người dùng thấy viền hơi dày. Mục tiêu: làm viền/highlight mỏng lại, giữ nguyên chất liệu kính.

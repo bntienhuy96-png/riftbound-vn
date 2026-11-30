@@ -1,5 +1,5 @@
 # Decision Brief: Giao diện ngang (landscape) chia đôi cho APK/PWA điện thoại
-Ngày: 2026-11-30 · Trạng thái: DRAFT
+Ngày: 2026-11-30 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 APK hiện khóa dọc (`android:screenOrientation="portrait"`), và `index.html` (mobile) chưa có luật nào cho màn ngang. Bản desktop có bố cục: danh sách thẻ bên trái, chọn thẻ thì chi tiết hiện ở khung bên phải; bỏ chọn thì danh sách full chiều ngang.
