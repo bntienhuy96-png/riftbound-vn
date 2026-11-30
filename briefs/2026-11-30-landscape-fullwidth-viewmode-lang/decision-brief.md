@@ -64,18 +64,18 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 - EN cần mạng ở bước sinh dữ liệu (GitHub Actions); cloud session không gọi được trực tiếp tcgcsv nếu proxy chặn → executor kiểm trước, nếu chặn thì dừng và báo.
 
 ## 6. Definition of Done
-- [ ] Màn ngang 844×390 và 915×412: Deck, Bulk, Keyword, Cài đặt, tab bar trải full chiều ngang (không còn cột 720px); đo `getBoundingClientRect` nội dung ≥ chiều rộng − 2×lề; Cài đặt 2 cột; ảnh chụp.
-- [ ] Màn dọc 390×844: ảnh trước/sau giống hệt cho các màn cũ (trừ thanh Lưới/Danh sách và mục Ngôn ngữ mới).
-- [ ] Thư viện ngang đã chọn thẻ: danh sách và chi tiết mỗi bên 50% (đo `getBoundingClientRect` ±2px), ảnh|bản dịch ~40|60; hàng nút đáy vẫn 56px/10px.
-- [ ] Màn Deck: mỗi deck có nút Xuất .txt (danh sách + màn xem); file tải về/ chia sẻ có tên theo deck và nội dung = văn bản deck; "Xuất tất cả" cho 1 file gộp; kiểm bằng deck mẫu ≥2 deck (nội dung file đối chiếu với `rb_decks`).
-- [ ] Thanh Lưới/Danh sách dạng pill (border-radius ≥ nửa chiều cao); ở màn ngang cùng hàng ô tìm kiếm.
-- [ ] Thanh Lưới/Danh sách có ở Thư viện, Bulk, Keyword; đổi ở một màn thì màn khác cùng đổi; lưu qua tải lại; Deck không bị ảnh hưởng.
-- [ ] Danh sách Thư viện có ảnh thu nhỏ + tên + loại + giá; Bulk danh sách tên × số lượng; Keyword lưới nhiều cột.
-- [ ] Cài đặt có mục Ngôn ngữ EN | VIE; chọn EN → tự tải lại, toàn bộ nhãn UI ở 5 tab + chi tiết thẻ + toast/sheet là tiếng Anh (quét: không còn chuỗi tiếng Việt hiển thị trong chế độ EN, trừ tên riêng/nội dung người dùng nhập); chọn VIE → như cũ.
+- [x] Màn ngang 844×390 và 915×412: Deck, Bulk, Keyword, Cài đặt, tab bar trải full chiều ngang (không còn cột 720px); đo `getBoundingClientRect` nội dung ≥ chiều rộng − 2×lề; Cài đặt 2 cột; ảnh chụp.
+- [x] Màn dọc 390×844: ảnh trước/sau giống hệt cho các màn cũ (trừ thanh Lưới/Danh sách và mục Ngôn ngữ mới).
+- [x] Thư viện ngang đã chọn thẻ: danh sách và chi tiết mỗi bên 50% (đo `getBoundingClientRect` ±2px), ảnh|bản dịch ~40|60; hàng nút đáy vẫn 56px/10px.
+- [x] Màn Deck: mỗi deck có nút Xuất .txt (danh sách + màn xem); file tải về/ chia sẻ có tên theo deck và nội dung = văn bản deck; "Xuất tất cả" cho 1 file gộp; kiểm bằng deck mẫu ≥2 deck (nội dung file đối chiếu với `rb_decks`).
+- [x] Thanh Lưới/Danh sách dạng pill (border-radius ≥ nửa chiều cao); ở màn ngang cùng hàng ô tìm kiếm.
+- [x] Thanh Lưới/Danh sách có ở Thư viện, Bulk, Keyword; đổi ở một màn thì màn khác cùng đổi; lưu qua tải lại; Deck không bị ảnh hưởng.
+- [x] Danh sách Thư viện có ảnh thu nhỏ + tên + loại + giá; Bulk danh sách tên × số lượng; Keyword lưới nhiều cột.
+- [x] Cài đặt có mục Ngôn ngữ EN | VIE; chọn EN → tự tải lại, toàn bộ nhãn UI ở 5 tab + chi tiết thẻ + toast/sheet là tiếng Anh (quét: không còn chuỗi tiếng Việt hiển thị trong chế độ EN, trừ tên riêng/nội dung người dùng nhập); chọn VIE → như cũ.
 - [ ] Chế độ EN: chi tiết thẻ hiện chữ gốc tiếng Anh cho ≥ 95% thẻ (báo số thẻ thiếu); tìm kiếm theo chữ EN hoạt động.
 - [ ] `data/en_text.js` được sinh bởi script, có trong `data/index.json`/`version.json`, workflow `data-daily.yml` cập nhật nó.
-- [ ] Không lỗi console ở cả 2 ngôn ngữ, 2 hướng, 2 chế độ hiển thị.
-- [ ] `git diff --stat` chỉ gồm `index.html`, `tools/`, `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/index.json`, brief này.
+- [x] Không lỗi console ở cả 2 ngôn ngữ, 2 hướng, 2 chế độ hiển thị.
+- [x] `git diff --stat` chỉ gồm `index.html`, `tools/`, `.github/workflows/data-daily.yml`, `data/en_text.js`, `data/index.json`, brief này.
 - [ ] Commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro & cách xử lý
@@ -93,3 +93,8 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 (Trống)
 
 Mockup đã duyệt: `briefs/2026-11-30-landscape-fullwidth-viewmode-lang/mockup/` (full ngang, pill cùng hàng tìm kiếm, mục Ngôn ngữ) và `.../mockup/split/` (Thư viện 50-50). Mockup là CSS tạm, còn thô.
+
+## 10. Kết quả thực thi (executor)
+- Đã kiểm bằng Playwright (844×390, 915×412, 390×844). Chưa đạt: (1) "EN ≥ 95% thẻ" — proxy cloud chặn tcgcsv.com (HTTP 403) nên chưa lấy được dữ liệu thật; `tools/fetch_en_text.py` đã viết + kiểm logic bằng dữ liệu giả, `data/en_text.js` hiện là file giữ chỗ (`window.RB_EN={}`), workflow `data-daily.yml` sẽ sinh bản đầy đủ (chạy thủ công workflow_dispatch sau khi merge). (2) `version.json` không nằm trong commit (không thuộc danh sách file được sửa) — workflow version-on-push tự sinh lại sau khi merge vào main, khi đó `data/en_text.js` vào `version.json`.
+- Chế độ EN khi thiếu chữ EN của thẻ: hiện bản dịch tiếng Việt kèm ghi chú tiếng Anh (không để trống).
+- Màn dọc: thanh Lưới/Danh sách nằm dưới ô tìm kiếm theo văn bản brief (ảnh mockup dọc vẽ cùng hàng, không theo).
