@@ -50,3 +50,11 @@ Sau bản full-width, ở màn ngang tab bar bị quá dài và thanh Lưới/Da
 ## 8. Hướng dẫn cho executor
 - Chỉ sửa `index.html` (+ tick DoD trong brief này). Mockup (ảnh, CSS tạm) ở `briefs/2026-11-30-dock-search-pill/mockup/`; script tạo: /tmp/claude-0/-home-user-riftbound-vn/3f7e7856-8dc5-54aa-863f-bac81331ff03/scratchpad/mock6.js (gợi ý, còn thô).
 - Gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.
+
+## 10. Chỉnh sửa lần 2 (người dùng, sau khi xem kết quả) — thay thế mục dock ở trên
+- Pill Lưới/Danh sách **rời khỏi dock**, lên **góc phải trên, cùng hàng với chip bộ lọc** (Thư viện: hàng chip "Lọc ▾ · Radiance…", pill nằm sát lề phải hàng đó). Bulk và Keyword không có chip lọc: pill nằm sát lề phải ở hàng dưới tiêu đề (chỗ ô tìm kiếm cũ). Vẫn MỘT lựa chọn dùng chung (`rb_view`, `[data-vm]` render nhiều phần tử được), vẫn dạng pill, cao 44px ở ngang / 38-40px ở dọc.
+- **Nút tìm kiếm (🔍) ở lại dưới, nằm KẾ BÊN thanh tab**, sát bên phải thanh tab: dock chỉ còn nút này.
+  - Ngang không chia đôi: tab bar ≤520px bám trái như hiện tại, nút 🔍 tròn 56px ngay bên phải tab bar (khe 8px), cùng cao 56px và cùng cách đáy 10px.
+  - Dọc và chia đôi: tab bar co ngắn lại chừa chỗ, nút 🔍 tròn nằm cùng hàng ngay bên phải tab bar (dọc: nút ở mép phải màn, lề 14px; chia đôi: trong nửa trái), cùng chiều cao và cách đáy với tab bar (không còn xếp phía trên tab bar). Chiều rộng tab bar còn đủ 5 tab đọc được (≥ ~290px ở 390px).
+- Giữ nguyên: thanh tìm kiếm nổi khi bấm 🔍, chấm "đang lọc", ẩn dock ở Deck/Cài đặt/chi tiết toàn màn, chia đôi 50-50, viền kính 0.5px.
+- DoD bổ sung: (a) đo hình học: pill ở Thư viện cùng hàng (chênh tâm dọc ≤2px) với chip Lọc và sát lề phải; (b) nút 🔍 ở ngang/dọc/chia đôi nằm sát phải tab bar, cùng cao và cùng bottom với tab bar (±1px), không đè nhau; (c) tab bar dọc 390px vẫn hiển thị đủ 5 tab; (d) ảnh chụp Thư viện/Bulk/Keyword × ngang/chia đôi/dọc × sáng/tối; (e) không lỗi console; pill đồng bộ 3 màn, lưu qua reload.
