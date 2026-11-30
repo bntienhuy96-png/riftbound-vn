@@ -54,18 +54,18 @@ Người dùng muốn thêm thẻ vào bulk nhanh bằng cách mở camera và q
 - Không bật thêm dịch vụ nào ngoài mô tả, không gửi ảnh camera ra ngoài (xử lý hoàn toàn cục bộ).
 
 ## 6. Definition of Done
-- [ ] Tab Bulk có nút Quét thẻ; mở/đóng lớp quét ở dọc và ngang; đóng thì tắt camera (track dừng) và worker.
-- [ ] Camera từ chối/không có: thông báo rõ, không treo, Bulk vẫn dùng bình thường.
-- [ ] Bằng camera giả (canvas `captureStream` hoặc video giả của Chromium) phát ảnh thẻ từ `img/` đặt trong khung ngắm: nhận đúng ≥ 80% trên 30 thẻ mẫu khác nhau (báo tỉ lệ thật, liệt kê thẻ sai); nhận bằng mã thẻ khi nhìn thấy mã, bằng tên khi chỉ thấy tên.
-- [ ] Chế độ Tự thêm: +1 đúng bulk đích (Riêng/Chung theo pill), hiện toast kèm Hoàn tác; Hoàn tác trả lại đúng số lượng; không thêm trùng khi thẻ đứng yên trong khung.
-- [ ] Chế độ Xác nhận: hiện thẻ + Thêm/Bỏ qua; Bỏ qua không thay đổi bulk; Thêm +1.
-- [ ] Mơ hồ (hai ứng viên): hiện danh sách chọn, không tự thêm.
-- [ ] Chung mà chưa vào phòng: báo rõ, không thêm nhầm vào bulk nào.
-- [ ] OCR chạy trong Worker (kiểm không có long task > ~200ms trên luồng chính trong lúc quét) và thư viện chỉ tải khi mở lớp quét lần đầu (kiểm request mạng).
-- [ ] `vendor/tesseract/**` có trong repo, chạy offline (chặn mạng vẫn quét được ở camera giả); nằm trong `version.json`; báo kích thước.
-- [ ] `AndroidManifest.xml` có quyền CAMERA + uses-feature; `MainActivity.java` xin quyền runtime và cấp cho WebView; biên dịch được (workflow `apk.yml` build thành công sau merge — nếu cloud không có SDK thì ghi rõ chưa kiểm build).
-- [ ] i18n vi + en cho mọi chuỗi mới (EN không lộ tiếng Việt ở lớp quét).
-- [ ] Không lỗi console; dock/pill/chia đôi/bulk chung không bị hỏng; ảnh chụp lớp quét ở dọc, ngang, sáng/tối.
+- [x] Tab Bulk có nút Quét thẻ; mở/đóng lớp quét ở dọc và ngang; đóng thì tắt camera (track dừng) và worker. — đã kiểm Playwright 390×844 và 844×390: mở/đóng bằng ✕ và Back, track `ended`, worker null.
+- [x] Camera từ chối/không có: thông báo rõ, không treo, Bulk vẫn dùng bình thường. — đã kiểm bằng getUserMedia giả ném NotAllowedError (báo rõ <1s) và không có mediaDevices; Bulk vẫn dùng. Quyền runtime Android chưa thử trên máy thật.
+- [x] Bằng camera giả (canvas `captureStream` hoặc video giả của Chromium) phát ảnh thẻ từ `img/` đặt trong khung ngắm: nhận đúng ≥ 80% trên 30 thẻ mẫu khác nhau (báo tỉ lệ thật, liệt kê thẻ sai); nhận bằng mã thẻ khi nhìn thấy mã, bằng tên khi chỉ thấy tên. — kết quả mid (nghiêng/mờ/nhiễu nhẹ): 60/60 (bộ đã dùng lúc chỉnh) và 39/40 = 97,5% (bộ mới, seed 31337, sai: ven-sp3-006 không nhận); clean 60/60; hard 48/60 = 80%; thêm SAI = 0 ở mọi lần. Che chân thẻ → nhận bằng tên 12/12; che thanh tên → nhận bằng mã 12/12. Ảnh phẳng từ img/, chưa phải ảnh chụp thẻ thật.
+- [x] Chế độ Tự thêm: +1 đúng bulk đích (Riêng/Chung theo pill), hiện toast kèm Hoàn tác; Hoàn tác trả lại đúng số lượng; không thêm trùng khi thẻ đứng yên trong khung. — +1 đúng bulk riêng/chung, toast Hoàn tác, +1 thêm; thẻ đứng yên 9s không thêm trùng; rời khung >2s rồi quay lại thì thêm lần nữa.
+- [x] Chế độ Xác nhận: hiện thẻ + Thêm/Bỏ qua; Bỏ qua không thay đổi bulk; Thêm +1. — Bỏ qua không đổi bulk và không hỏi lại khi thẻ còn trong khung; Thêm +1.
+- [x] Mơ hồ (hai ứng viên): hiện danh sách chọn, không tự thêm. — thẻ giả mã A + tên B → bảng chọn 2 ứng viên, không tự thêm; chọn → +1 đúng thẻ.
+- [x] Chung mà chưa vào phòng: báo rõ, không thêm nhầm vào bulk nào. — không mở lớp quét, báo rõ ở khối Chung, không bulk nào đổi.
+- [x] OCR chạy trong Worker (kiểm không có long task > ~200ms trên luồng chính trong lúc quét) và thư viện chỉ tải khi mở lớp quét lần đầu (kiểm request mạng). — long task lớn nhất ≤ 63ms qua các lượt quét (không có >200ms); trước khi mở lớp quét 0 request vendor/tesseract, mở mới tải 4 tệp; mở lần 2 không tải lại tesseract.min.js. (Trang chữ giả vẽ bằng canvas gây long task do chính khung kiểm, không phải do app.)
+- [x] `vendor/tesseract/**` có trong repo, chạy offline (chặn mạng vẫn quét được ở camera giả); nằm trong `version.json`; báo kích thước. — chặn mọi request ngoài localhost vẫn quét + thêm được; `tools/build_index.py` đưa vendor vào version.json (kiểm bằng chạy script, file version.json do workflow sinh lại nên không commit ở nhánh này). Kích thước: 7.050.861 B ≈ 6,7 MiB (gzip khi truyền ≈ 4,5 MB).
+- [ ] `AndroidManifest.xml` có quyền CAMERA + uses-feature; `MainActivity.java` xin quyền runtime và cấp cho WebView; biên dịch được (workflow `apk.yml` build thành công sau merge — nếu cloud không có SDK thì ghi rõ chưa kiểm build). — CHƯA KIỂM BUILD: cloud không có Android SDK; javac chỉ báo thiếu symbol Android, không có lỗi cú pháp. Cần chạy workflow `apk.yml` sau merge và thử APK thật.
+- [x] i18n vi + en cho mọi chuỗi mới (EN không lộ tiếng Việt ở lớp quét). — kiểm văn bản lớp quét ở EN (nút, chế độ, panel Đã thêm, bảng chọn, aria-label): không có chữ Việt.
+- [x] Không lỗi console; dock/pill/chia đôi/bulk chung không bị hỏng; ảnh chụp lớp quét ở dọc, ngang, sáng/tối. — func 38/38, perf 15/15, reg 25/25 (Playwright); ảnh chụp dọc/ngang × sáng/tối nằm ở scratchpad phiên làm việc (không đưa vào repo).
 - [ ] `git diff --stat` chỉ gồm `index.html`, `vendor/tesseract/**`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/java/**/MainActivity.java`, `tools/build_index.py` và `.github/workflows/apk.yml` (nếu thật sự cần), brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro & cách xử lý
