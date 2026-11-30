@@ -660,9 +660,10 @@ html[data-style=hextech] .bn{color:var(--danger)}
   .vrow .vseg button{height:38px;min-height:38px;font-size:15px}
   .vrow .vseg button::after{top:-3px;bottom:-3px}
   #kwList.kwg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-  /* tab bar thu lại (≤520px, bám trái); nút tìm kiếm 56px ngay bên phải tab bar (khe 8px), chừa lề phải 12px */
-  .nav{left:calc(12px + env(safe-area-inset-left,0px));right:auto;width:min(520px,calc(100% - 88px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-width:none;margin:0;bottom:calc(10px + var(--safeB));padding:4px;align-items:center}
-  #dock{left:calc(20px + env(safe-area-inset-left,0px) + min(520px,calc(100% - 88px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))));right:auto;bottom:calc(10px + var(--safeB))}
+  /* tab bar thu lại (≤520px) + nút tìm kiếm 56px ngay bên phải (khe 8px): cả cụm được CĂN GIỮA màn */
+  :root{--navW:min(520px,calc(100% - 88px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));--gL:calc(env(safe-area-inset-left,0px) + (100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - var(--navW) - 64px) / 2)}
+  .nav{left:var(--gL);right:auto;width:var(--navW);max-width:none;margin:0;bottom:calc(10px + var(--safeB));padding:4px;align-items:center}
+  #dock{left:calc(var(--gL) + var(--navW) + 8px);right:auto;bottom:calc(10px + var(--safeB))}
   .nav button{min-height:46px;height:46px}
   /* nhiều cột khi đủ rộng: Cài đặt 2 cột; danh sách (deck/bulk/keyword) tự chia cột */
   #setPane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
