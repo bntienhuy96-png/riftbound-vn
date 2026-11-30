@@ -31,12 +31,13 @@ Style "Kính" (mica) hiện có viền sáng dày: `--glass-bw:1px` (viền) c�
 Không đổi gì khác ngoài các token trên; giữ phong cách code hiện tại.
 
 ## 6. Definition of Done
-- [ ] Các phần tử kính trong cả 2 file dùng viền inset-shadow .5px + vạch top .5px theo C; không còn `border:1px` kính.
-- [ ] Ảnh chụp Playwright trước/sau (Thư viện, Chi tiết thẻ, tab bar, ô tìm kiếm) ở Kính sáng + Kính tối, mobile 390×844 và desktop 1440×900: viền thấy mỏng hơn rõ rệt, không mất viền.
-- [ ] Hextech và Linear không đổi (so ảnh chụp).
-- [ ] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html` (+ `version.json`/`sw.js` nếu quy trình yêu cầu).
-- [ ] Nút quay lại và pill trước/sau ở chi tiết thẻ không có khung vuông phía sau (kiểm ảnh cận cảnh).
-- [ ] Không lỗi console.
+- [x] Các phần tử kính trong cả 2 file dùng viền inset-shadow .5px + vạch top .5px theo C; không còn `border:1px` kính.
+- [x] Ảnh chụp Playwright trước/sau (Thư viện, Chi tiết thẻ, tab bar, ô tìm kiếm) ở Kính sáng + Kính tối, mobile 390×844 và desktop 1440×900: viền thấy mỏng hơn rõ rệt, không mất viền.
+- [x] Hextech và Linear không đổi (so ảnh chụp).
+- [x] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html` (+ `version.json`/`sw.js` nếu quy trình yêu cầu).
+- [x] Nút quay lại và pill trước/sau ở chi tiết thẻ không có khung vuông phía sau (kiểm ảnh cận cảnh).
+- [x] Không lỗi console.
+  (Ghi chú executor: `.side.glass`/`.toolbar.glass` desktop giữ đường kẻ `--line` riêng nên loại trừ; `.detail.cl` sáng dùng ring tối `--glass-ring:rgba(0,0,0,.10)` để không mất viền trên nền trắng. Ảnh kiểm: scratchpad b1/before, b1/after.)
 
 ## 7. Rủi ro
 - Màn DPR 1: .5px có thể mất nét → chấp nhận (hairline), hoặc nâng alpha viền.
