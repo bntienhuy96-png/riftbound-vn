@@ -16,11 +16,18 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 
 **B. Lưới / Danh sách dùng chung (Thư viện, Bulk, Keyword)**
 - Một lựa chọn dùng chung, lưu `localStorage` khóa `rb_view` (`grid|list`), mặc định `grid`. Deck giữ lựa chọn riêng hiện có (`rb_dkview`), không đổi.
-- Thanh nhỏ dưới ô tìm kiếm ở cả 3 màn (kiểu nút "Danh sách | Lưới" của Deck), đổi ở màn nào thì 2 màn kia cùng đổi.
+- Thanh nhỏ dạng **pill** (bo tròn hoàn toàn, `border-radius:999px`) ở cả 3 màn: màn dọc nằm dưới ô tìm kiếm; **màn ngang nằm cùng hàng, bên phải ô tìm kiếm** (không tốn thêm chiều cao). Đổi ở màn nào thì 2 màn kia cùng đổi. Thanh Lưới/Danh sách của Deck (`.viewseg`) và nút EN|VIE trong Cài đặt cũng dạng pill cho đồng bộ.
 - Thư viện: Lưới = như hiện nay; Danh sách = hàng nhỏ (ảnh thu nhỏ + tên + loại/set + giá).
 - Bulk: Lưới = lưới ảnh thẻ kèm số lượng; Danh sách = hàng tên × số lượng.
 - Keyword: Lưới = thẻ keyword nhiều cột; Danh sách = một cột như hiện nay (hiện nay là danh sách).
 - Ở màn ngang, danh sách chia thêm cột khi đủ rộng.
+
+**B2. Thư viện ngang: khung chi tiết chia 50 - 50 (thay cho 42/58 của bản ngang trước)**
+- Khi chọn thẻ ở màn ngang: danh sách 50% trái | chi tiết 50% phải; trong khung phải ảnh thẻ ~40% | bản dịch ~60%. Tab bar nằm trọn nửa trái; hàng nút đáy (tab bar, Vào deck, Vào bulk) giữ 56px/cách đáy 10px/lề 8px. Mọi hành vi khác của bản chia đôi giữ nguyên.
+
+**B3. Xuất .txt cho các deck**
+- Màn Deck: mỗi deck đã lưu có nút "Xuất .txt" (trong danh sách deck và trong màn xem deck); tệp tên theo tên deck (`<tên-deck>.txt`), nội dung là đúng văn bản deck đã lưu (định dạng như ô nhập deck: `Legend:`/`MainDeck:`…). Dùng lại `downloadText`/`shareText` của Bulk (cầu nối RBAndroid trong APK; Web Share nếu có), có nút Chia sẻ nơi hỗ trợ. Thêm "Xuất tất cả deck" ra một tệp .txt gộp (mỗi deck cách nhau một dòng tiêu đề `# <tên deck>`).
+- Không đổi định dạng lưu deck; nhập deck vẫn như cũ.
 
 **C. Ngôn ngữ EN / VIE (Cài đặt, mục "Ngôn ngữ", nút phân đoạn EN | VIE)**
 - Lưu `localStorage` khóa `rb_lang` (`vi|en`), mặc định `vi`; đổi xong tự tải lại trang (đơn giản, chắc chắn).
@@ -42,6 +49,9 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 4. Đổi ngôn ngữ bằng tải lại trang để tránh phải gắn lại mọi hàm vẽ.
 5. EN thẻ lấy từ tcgcsv (đã có tiền lệ trong repo), sinh bằng workflow nên APK nhận qua `version.json`.
 6. Chỉ mobile; desktop làm sau nếu cần.
+7. Nút chuyển Lưới/Danh sách và EN|VIE dạng pill; ở màn ngang thanh Lưới/Danh sách nằm cùng hàng ô tìm kiếm (người dùng duyệt mockup).
+8. Thư viện ngang chia 50-50 (người dùng chọn), thay tỉ lệ 42/58.
+9. Thêm xuất .txt cho từng deck + xuất tất cả (người dùng yêu cầu).
 
 ## 4. Phương án đã loại
 - Giữ cột giữa rộng hơn: người dùng chọn full ngang.
@@ -56,6 +66,9 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 ## 6. Definition of Done
 - [ ] Màn ngang 844×390 và 915×412: Deck, Bulk, Keyword, Cài đặt, tab bar trải full chiều ngang (không còn cột 720px); đo `getBoundingClientRect` nội dung ≥ chiều rộng − 2×lề; Cài đặt 2 cột; ảnh chụp.
 - [ ] Màn dọc 390×844: ảnh trước/sau giống hệt cho các màn cũ (trừ thanh Lưới/Danh sách và mục Ngôn ngữ mới).
+- [ ] Thư viện ngang đã chọn thẻ: danh sách và chi tiết mỗi bên 50% (đo `getBoundingClientRect` ±2px), ảnh|bản dịch ~40|60; hàng nút đáy vẫn 56px/10px.
+- [ ] Màn Deck: mỗi deck có nút Xuất .txt (danh sách + màn xem); file tải về/ chia sẻ có tên theo deck và nội dung = văn bản deck; "Xuất tất cả" cho 1 file gộp; kiểm bằng deck mẫu ≥2 deck (nội dung file đối chiếu với `rb_decks`).
+- [ ] Thanh Lưới/Danh sách dạng pill (border-radius ≥ nửa chiều cao); ở màn ngang cùng hàng ô tìm kiếm.
 - [ ] Thanh Lưới/Danh sách có ở Thư viện, Bulk, Keyword; đổi ở một màn thì màn khác cùng đổi; lưu qua tải lại; Deck không bị ảnh hưởng.
 - [ ] Danh sách Thư viện có ảnh thu nhỏ + tên + loại + giá; Bulk danh sách tên × số lượng; Keyword lưới nhiều cột.
 - [ ] Cài đặt có mục Ngôn ngữ EN | VIE; chọn EN → tự tải lại, toàn bộ nhãn UI ở 5 tab + chi tiết thẻ + toast/sheet là tiếng Anh (quét: không còn chuỗi tiếng Việt hiển thị trong chế độ EN, trừ tên riêng/nội dung người dùng nhập); chọn VIE → như cũ.
@@ -77,4 +90,6 @@ Sau bản ngang chia đôi (briefs/2026-11-30-landscape-split), người dùng b
 - Gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.
 
 ## 9. Câu hỏi còn mở
-(Trống — keyword EN: giữ giải thích tiếng Việt; người dùng yêu cầu mockup trước khi thực thi.)
+(Trống)
+
+Mockup đã duyệt: `briefs/2026-11-30-landscape-fullwidth-viewmode-lang/mockup/` (full ngang, pill cùng hàng tìm kiếm, mục Ngôn ngữ) và `.../mockup/split/` (Thư viện 50-50). Mockup là CSS tạm, còn thô.
