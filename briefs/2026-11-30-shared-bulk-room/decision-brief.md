@@ -66,20 +66,20 @@ Firebase: project `bulk-server-c3a41`, Firestore `(default)` Standard, asia-sout
 - Không ghi thêm bí mật nào vào repo (apiKey web là công khai; không dán service account).
 
 ## 6. Definition of Done
-- [ ] Bulk có pill Riêng | Chung (dạng pill, nhớ lựa chọn); Riêng hoạt động y như trước (so sánh hành vi bulk riêng: thêm/bớt/xuất/nhập).
-- [ ] Chung chưa vào phòng: có Biệt danh, Tạo phòng, Nhập mã + Vào; báo lỗi khi mã sai hoặc chưa nhập biệt danh.
-- [ ] Tạo phòng sinh mã đúng định dạng (8 ký tự, bảng chữ quy định), hiển thị XXXX-XXXX, nhớ phòng sau khi tải lại.
-- [ ] Đã vào phòng: danh sách thẻ chung (Lưới/Danh sách), −/+ cập nhật số lượng, qty không âm, về 0 thì ẩn; chạm mã để sao chép; Rời phòng (xác nhận) xóa liên kết cục bộ.
-- [ ] Hai trình duyệt (hai context Playwright) cùng vào một phòng bằng adapter giả dùng chung: thao tác ở A thấy ngay ở B; hai bên cùng +1 → tổng đúng.
-- [ ] Nhật ký hiển thị tối đa 5 mục mới nhất, đúng biệt danh/thẻ/±/thời gian.
-- [ ] "Vào bulk" trong chi tiết thẻ: pill Chung + đã vào phòng → bulk chung (+1, nhật ký, toast); ngược lại → bulk riêng.
-- [ ] Xuất .txt bulk chung; "Chép bulk riêng sang chung" cộng đúng số lượng, có xác nhận, ghi nhật ký.
-- [ ] Offline: bulk riêng vẫn dùng bình thường khi không tải được SDK; Chung báo "Đang offline"/lỗi tải rõ ràng, không treo UI.
-- [ ] Chỉ tải SDK Firebase khi mở Chung hoặc có `rb_room` (kiểm bằng danh sách request mạng).
-- [ ] `firebase/firestore.rules` có trong repo và đúng mô tả (đọc lại bằng mắt + kiểm cú pháp nếu có công cụ); hướng dẫn 3 bước publish luật cho người dùng nằm trong báo cáo.
-- [ ] Mọi chuỗi mới có vi + en; chế độ EN không lộ chuỗi tiếng Việt ở khối Bulk chung.
-- [ ] Ảnh chụp Bulk (Riêng, Chung chưa vào, Chung trong phòng) ở dọc, ngang, chia đôi không ảnh hưởng; không lỗi console; dock và pill hiện có vẫn đúng.
-- [ ] `git diff --stat` chỉ gồm `index.html`, `firebase/firestore.rules`, brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] Bulk có pill Riêng | Chung (dạng pill, nhớ lựa chọn); Riêng hoạt động y như trước (so sánh hành vi bulk riêng: thêm/bớt/xuất/nhập).
+- [x] Chung chưa vào phòng: có Biệt danh, Tạo phòng, Nhập mã + Vào; báo lỗi khi mã sai hoặc chưa nhập biệt danh.
+- [x] Tạo phòng sinh mã đúng định dạng (8 ký tự, bảng chữ quy định), hiển thị XXXX-XXXX, nhớ phòng sau khi tải lại.
+- [x] Đã vào phòng: danh sách thẻ chung (Lưới/Danh sách), −/+ cập nhật số lượng, qty không âm, về 0 thì ẩn; chạm mã để sao chép; Rời phòng (xác nhận) xóa liên kết cục bộ.
+- [x] Hai trình duyệt (hai context Playwright) cùng vào một phòng bằng adapter giả dùng chung: thao tác ở A thấy ngay ở B; hai bên cùng +1 → tổng đúng.
+- [x] Nhật ký hiển thị tối đa 5 mục mới nhất, đúng biệt danh/thẻ/±/thời gian.
+- [x] "Vào bulk" trong chi tiết thẻ: pill Chung + đã vào phòng → bulk chung (+1, nhật ký, toast); ngược lại → bulk riêng.
+- [x] Xuất .txt bulk chung; "Chép bulk riêng sang chung" cộng đúng số lượng, có xác nhận, ghi nhật ký.
+- [x] Offline: bulk riêng vẫn dùng bình thường khi không tải được SDK; Chung báo "Đang offline"/lỗi tải rõ ràng, không treo UI.
+- [x] Chỉ tải SDK Firebase khi mở Chung hoặc có `rb_room` (kiểm bằng danh sách request mạng).
+- [x] `firebase/firestore.rules` có trong repo và đúng mô tả (đọc lại bằng mắt + kiểm cú pháp nếu có công cụ); hướng dẫn 3 bước publish luật cho người dùng nằm trong báo cáo.
+- [x] Mọi chuỗi mới có vi + en; chế độ EN không lộ chuỗi tiếng Việt ở khối Bulk chung.
+- [x] Ảnh chụp Bulk (Riêng, Chung chưa vào, Chung trong phòng) ở dọc, ngang, chia đôi không ảnh hưởng; không lỗi console; dock và pill hiện có vẫn đúng.
+- [x] `git diff --stat` chỉ gồm `index.html`, `firebase/firestore.rules`, brief này; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro & cách xử lý
 - Chưa publish luật thì Firestore từ chối hết (production mode): UI phải hiện lỗi dễ hiểu "Chưa cấu hình luật Firestore" khi gặp `permission-denied`.
@@ -98,3 +98,6 @@ Firebase: project `bulk-server-c3a41`, Firestore `(default)` Standard, asia-sout
 
 ## 10. Việc người dùng làm thủ công (executor chỉ nhắc, không làm được)
 Firebase console → Firestore Database → Rules → dán nội dung `firebase/firestore.rules` → Publish. (Không bật Authentication, không bật Blaze.)
+
+## 11. Ghi chú thực thi
+- Cloud chặn gstatic (403): đã kiểm bằng adapter giả (`?rbfake`) + SDK giả qua route để chạy `fsAdapter`; CHƯA kiểm với Firestore thật và luật chưa được Firebase biên dịch thử (chỉ đọc bằng mắt). Cần thử thật sau khi publish luật.
