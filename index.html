@@ -2689,23 +2689,36 @@ async function scOcr(reg, p){
     throw e;
   }
 }
+const SC_SKIP_SHARP = 0.03;                                      // khung mờ/phẳng hơn mức này (vd. camera đang hướng xuống bàn, chưa lấy nét) → bỏ qua OCR, khỏi tốn hàng chục giây
 async function scCycle(tok){
   const reg = scRegion(); if (!reg) return;
-  const t0c = performance.now();
+  const t0c = performance.now(), pm = [], tm = (n, t) => pm.push(n + " " + Math.round(performance.now() - t));
   scBlurStep(reg, Date.now());
-  const tx = { name: await scOcr(reg, SC_PASS.name), code: "" };
+  if (SC.sharp < SC_SKIP_SHARP) { SC.cycMs = 0; SC.skip = true; SC.passMs = ["bỏ qua: khung quá mờ/phẳng"]; if (SC.dbgOn) scDbgPaint(); return; }
+  SC.skip = false; SC.cycN = (SC.cycN || 0) + 1;
+  let t1 = performance.now();
+  const tx = { name: await scOcr(reg, SC_PASS.name), code: "" }; tm("tên", t1);
   if (tok !== SC.tok) return;
-  tx.code = await scOcr(reg, SC_PASS.foot);
+  t1 = performance.now(); tx.code = await scOcr(reg, SC_PASS.foot); tm("mã", t1);
   let d = SL.decide(SC.ix, tx);
-  if (d.status !== "sure" && tok === SC.tok) {                  // chưa chắc → thêm lượt cả khung + cả chân thẻ
-    tx.name += "\n" + await scOcr(reg, SC_PASS.all); tx.code += "\n" + await scOcr(reg, SC_PASS.foot2);
+  /* chỉ đọc thêm (các lượt chậm, nhất là chữ rời rạc psm 11) khi lượt đầu có dấu hiệu là một thẻ: tên giống ≥0.6 hoặc đọc được (một phần) mã; cảnh rác (bàn, bàn phím…) thì bỏ qua → chu kỳ ngắn */
+  const promising = () => {
+    let m = 0; SL.nameScores(SC.ix, tx.name, 0.55).forEach(v => { if (v > m) m = v; });
+    const ck = SL.codeKeys(SC.ix, tx.name + "\n" + tx.code);
+    return m >= 0.6 || ck.exact.size > 0 || ck.weak.size > 0;
+  };
+  const prom = d.status === "sure" ? true : promising();
+  if (d.status !== "sure" && prom && tok === SC.tok) {
+    t1 = performance.now(); tx.name += "\n" + await scOcr(reg, SC_PASS.all); tm("cả khung", t1);
+    t1 = performance.now(); tx.code += "\n" + await scOcr(reg, SC_PASS.foot2); tm("chân", t1);
     d = SL.decide(SC.ix, tx);
   }
-  if (d.status !== "sure" && tok === SC.tok) {                  // vẫn chưa chắc → đọc TOÀN khung hình (thẻ không khớp khung ngắm, vd camera 2 góc rộng/tele)
+  /* toàn khung hình (thẻ không khớp khung ngắm): chỉ khi lượt đầu đã có dấu hiệu là thẻ (lượt này chậm nhất trên điện thoại) */
+  if (d.status !== "sure" && tok === SC.tok && prom) {
     const v = $("scVid"), full = { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
-    if (full.w > 40 && full.h > 40) { const ft = await scOcr(full, SC_PASS.full); tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx); }
+    if (full.w > 40 && full.h > 40) { t1 = performance.now(); const ft = await scOcr(full, SC_PASS.full); tm("toàn khung", t1); tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx); }
   }
-  SC.cycMs = Math.round(performance.now() - t0c); SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
+  SC.cycMs = Math.round(performance.now() - t0c); SC.passMs = pm; SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
   if (tok === SC.tok && SC.open) scHandle(d, Date.now());
 }
 /* ---- chẩn đoán (bật/tắt: chạm 3 lần liên tiếp vào dòng hướng dẫn) — để gửi ảnh chụp khi nhận diện không ra ---- */
@@ -2719,7 +2732,7 @@ function scDbgPaint(){
   L.push("camera " + (SC.camIdx + 1) + "/" + ((SC.devs && SC.devs.length) || 0) + " " + lab + " · focus " + (st.focusMode || "?") + " · nét " + (SC.sharp ? (+SC.sharp).toFixed(3) : "-"));
   const D = SC.dbg;
   if (D) {
-    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · chu kỳ " + (SC.cycMs || "-") + "ms · kết quả " + (D.d ? D.d.status + "/" + (D.d.via || "-") + (D.d.score ? "@" + (+D.d.score).toFixed(2) : "") : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
+    L.push("khung ngắm " + (D.reg ? Math.round(D.reg.w) + "x" + Math.round(D.reg.h) : "-") + " · chu kỳ " + (SC.cycMs || "-") + "ms [" + ((SC.passMs || []).join(" · ")) + "] · kết quả " + (D.d ? D.d.status + "/" + (D.d.via || "-") + (D.d.score ? "@" + (+D.d.score).toFixed(2) : "") : "-") + " " + JSON.stringify((D.d && D.d.keys || []).slice(0, 3)));
     L.push("TÊN: " + String(D.tx.name || "").replace(/\s+/g, " ").trim().slice(0, 160));
     L.push("MÃ: " + String(D.tx.code || "").replace(/\s+/g, " ").trim().slice(0, 120));
   } else L.push("(chưa có lượt OCR nào)");
