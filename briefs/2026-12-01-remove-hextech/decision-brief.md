@@ -1,5 +1,5 @@
 # Decision Brief: Gỡ hẳn code giao diện Hextech (đang ẩn)
-Ngày: 2026-12-01 · Trạng thái: DRAFT
+Ngày: 2026-12-01 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Phong cách Hextech ("Legacy" theo Showdown Calc) đang bị ẩn bằng `HEXTECH_ON=false` ở cả `index.html` (mobile) và `desktop/index.html`; mã vẫn nằm trong file (~110 chỗ mỗi file: biến token, khối CSS `html[data-style=hextech]`, trang trí `.hxg/.hxd/.hx-ring`, mục trong danh sách phong cách, font). Người dùng muốn gỡ hẳn để file gọn và hết mã chết.
@@ -43,7 +43,7 @@ Phong cách Hextech ("Legacy" theo Showdown Calc) đang bị ẩn bằng `HEXTEC
 - `apk.yml`/`build_index.py` còn tham chiếu `fonts/` → sửa cùng lúc.
 
 ## 8. Hướng dẫn cho executor
-- LƯU Ý THỨ TỰ: chỉ bắt đầu khi tác vụ "deck kiểm bulk chung" (cũng sửa `index.html`) đã được merge vào `main` và nhánh đã đồng bộ lại, để khỏi xung đột.
+- THỨ TỰ: tác vụ "deck kiểm bulk chung" đã commit trên cùng nhánh (4b82e61) nên làm tiếp trên nhánh này, không có agent nào khác đang sửa `index.html`.
 - Được sửa: `index.html`, `desktop/index.html`, `fonts/**`, `sw.js`, `tools/build_index.py`, `.github/workflows/apk.yml` (tối thiểu), brief này.
 - Gặp mơ hồ hoặc cần đổi scope: DỪNG và báo lại.
 
