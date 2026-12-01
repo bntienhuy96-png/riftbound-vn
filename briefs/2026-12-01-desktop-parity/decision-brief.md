@@ -1,5 +1,5 @@
 # Decision Brief: Đưa bulk chung, tổng giá trị, Lưới/Danh sách, deck nâng cấp và EN/VIE sang bản desktop
-Ngày: 2026-12-01 · Trạng thái: DRAFT
+Ngày: 2026-12-01 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Bản desktop (`desktop/index.html`, ~90 KB, bố cục sidebar + thư viện lưới/sách chi tiết, Deck, In proxy A4, Bulk, Keyword) mới chỉ nhận dữ liệu và giao diện kính; các tính năng mới của bản điện thoại chưa có. Người dùng chọn đưa sang desktop 3 nhóm:
