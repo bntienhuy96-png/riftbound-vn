@@ -193,6 +193,7 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .btag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--radius-pill);font-size:12.5px;font-weight:600;white-space:nowrap}
 .btag.ok{background:var(--ok-bg);color:var(--ok-text)}
 .btag.miss{background:var(--warn-bg);color:var(--warn-text)}
+.bsrc{font-size:12px;color:var(--text-2);margin-left:6px;white-space:nowrap}
 .bnone{font-size:12.5px;color:var(--text-2)}
 .bn{color:var(--danger);font-weight:600}
 
@@ -1006,7 +1007,7 @@ vi: {
   "view.grid":"Lưới","view.list":"Danh sách","view.aria":"Chế độ hiển thị",
   "ban.text":"Bị cấm từ {0} · {1}","ban.2v2":"chỉ Constructed 2v2","ban.std":"Standard và 2v2 Constructed",
   "var.Gốc":"Gốc","var.Biến thể":"Biến thể",
-  "bn.have":"Có trong bulk {0}/{1}","bn.part":"Có {0}/{1} · thiếu {2}","bn.none":"Chưa có trong bulk","dt.inBulk":"Có trong bulk ×{0}",
+  "bn.have":"Có trong bulk {0}/{1}","bn.part":"Có {0}/{1} · thiếu {2}","bn.none":"Chưa có trong bulk","bn.src":"riêng {0} + chung {1}","dk.incShared":"gồm bulk chung (phòng)","dt.inBulk":"Có trong bulk ×{0}",
   "dt.back":"Quay lại","dt.prev":"Thẻ trước","dt.next":"Thẻ sau","dt.addDeck":"Vào deck","dt.addBulk":"Vào bulk",
   "dt.rune":"Rune không có nội dung chữ — dùng để tạo Power cho domain {0}.","dt.noText":"Chưa có chữ cho thẻ này.","dt.untrSet":"Set {0} chưa được dịch.",
   "dt.noEn":"Chưa có bản tiếng Anh cho thẻ này — đang hiện bản dịch tiếng Việt.",
@@ -1087,7 +1088,7 @@ en: {
   "view.grid":"Grid","view.list":"List","view.aria":"Display mode",
   "ban.text":"Banned since {0} · {1}","ban.2v2":"2v2 Constructed only","ban.std":"Standard and 2v2 Constructed",
   "var.Gốc":"Base","var.Biến thể":"Variant",
-  "bn.have":"In bulk {0}/{1}","bn.part":"Have {0}/{1} · missing {2}","bn.none":"Not in bulk","dt.inBulk":"In bulk ×{0}",
+  "bn.have":"In bulk {0}/{1}","bn.part":"Have {0}/{1} · missing {2}","bn.none":"Not in bulk","bn.src":"private {0} + shared {1}","dk.incShared":"includes shared bulk (room)","dt.inBulk":"In bulk ×{0}",
   "dt.back":"Back","dt.prev":"Previous card","dt.next":"Next card","dt.addDeck":"Add to deck","dt.addBulk":"Add to bulk",
   "dt.rune":"Runes have no text — they are used to generate Power for the {0} domain.","dt.noText":"No text for this card yet.","dt.untrSet":"Set {0} has not been translated.",
   "dt.noEn":"English text is not available for this card yet — showing the Vietnamese translation.",
@@ -1450,9 +1451,10 @@ async function shareText(name, text){
     else await navigator.share({ title: name, text });
   } catch (e) {}
 }
-const bulkNote = (have, need) => have >= need ? `<span class="btag ok">${t("bn.have", have, need)}</span>`
+/* have = tổng riêng + chung; pv/sh = phần riêng/chung (sh > 0 → ghi nguồn gộp) */
+const bulkNote = (have, need, pv, sh) => (have >= need ? `<span class="btag ok">${t("bn.have", have, need)}</span>`
   : have > 0 ? `<span class="btag miss">${t("bn.part", have, need, need - have)}</span>`
-  : `<span class="bnone">${t("bn.none")}</span>`;
+  : `<span class="bnone">${t("bn.none")}</span>`) + (sh > 0 ? `<span class="bsrc">${t("bn.src", pv, sh)}</span>` : "");
 
 /* =========================================================
    6. THƯ VIỆN — bộ lọc, lưới cuộn vô hạn
@@ -1848,10 +1850,14 @@ const deckStat = text => {
 };
 /* so bulk với deck, theo tên thẻ (cùng tên ở nhiều mục thì cộng số cần) */
 function deckBulk(sec){
-  const need = new Map(), bk = BULK.all();
+  const need = new Map(), pv = BULK.all(), inRoom = !!SH.code, shc = inRoom ? SH.cards : {}, bk = {}, sh = {};
   Object.values(sec).flat().forEach(r => { if (r.card) { const k = norm(r.card.name); need.set(k, (need.get(k) || 0) + r.qty); } });
-  let have = 0, tot = 0; need.forEach((n, k) => { tot += n; have += Math.min(n, bk[k] || 0); });
-  return { need, bk, have, tot };
+  let have = 0, tot = 0;
+  need.forEach((n, k) => {                                   // có = riêng + chung (chung chỉ khi đang trong phòng)
+    const s = Math.max(0, (shc[k] && shc[k].qty) || 0); sh[k] = s; bk[k] = (pv[k] || 0) + s;
+    tot += n; have += Math.min(n, bk[k]);
+  });
+  return { need, bk, pv, sh, inRoom, have, tot };
 }
 /* chia nhóm hiển thị theo loại thẻ (chỉ ảnh hưởng cách vẽ, văn bản deck đã lưu giữ nguyên):
    các mục Legend/Champion/Battlefields/Runes/Sideboard giữ nguyên; MainDeck tách theo card.type; MainDeck không tìm thấy thẻ → "Không rõ" */
@@ -1872,18 +1878,18 @@ function deckBody(sec, layout){                              // dùng cho màn x
         : `<div class="drow err"><span></span><div><div class="dn">${esc(r.name)}</div><div class="dsub">${t("dk.notFound")}</div></div><span class="dq">×${r.qty}</span></div>`;
       codes.push(r.card.code);
       const b = banOf(r.card); if (b) banned.push(fullName(r.card));
-      const k2 = norm(r.card.name), have = B.bk[k2] || 0, need = B.need.get(k2);
+      const k2 = norm(r.card.name), have = B.bk[k2] || 0, need = B.need.get(k2), pv = B.pv[k2] || 0, sh = B.sh[k2] || 0;
       if (layout === "grid") return `<div class="tile ${r.card.landscape ? "land" : ""}" data-i="${codes.length - 1}">${b ? `<span class="ban">${banLabel(b)}</span>` : ""}`
         + `<img class="im" loading="lazy" src="${img(r.card)}" alt="${esc(fullName(r.card))}">${r.qty > 1 ? `<span class="qty">×${r.qty}</span>` : ""}`
-        + `<div class="nm">${have >= need ? `<span class="btag ok">${have}/${need}</span>` : have > 0 ? `<span class="btag miss">${have}/${need}</span>` : `<span class="bnone">—</span>`}</div></div>`;
+        + `<div class="nm"${sh > 0 ? ` title="${esc(t("bn.src", pv, sh))}"` : ""}>${have >= need ? `<span class="btag ok">${have}/${need}</span>` : have > 0 ? `<span class="btag miss">${have}/${need}</span>` : `<span class="bnone">—</span>`}</div></div>`;
       return `<div class="drow" data-i="${codes.length - 1}"><img loading="lazy" src="${img(r.card)}" alt=""><div><div class="dn">${esc(fullName(r.card))}</div>`
-        + `<div class="dsub">${bulkNote(have, need)}${b ? `<span class="btag miss" style="background:var(--danger-bg);color:#fff">${banLabel(b)}</span>` : ""}</div></div><span class="dq">×${r.qty}</span></div>`;
+        + `<div class="dsub">${bulkNote(have, need, pv, sh)}${b ? `<span class="btag miss" style="background:var(--danger-bg);color:#fff">${banLabel(b)}</span>` : ""}</div></div><span class="dq">×${r.qty}</span></div>`;
     }).join("");
     return `<div class="dhead"><span>${label}</span><span>${tn("dk.cards", rows.reduce((a, r) => a + r.qty, 0))}</span></div>` + (layout === "grid" ? `<div class="grid" style="padding:0">${items}</div>` : `<div class="group vlist">${items}</div>`);
   }).join("");
   const total = Object.values(sec).flat().reduce((a, r) => a + r.qty, 0), miss = B.tot - B.have;
   const prog = `<div class="pc"><div class="pt"><b>${t("dk.have", B.have, B.tot)}</b>${miss ? `<span>${t("dk.miss", miss)}</span>` : B.tot ? `<span class="fullc">${t("dk.full")}</span>` : ""}</div>`
-    + `<div class="pbar"><i style="width:${B.tot ? Math.round(100 * B.have / B.tot) : 0}%"></i></div>`
+    + `<div class="pbar"><i style="width:${B.tot ? Math.round(100 * B.have / B.tot) : 0}%"></i></div>${B.inRoom && B.tot ? `<div class="note" style="margin-top:4px">${t("dk.incShared")}</div>` : ""}`
     + priceSum([...B.need].map(([k, n]) => [k, n, B.bk[k] || 0]), t("dk.value"), t("dk.buy"))
     + `<div class="note" style="margin-top:8px">${tn("dk.cards", total)}${banned.length ? ` · <span class="bn">${t("dk.banList", banned.length, banned.map(esc).join(", "))}</span>` : ""}</div></div>`;
   return { html: prog + html, codes };
@@ -2163,7 +2169,7 @@ $("bkMode").onclick = e => { const b = e.target.closest("[data-bm]"); if (b) set
 function shWatch(){
   shUnwatch(); const tok = ++SH.tok; SH.ready = false; SH.err = "";
   SH.off = shAd().watch(SH.code,
-    m => { if (tok !== SH.tok) return; SH.cards = m; SH.ready = true; SH.err = ""; drawShared(); paintDetailBulk(); },
+    m => { if (tok !== SH.tok) return; SH.cards = m; SH.ready = true; SH.err = ""; drawShared(); paintDetailBulk(); refreshViews(); },
     l => { if (tok !== SH.tok) return; SH.log = l; paintShLog(); },
     e => { if (tok !== SH.tok) return; SH.err = shErrText(e); drawShared(); });
   drawShared();
@@ -2183,14 +2189,14 @@ async function shEnter(create){
     if (create) await withTimeout(ad.createRoom(code), 12000);
     else if (!(await withTimeout(ad.roomExists(code), 12000))) { shMsg(t("sh.notFound"), true); return; }
     SH.code = code; store.set("rb_room", code); shMsg(""); $("shCodeIn").value = "";
-    SH.cards = {}; SH.log = []; shWatch(); paintDetailBulk();
+    SH.cards = {}; SH.log = []; shWatch(); paintDetailBulk(); refreshViews();
   } catch (e) { shMsg(shErrText(e), true); }
   finally { SH.busy = false; $("shCreate").disabled = $("shGo").disabled = false; }
 }
 function shLeave(){
   if (!confirm(t("sh.leaveQ"))) return;
   shUnwatch(); SH.code = ""; SH.cards = {}; SH.log = []; SH.err = ""; store.set("rb_room", "");   // chỉ xóa liên kết cục bộ, dữ liệu phòng giữ nguyên
-  drawBulk(); paintDetailBulk();
+  drawBulk(); paintDetailBulk(); refreshViews();
 }
 function shCopyCode(){
   const txt = SH.code, ok = () => toast(t("sh.copied"));

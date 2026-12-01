@@ -29,14 +29,14 @@ Màn xem deck hiện đối chiếu deck với **bulk riêng** (`deckBulk()` dù
 - Kiểm bằng adapter giả (`?rbfake`) vì cloud không gọi được Firestore thật.
 
 ## 6. Definition of Done
-- [ ] Deck mẫu cần ≥3 thẻ khác nhau, bulk riêng có một phần, bulk chung (adapter giả) có một phần: "Có x/y", thanh tiến độ và ghi chú từng thẻ đúng theo tổng riêng+chung (đối chiếu tay); ghi chú ghi rõ phần riêng/chung.
-- [ ] "Cần mua thêm"/giá tính theo số còn thiếu sau khi gộp (đối chiếu tay với `prices.json`).
-- [ ] Danh sách deck đã lưu: "Có x/y trong bulk" theo tổng gộp.
-- [ ] Ở trình duyệt khác (cùng phòng giả) thêm/bớt thẻ chung → màn xem deck cập nhật không cần tải lại; vào/rời phòng → số liệu đổi đúng.
-- [ ] Không trong phòng: số liệu giống hệt trước khi sửa (so sánh với bản chính cho cùng deck/bulk).
-- [ ] Thẻ có ở cả hai bulk vượt số cần: không đếm quá `need` (min).
-- [ ] i18n vi + en (EN không lộ tiếng Việt ở phần mới); không lỗi console; chụp ảnh màn xem deck dọc/ngang, sáng/tối.
-- [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] Deck mẫu cần ≥3 thẻ khác nhau, bulk riêng có một phần, bulk chung (adapter giả) có một phần: "Có x/y", thanh tiến độ và ghi chú từng thẻ đúng theo tổng riêng+chung (đối chiếu tay); ghi chú ghi rõ phần riêng/chung.
+- [x] "Cần mua thêm"/giá tính theo số còn thiếu sau khi gộp (đối chiếu tay với `prices.json`).
+- [x] Danh sách deck đã lưu: "Có x/y trong bulk" theo tổng gộp.
+- [x] Ở trình duyệt khác (cùng phòng giả) thêm/bớt thẻ chung → màn xem deck cập nhật không cần tải lại; vào/rời phòng → số liệu đổi đúng.
+- [x] Không trong phòng: số liệu giống hệt trước khi sửa (so sánh với bản chính cho cùng deck/bulk).
+- [x] Thẻ có ở cả hai bulk vượt số cần: không đếm quá `need` (min).
+- [x] i18n vi + en (EN không lộ tiếng Việt ở phần mới); không lỗi console; chụp ảnh màn xem deck dọc/ngang, sáng/tối.
+- [x] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Dữ liệu chung đến trễ (SDK tải sau ~0,8 s khi mở app): màn deck phải tự cập nhật khi snapshot về.
