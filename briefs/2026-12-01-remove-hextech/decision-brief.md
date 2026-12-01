@@ -1,5 +1,5 @@
 # Decision Brief: Gỡ hẳn code giao diện Hextech (đang ẩn)
-Ngày: 2026-12-01 · Trạng thái: CONFIRMED
+Ngày: 2026-12-01 · Trạng thái: DONE (đã thực thi, xem DoD)
 
 ## 1. Bối cảnh & mục tiêu
 Phong cách Hextech ("Legacy" theo Showdown Calc) đang bị ẩn bằng `HEXTECH_ON=false` ở cả `index.html` (mobile) và `desktop/index.html`; mã vẫn nằm trong file (~110 chỗ mỗi file: biến token, khối CSS `html[data-style=hextech]`, trang trí `.hxg/.hxd/.hx-ring`, mục trong danh sách phong cách, font). Người dùng muốn gỡ hẳn để file gọn và hết mã chết.
@@ -30,13 +30,13 @@ Phong cách Hextech ("Legacy" theo Showdown Calc) đang bị ẩn bằng `HEXTEC
 - Chỉ xóa/rút gọn, không đổi hành vi. Không chạm vào các tính năng đang được người khác/agent chỉnh (xem mục 8: làm sau khi các thay đổi đang chạy đã merge để khỏi xung đột).
 
 ## 6. Definition of Done
-- [ ] `grep -ci hextech` trên `index.html` và `desktop/index.html` = 0 (và không còn `.hxg/.hxd/.hx-ring/--gold`), trừ nhắc tới chuỗi `rb_style` cũ trong comment tương thích nếu cần (nêu rõ).
-- [ ] Chọn `rb_style=hextech` trong localStorage → app mở bằng Kính, không lỗi console (mobile + desktop).
-- [ ] Ảnh chụp trước/sau cho Kính (sáng/tối) và Linear (sáng/tối): mobile 390×844 và desktop 1440×900 các màn Thư viện, Chi tiết thẻ, Bulk, Deck, Cài đặt — giống hệt (so pixel; chênh lệch nếu có phải giải thích).
-- [ ] Danh sách phong cách trong Cài đặt vẫn chỉ có Kính và Linear; đổi phong cách hoạt động.
-- [ ] Phông: báo cáo phông nào xóa/giữ và lý do; nếu xóa thì `fonts/` và các tham chiếu (build, workflow, sw) khớp, workflow `apk.yml` không còn tham chiếu file không tồn tại (kiểm bằng đọc script/chạy `tools/build_index.py` cục bộ).
-- [ ] Kích thước `index.html`, `desktop/index.html` và tổng `fonts/` trước/sau được báo cáo.
-- [ ] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html`, phông, các file build/workflow cần sửa, brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] `grep -ci hextech` trên `index.html` và `desktop/index.html` = 0 (và không còn `.hxg/.hxd/.hx-ring/--gold`), trừ nhắc tới chuỗi `rb_style` cũ trong comment tương thích nếu cần (nêu rõ).
+- [x] Chọn `rb_style=hextech` trong localStorage → app mở bằng Kính, không lỗi console (mobile + desktop).
+- [x] Ảnh chụp trước/sau cho Kính (sáng/tối) và Linear (sáng/tối): mobile 390×844 và desktop 1440×900 các màn Thư viện, Chi tiết thẻ, Bulk, Deck, Cài đặt — giống hệt (so pixel; chênh lệch nếu có phải giải thích).
+- [x] Danh sách phong cách trong Cài đặt vẫn chỉ có Kính và Linear; đổi phong cách hoạt động.
+- [x] Phông: báo cáo phông nào xóa/giữ và lý do; nếu xóa thì `fonts/` và các tham chiếu (build, workflow, sw) khớp, workflow `apk.yml` không còn tham chiếu file không tồn tại (kiểm bằng đọc script/chạy `tools/build_index.py` cục bộ).
+- [x] Kích thước `index.html`, `desktop/index.html` và tổng `fonts/` trước/sau được báo cáo.
+- [x] `git diff --stat` chỉ gồm `index.html`, `desktop/index.html`, phông, các file build/workflow cần sửa, brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Biến/hằng dùng chung giữa Hextech và Glass bị xóa nhầm → so ảnh pixel + tìm mọi tham chiếu trước khi xóa.
@@ -49,3 +49,8 @@ Phong cách Hextech ("Legacy" theo Showdown Calc) đang bị ẩn bằng `HEXTEC
 
 ## 9. Câu hỏi còn mở
 (Trống)
+
+## 10. Kết quả thực thi
+- `index.html` 268623 → 249368 B; `desktop/index.html` 109236 → 89568 B; `fonts/` 151009 B → xóa hẳn (Josefin Sans + Lexend chỉ Hextech dùng; Kính/Linear dùng phông hệ thống `--font`).
+- `grep -ci hextech`: 103/111 → 0/0. Ảnh trước/sau (Kính, Linear × sáng/tối; mobile + desktop): chỉ lệch nhiễu 1–270 px rải rác, cùng mức giữa hai lần chụp bản cũ.
+- `version.json` do CI (`version-on-push.yml`) tự sinh lại, không sửa tay.

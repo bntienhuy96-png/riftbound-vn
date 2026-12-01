@@ -13,7 +13,6 @@ on:
       - '!data/index.json'
       - 'img/**'
       - 'icons/**'
-      - 'fonts/**'
       - 'vendor/**'
       - 'android/**'
       - .github/workflows/apk.yml
@@ -50,7 +49,7 @@ jobs:
           A=android/app/src/main/assets
           rm -rf "$A"; mkdir -p "$A"
           cp index.html manifest.webmanifest sw.js version.json "$A/"
-          cp -r data img icons fonts vendor "$A/"
+          cp -r data img icons vendor "$A/"
           test -s "$A/version.json" && test -s "$A/data/prices.json" && test -s "$A/data/index.json"
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp icons/icon-maskable.png android/app/src/main/res/drawable-nodpi/ic_fg.png

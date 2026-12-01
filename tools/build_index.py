@@ -21,7 +21,7 @@ import rb_common as C  # noqa: E402
 
 TOP_FILES = ["index.html", "manifest.webmanifest", "sw.js"]
 DATA_GLOBS = ["data/*.js", "data/*.json"]
-TREE_DIRS = ["fonts", "icons", "img", "vendor"]  # tất cả file (đệ quy); vendor = thư viện OCR (Tesseract.js) của lớp Quét thẻ
+TREE_DIRS = ["icons", "img", "vendor"]  # tất cả file (đệ quy); vendor = thư viện OCR (Tesseract.js) của lớp Quét thẻ
 
 
 def disk_files():
