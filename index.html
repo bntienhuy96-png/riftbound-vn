@@ -2412,7 +2412,8 @@ const SC_REARM = 2000;                                           // thẻ vừa 
 const SC_PASS = {
   name: { x: 0, y: 0.48, w: 1, h: 0.32, dw: 660, psm: "6" },      // thanh tên (khoảng 55-75% chiều cao thẻ), cắt hẹp để ít dính phần chú thích bên dưới
   foot: { x: 0, y: 0.90, w: 0.58, h: 0.10, dw: 1000, psm: "6" },  // chân thẻ, bên trái: "RAD • 002/167 • EN"
-  name2:{ x: 0, y: 0.42, w: 1, h: 0.44, dw: 900, psm: "6" }       // đọc tên lần 2: vùng rộng hơn (thẻ hơi lệch khung) + cỡ ảnh khác để OCR không lặp đúng lỗi cũ
+  name2:{ x: 0, y: 0.42, w: 1, h: 0.44, dw: 900, psm: "6" },       // đọc tên lần 2: vùng rộng hơn (thẻ hơi lệch khung) + cỡ ảnh khác để OCR không lặp đúng lỗi cũ
+  full: { x: 0, y: 0, w: 1, h: 1, dw: 1600, psm: "11" }            // dự phòng CUỐI: TOÀN khung hình camera (thẻ to/nhỏ hơn khung ngắm: cầm gần, camera góc rộng/tele)
 };
 const SC_NAME_FIRM = 0.90;                                        // tên khớp từ mức này (và cách xa ứng viên thứ hai) → nhận ngay trong 1 vòng
 const SC = {
@@ -2781,6 +2782,17 @@ async function scCycle(tok){
     t1 = performance.now(); tx.name += "\n" + await scOcr(reg2, SC_PASS.name2); tm("tên 2", t1);
     if (tok !== SC.tok) return;
     d = SL.decide(SC.ix, tx);
+  }
+  /* thẻ không khớp khung ngắm (lớn/nhỏ hơn khung): dải tên/mã trong khung không chứa tên/mã → đọc TOÀN khung hình. Lượt này chậm nhất nên chỉ chạy khi các lượt trước
+     đã có dấu hiệu là thẻ (tên giống ≥0.6 hoặc đọc được một phần mã) — cảnh rác (bàn, bàn phím…) không chạy */
+  if (!firm(d) && tok === SC.tok) {
+    let m = 0; SL.nameScores(SC.ix, tx.name, 0.55).forEach(v => { if (v > m) m = v; });
+    const ck = SL.codeKeys(SC.ix, tx.name + "\n" + tx.code), v = $("scVid"), full = { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+    if ((m >= 0.6 || ck.exact.size > 0 || ck.weak.size > 0) && full.w > 40 && full.h > 40) {
+      t1 = performance.now(); const ft = await scOcr(full, SC_PASS.full); tm("toàn khung", t1);
+      if (tok !== SC.tok) return;
+      tx.name += "\n" + ft; tx.code += "\n" + ft; d = SL.decide(SC.ix, tx);
+    }
   }
   SC.cycMs = Math.round(performance.now() - t0c); SC.passMs = pm; SC.dbg = { t: Date.now(), reg, tx, d }; if (SC.dbgOn) scDbgPaint();
   if (tok === SC.tok && SC.open) scHandle(d, Date.now());
