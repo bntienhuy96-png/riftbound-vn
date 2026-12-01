@@ -1,5 +1,5 @@
 # Decision Brief: Deck kiểm "có trong bulk" tính cả bulk chung (phòng)
-Ngày: 2026-12-01 · Trạng thái: DRAFT
+Ngày: 2026-12-01 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Màn xem deck hiện đối chiếu deck với **bulk riêng** (`deckBulk()` dùng `BULK.all()`): tiến độ "Có x/y", ghi chú từng thẻ, và "cần mua thêm" (giá). Chưa tính **bulk chung** (`SH.cards`, phòng Firestore). Người dùng muốn deck kiểm luôn bulk chung — chọn phương án **gộp riêng + chung**.
