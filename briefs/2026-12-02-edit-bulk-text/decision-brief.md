@@ -1,5 +1,5 @@
 # Decision Brief: Sửa bulk bằng văn bản (Riêng và Chung)
-Ngày: 2026-12-02 · Trạng thái: DRAFT
+Ngày: 2026-12-02 · Trạng thái: CONFIRMED
 
 ## 1. Bối cảnh & mục tiêu
 Bulk hiện chỉ sửa từng thẻ bằng −/+ và ✕, hoặc nhập/xuất tệp .txt (nhập có "Thêm vào"/"Thay thế"). Người dùng muốn **sửa cả bulk ngay trong app bằng văn bản** (như khung sửa deck): xem toàn bộ bulk dưới dạng các dòng `N Tên thẻ`, sửa/dán nhiều thẻ một lúc rồi lưu. Áp dụng cho cả bulk **Riêng** và bulk **Chung**. Chỉ làm ở bản web điện thoại (`index.html`); APK nhận qua cập nhật web; không đụng desktop/Java.
