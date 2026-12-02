@@ -360,6 +360,21 @@ textarea{padding:12px;line-height:1.5;resize:vertical;min-height:170px;font-fami
 .group{background:var(--surface);border-radius:var(--radius);overflow:hidden}
 .group>*+*{border-top:var(--hair) solid var(--line)}
 .row2{display:flex;gap:8px}.row2 button{flex:1}
+/* lớp sửa bulk bằng văn bản (toàn màn hình, trên chi tiết, dưới sheet/toast) */
+.bke{position:fixed;left:0;top:0;right:0;height:100%;z-index:12;background:var(--bg);display:flex;flex-direction:column;overscroll-behavior:contain}
+.bke-top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safeT)) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px));border-bottom:var(--hair) solid var(--line);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.bke-top h2{flex:1;min-width:0;margin:0;font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bke-top button{min-width:72px}
+.bke-body{flex:1;min-height:0;overflow-y:auto;padding:12px calc(16px + env(safe-area-inset-right,0px)) calc(24px + var(--safeB)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.bke-ed{display:flex;flex-direction:column;gap:8px}
+.bke-ed textarea{height:min(46vh,420px);min-height:160px;resize:none;white-space:pre;overflow:auto}
+.bke-pv{display:flex;flex-direction:column;gap:8px}
+.bke-pv b{font-weight:600}.bke-unk{color:var(--danger);word-break:break-word}
+@media (orientation:landscape) and (min-width:600px){
+  .bke-body{flex-direction:row;align-items:stretch;overflow:hidden}
+  .bke-ed{flex:1 1 55%;min-width:0;min-height:0}.bke-ed textarea{flex:1;height:auto;min-height:0}
+  .bke-pv{flex:1 1 45%;min-width:0;overflow-y:auto}
+}
 .note{font-size:13px;color:var(--text-2);line-height:1.6}
 .cap{font-size:13px;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;margin:4px 0 -6px 16px;font-weight:600}
 .saved{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
@@ -681,6 +696,7 @@ html[data-style=glass][data-theme=dark] .detail.cl .dbar button.pri{background:#
       <div id="bkPriv">
       <div class="note" id="bkSum"></div>
       <div class="pc bkval" id="bkVal" hidden></div>
+      <button id="bkEdit" data-i18n="be.btn">Sửa văn bản</button>
       <div class="row2"><button id="bkExp" data-i18n="dk.exp">Xuất .txt</button><button id="bkShare" data-i18n="dk.shr" hidden>Chia sẻ</button><button id="bkImp" data-i18n="bk.imp">Nhập .txt</button></div>
       <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
       <div class="msg" id="bkMsg" hidden></div>
@@ -702,6 +718,7 @@ html[data-style=glass][data-theme=dark] .detail.cl .dbar button.pri{background:#
           <div class="stat" id="shStat"></div>
           <div class="note" id="shSum"></div>
           <div class="pc bkval" id="shVal" hidden></div>
+          <button id="shEdit" data-i18n="be.btn">Sửa văn bản</button>
           <div class="row2"><button id="shExp" data-i18n="dk.exp">Xuất .txt</button><button id="shShare" data-i18n="dk.shr" hidden>Chia sẻ</button></div>
           <button id="shCopyIn" data-i18n="sh.copyIn">Chép bulk riêng sang chung</button>
           <div class="group vlist" id="shList"></div>
@@ -763,6 +780,14 @@ html[data-style=glass][data-theme=dark] .detail.cl .dbar button.pri{background:#
     <div class="sc-grow"></div>
     <div class="sc-panel" id="scPanel" hidden></div>
     <div class="sc-recent" id="scRecent" aria-live="off"></div>
+  </div>
+</div>
+<!-- lớp sửa bulk bằng văn bản (Riêng + Chung): Hủy/Lưu nằm ở thanh trên nên bàn phím không che được -->
+<div class="bke" id="bke" hidden role="dialog" aria-modal="true" aria-labelledby="bkeTitle">
+  <header class="bke-top"><button type="button" id="bkeCancel" data-i18n="be.cancel">Hủy</button><h2 id="bkeTitle"></h2><button type="button" class="pri" id="bkeSave" data-i18n="be.save">Lưu</button></header>
+  <div class="bke-body">
+    <div class="bke-ed"><div class="note" id="bkeHint" data-i18n="be.hint"></div><textarea id="bkeText" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Bulk" data-i18n-al="be.area"></textarea></div>
+    <div class="bke-pv"><div class="msg" id="bkePrev" role="status" aria-live="polite"></div><div class="msg warn" id="bkeMsg" hidden></div></div>
   </div>
 </div>
 <div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet"></div></div>
@@ -869,10 +894,20 @@ vi: {
   "sh.tapCopy":"Chạm để sao chép mã","sh.copied":"Đã sao chép mã phòng","sh.as":"Biệt danh: {0}",
   "sh.leave":"Rời phòng","sh.leaveQ":"Rời phòng này? Dữ liệu phòng vẫn được giữ, bạn có thể vào lại bằng mã.","sh.live":"Thời gian thực · {0}",
   "sh.empty":"Bulk chung đang trống. Thêm thẻ bằng nút \"Vào bulk\" trong chi tiết thẻ (khi đang chọn Chung), hoặc chép bulk riêng sang.",
-  "sh.log":"Hoạt động gần đây","sh.logEmpty":"Chưa có hoạt động.","sh.logCopy":"đã chép {0} thẻ",
+  "sh.log":"Hoạt động gần đây","sh.logEmpty":"Chưa có hoạt động.","sh.logCopy":"đã chép {0} thẻ","sh.logText":"đã sửa bulk bằng văn bản ({0} thẻ)",
   "sh.now":"vừa xong","sh.min":"{0} phút trước","sh.hr":"{0} giờ trước","sh.day":"{0} ngày trước",
   "sh.copyIn":"Chép bulk riêng sang chung","sh.copyQ":"Cộng {0} thẻ khác nhau ({1} bản) từ bulk riêng vào bulk chung?","sh.copyEmpty":"Bulk riêng đang trống, chưa có gì để chép.","sh.copyDone":"Đã chép {0} thẻ sang bulk chung.",
   "sh.dl":"Đã tải file riftbound-bulk-shared.txt.","sh.inBulk":"Có trong bulk chung ×{0}","sh.notIn":"Chưa có trong bulk chung","t.addedShared":"Đã thêm vào bulk chung — hiện có ×{0}",
+  "be.btn":"Sửa văn bản","be.title":"Sửa bulk bằng văn bản","be.titleShr":"Sửa bulk chung","be.cancel":"Hủy","be.save":"Lưu","be.area":"Nội dung bulk",
+  "be.hint":"Mỗi dòng: số lượng rồi tên thẻ (vd. 3 Brawl). Thẻ bỏ khỏi danh sách hoặc số 0 sẽ bị xóa.",
+  "be.nochange":"Chưa có thay đổi.","be.sum":"Thêm {0} · Đổi {1} · Xóa {2}","be.total":"Bản mới: {0} thẻ khác nhau · {1} bản",
+  "be.unkHead":"{0} dòng không nhận ra (sẽ không được lưu):","be.unkLine":"Dòng {0}: {1}","be.cut":"{0} thẻ vượt trần {1}, đã cắt về {1}.",
+  "be.invalid":"Không có dòng hợp lệ nào. Muốn xóa toàn bộ bulk, hãy xóa hết chữ.","be.emptyHint":"Văn bản trống: Lưu sẽ xóa toàn bộ bulk.",
+  "be.confDel":"Lưu sẽ xóa {0} thẻ: {1}.","be.confMore":"và {0} thẻ khác","be.confAll":"Văn bản trống: Lưu sẽ XÓA TOÀN BỘ {0} thẻ trong bulk.",
+  "be.confShr":"Thay đổi áp dụng cho bulk chung của cả phòng và KHÔNG có Hoàn tác.","be.confGo":"Tiếp tục?",
+  "be.saved":"Đã lưu bulk (+{0} ~{1} −{2})","be.undo":"Hoàn tác","be.undone":"Đã hoàn tác bulk.","be.discard":"Bỏ các thay đổi chưa lưu?",
+  "be.savedShr":"Đã lưu bulk chung (+{0} ~{1} −{2})","be.noRoom":"Vào phòng bulk chung trước khi sửa.","be.noop":"Không có gì cần ghi (bulk chung đã khớp).",
+  "be.retry":"Chưa lưu được, bạn có thể thử lại.","be.timeout":"Chưa nhận được xác nhận từ máy chủ; thay đổi có thể vẫn được ghi. Hãy kiểm tra bulk chung trước khi thử lại.","be.saving":"Đang lưu…",
   "bk.add":"Cộng dồn vào bulk hiện có","bk.rep":"Thay thế toàn bộ bulk","bk.cancel":"Hủy","bk.doneAdd":"Đã cộng dồn {0} thẻ.","bk.doneRep":"Đã thay thế bằng {0} thẻ.",
   "kw.title":"Keyword","kw.none":"Không có keyword phù hợp.",
   "s.title":"Cài đặt","s.lang":"Ngôn ngữ · Language","s.langNote":"Đổi cả giao diện và nội dung thẻ. App sẽ tải lại.",
@@ -951,10 +986,20 @@ en: {
   "sh.tapCopy":"Tap to copy the code","sh.copied":"Room code copied","sh.as":"Nickname: {0}",
   "sh.leave":"Leave room","sh.leaveQ":"Leave this room? Its data is kept; you can rejoin with the code.","sh.live":"Live · {0}",
   "sh.empty":"The shared bulk is empty. Add cards with the \"Add to bulk\" button in the card detail (while Shared is selected), or copy your private bulk over.",
-  "sh.log":"Recent activity","sh.logEmpty":"No activity yet.","sh.logCopy":"copied {0} cards",
+  "sh.log":"Recent activity","sh.logEmpty":"No activity yet.","sh.logCopy":"copied {0} cards","sh.logText":"edited bulk as text ({0} cards)",
   "sh.now":"just now","sh.min":"{0} min ago","sh.hr":"{0} h ago","sh.day":"{0} d ago",
   "sh.copyIn":"Copy private bulk to shared","sh.copyQ":"Add {0} different cards ({1} copies) from your private bulk to the shared bulk?","sh.copyEmpty":"Your private bulk is empty, nothing to copy.","sh.copyDone":"Copied {0} cards to the shared bulk.",
   "sh.dl":"Downloaded riftbound-bulk-shared.txt.","sh.inBulk":"In shared bulk ×{0}","sh.notIn":"Not in shared bulk","t.addedShared":"Added to shared bulk — now ×{0}",
+  "be.btn":"Edit as text","be.title":"Edit bulk as text","be.titleShr":"Edit shared bulk","be.cancel":"Cancel","be.save":"Save","be.area":"Bulk contents",
+  "be.hint":"One card per line: quantity then name (e.g. 3 Brawl). Cards left out of the list, or with quantity 0, are removed.",
+  "be.nochange":"No changes yet.","be.sum":"Add {0} · Change {1} · Remove {2}","be.total":"New bulk: {0} different cards · {1} copies",
+  "be.unkHead":"Not recognized, will not be saved ({0}):","be.unkLine":"Line {0}: {1}","be.cut":"Over the {1} limit, capped at {1} (cards: {0}).",
+  "be.invalid":"No valid lines. To delete the whole bulk, clear all the text.","be.emptyHint":"The text is empty: Save will delete the whole bulk.",
+  "be.confDel":"Saving will remove {0} card(s): {1}.","be.confMore":"and {0} more","be.confAll":"The text is empty: Save will DELETE ALL {0} card(s) in the bulk.",
+  "be.confShr":"This changes the room's shared bulk for everyone and CANNOT be undone.","be.confGo":"Continue?",
+  "be.saved":"Bulk saved (+{0} ~{1} −{2})","be.undo":"Undo","be.undone":"Bulk restored.","be.discard":"Discard unsaved changes?",
+  "be.savedShr":"Shared bulk saved (+{0} ~{1} −{2})","be.noRoom":"Join a shared bulk room before editing.","be.noop":"Nothing to write (the shared bulk already matches).",
+  "be.retry":"Not saved, you can try again.","be.timeout":"No confirmation from the server yet; the change may still be written. Check the shared bulk before retrying.","be.saving":"Saving…",
   "bk.add":"Add to current bulk","bk.rep":"Replace entire bulk","bk.cancel":"Cancel","bk.doneAdd":"Added {0} cards.","bk.doneRep":"Replaced with {0} cards.",
   "kw.title":"Keywords","kw.none":"No matching keywords.",
   "s.title":"Settings","s.lang":"Language","s.langNote":"Changes the interface and the card text. The app will reload.",
@@ -1173,6 +1218,7 @@ window.addEventListener("popstate", () => {
   if (top === "sheet") $("sheetbg").hidden = true;
   if (top === "zoom") $("zoom").hidden = true;
   if (top === "scan") scanHide();
+  if (top === "bkedit") bkeClosed();
   if (top === "detail") { $("detail").hidden = true; document.body.style.overflow = ""; syncSplit(); }
   if (top === "deck") deckShow("list");
 });
@@ -1862,6 +1908,119 @@ $("bkFile").onchange = async e => {
     });
 };
 /* =========================================================
+   9a. SỬA BULK BẰNG VĂN BẢN (Riêng + Chung) — lớp toàn màn hình (LAYERS "bkedit", Back/Hủy hỏi khi đã sửa).
+   Khung chữ = văn bản xuất .txt; cú pháp = parseBulk (từng dòng, để báo số dòng không nhận ra).
+   Ngữ nghĩa THAY THẾ: thẻ có trong văn bản lấy số mới, thẻ có trước mà không còn → xóa; dòng không nhận ra không lưu và không làm mất thẻ cũ.
+   Riêng: một lần BULK.put + Hoàn tác. Chung: delta (văn bản − bản lúc MỞ khung) ghi bằng increment() nên thay đổi của người khác vẫn còn.
+   ========================================================= */
+const BKE = { shared: false, base: {}, init: "", cap: 999, busy: false, force: false, undo: null, T: 0 };
+function bkeBaseMap(shared){                                   // chỉ thẻ nhận ra được (REP) và qty > 0, giống văn bản xuất
+  const m = {}, src = shared ? Object.fromEntries(Object.keys(SH.cards).map(k => [k, SH.cards[k].qty])) : BULK.all();
+  Object.keys(src).forEach(k => { if (src[k] > 0 && REP.has(k)) m[k] = src[k]; });
+  return m;
+}
+function bkeTextOf(shared, base){
+  if (!shared) return bulkText();
+  const lines = Object.keys(base).sort((a, b) => shName(a).localeCompare(shName(b))).map(k => `${base[k]} ${shName(k)}`);
+  return "Bulk:\n" + lines.join("\n") + (lines.length ? "\n" : "");
+}
+function bkePlan(text, base, cap){                             // → kế hoạch thay đổi so với base (thuần hàm)
+  const items = {}, unknown = []; let valid = 0, nonEmpty = 0, cut = 0;
+  text.split(/\r?\n/).forEach((line, i) => {
+    const l = line.trim(); if (!l || /^bulk\s*:?$/i.test(l)) return;
+    nonEmpty++;
+    const p = parseBulk(l);
+    if (p.unknown.length) { unknown.push({ n: i + 1, text: l }); return; }
+    valid++; Object.keys(p.items).forEach(k => { items[k] = (items[k] || 0) + p.items[k]; });   // dòng lặp cộng dồn
+  });
+  const target = {}; let copies = 0;
+  Object.keys(items).forEach(k => { let q = items[k]; if (q > cap) { q = cap; cut++; } if (q > 0) { target[k] = q; copies += q; } });
+  const add = [], chg = [], del = [];
+  Object.keys(target).forEach(k => { if (!base[k]) add.push(k); else if (base[k] !== target[k]) chg.push(k); });
+  Object.keys(base).forEach(k => { if (!target[k]) del.push(k); });
+  const empty = nonEmpty === 0, changed = !!(add.length || chg.length || del.length);
+  return { target, add, chg, del, unknown, valid, empty, cut, cards: Object.keys(target).length, copies, changed, canSave: changed && (valid > 0 || empty) };
+}
+let bkeP = null;
+function bkePaint(){
+  const p = bkeP = bkePlan($("bkeText").value, BKE.base, BKE.cap);
+  let h = "";
+  if (!p.empty && !p.valid) h += `<div class="bke-unk">${t("be.invalid")}</div>`;
+  else {
+    h += `<div><b>${p.changed ? t("be.sum", p.add.length, p.chg.length, p.del.length) : t("be.nochange")}</b></div><div class="note">${t("be.total", p.cards, p.copies)}</div>`;
+    if (p.empty && p.changed) h += `<div class="bke-unk">${t("be.emptyHint")}</div>`;
+  }
+  if (p.cut) h += `<div class="note">${t("be.cut", p.cut, BKE.cap)}</div>`;
+  if (p.unknown.length) h += `<div class="bke-unk"><b>${t("be.unkHead", p.unknown.length)}</b>${p.unknown.slice(0, 30).map(u => `<br>${esc(t("be.unkLine", u.n, u.text))}`).join("")}${p.unknown.length > 30 ? "<br>…" : ""}</div>`;
+  $("bkePrev").innerHTML = h;
+  $("bkeSave").disabled = BKE.busy || !p.canSave;
+}
+function bkeFit(){ const v = window.visualViewport, el = $("bke"); if (!v || el.hidden) return; el.style.height = v.height + "px"; el.style.top = v.offsetTop + "px"; }
+if (window.visualViewport) { visualViewport.addEventListener("resize", bkeFit); visualViewport.addEventListener("scroll", bkeFit); }
+function bkeOpen(shared){
+  if (shared && !SH.code) { toast(t("be.noRoom")); return; }
+  BKE.shared = shared; BKE.cap = shared ? 9999 : 999; BKE.base = bkeBaseMap(shared); BKE.init = bkeTextOf(shared, BKE.base); BKE.busy = false; BKE.force = false;
+  $("bkeTitle").textContent = t(shared ? "be.titleShr" : "be.title");
+  $("bkeText").value = BKE.init; $("bkeMsg").hidden = true; $("bke").hidden = false; document.body.style.overflow = "hidden";
+  $("bkeText").scrollTop = 0; bkeFit(); bkePaint(); openLayer("bkedit");
+}
+function bkeClosed(){                                          // gọi từ popstate: đã sửa thì hỏi, từ chối → đẩy lại lớp
+  if (!BKE.force && $("bkeText").value !== BKE.init && !confirm(t("be.discard"))) { openLayer("bkedit"); return; }
+  BKE.force = false; $("bke").hidden = true; $("bke").style.height = $("bke").style.top = ""; document.body.style.overflow = ($("detail").hidden ? "" : "hidden");
+}
+const bkeClose = () => { BKE.force = true; history.back(); };
+$("bkeCancel").onclick = () => history.back();
+$("bkeText").addEventListener("input", () => { clearTimeout(BKE.T); BKE.T = setTimeout(bkePaint, 200); });
+function bkeConfirm(p){                                        // xác nhận khi có xóa (Chung luôn xác nhận vì không Hoàn tác)
+  const parts = [];
+  if (p.empty && p.del.length) parts.push(t("be.confAll", p.del.length));
+  else if (p.del.length) {
+    const nameOf = BKE.shared ? shName : bulkName, five = p.del.slice(0, 5).map(nameOf).join(", ");
+    parts.push(t("be.confDel", p.del.length, five + (p.del.length > 5 ? ` ${t("be.confMore", p.del.length - 5)}` : "")));
+  }
+  if (BKE.shared) parts.push(t("be.confShr"));
+  return !parts.length || confirm(parts.concat(t("be.confGo")).join("\n\n"));
+}
+function bkeErr(html){ $("bkeMsg").innerHTML = html; $("bkeMsg").hidden = false; }
+$("bkeSave").onclick = async () => {
+  if (BKE.busy) return;
+  const p = bkePlan($("bkeText").value, BKE.base, BKE.cap); bkeP = p; if (!p.canSave) { bkePaint(); return; }
+  if (!bkeConfirm(p)) return;
+  $("bkeMsg").hidden = true;
+  if (!BKE.shared) {
+    const prev = store.get("rb_bulk", "{}"), o = {};
+    Object.entries(BULK.all()).forEach(([k, v]) => { if (!REP.has(k)) o[k] = v; });          // thẻ không nhận ra: không đụng tới
+    Object.assign(o, p.target); BULK.put(o);
+    BKE.undo = { prev, after: store.get("rb_bulk", "{}") };
+    bkeClose(); refreshViews();
+    bulkMsg(`${t("be.saved", p.add.length, p.chg.length, p.del.length)} · <button type="button" class="ghost" data-undo>${t("be.undo")}</button>`);
+    return;
+  }
+  const deltas = [];                                           // delta = (văn bản − bản lúc mở), chặn theo qty hiện tại để không âm / vượt 9999
+  new Set([...Object.keys(BKE.base), ...Object.keys(p.target)]).forEach(k => {
+    let d = (p.target[k] || 0) - (BKE.base[k] || 0); if (!d) return;
+    const cur = (SH.cards[k] && SH.cards[k].qty) || 0;
+    if (cur + d < 0) d = -cur; if (cur + d > 9999) d = 9999 - cur;
+    if (d) deltas.push({ key: k, name: shName(k), delta: d });
+  });
+  if (!deltas.length) { bkeClose(); toast(t("be.noop")); return; }
+  if (!navigator.onLine) { bkeErr(`${shErrText({ code: "unavailable" })}<br>${t("be.retry")}`); return; }
+  BKE.busy = true; $("bkeSave").disabled = true; $("bkeSave").textContent = t("be.saving");
+  try {
+    await withTimeout(shAd().editText(SH.code, deltas, SH.nick, deltas.length), 15000);
+    BKE.busy = false; bkeClose(); toast(t("be.savedShr", p.add.length, p.chg.length, p.del.length));
+  } catch (e) {
+    bkeErr(e && e.code === "unavailable" && navigator.onLine ? t("be.timeout") : `${shErrText(e)}<br>${t("be.retry")}`);
+  } finally { BKE.busy = false; $("bkeSave").textContent = t("be.save"); bkePaint(); }
+};
+$("bkEdit").onclick = () => bkeOpen(false);
+$("bkMsg").onclick = e => {                                    // Hoàn tác: chỉ khi bulk vẫn đúng như ngay sau khi lưu
+  if (!e.target.closest("[data-undo]")) return;
+  const u = BKE.undo; BKE.undo = null;
+  if (!u || store.get("rb_bulk", "{}") !== u.after) { bulkMsg(""); return; }
+  store.set("rb_bulk", u.prev); refreshViews(); bulkMsg(t("be.undone"));
+};
+/* =========================================================
    9b. BULK CHUNG — phòng theo mã (Firestore). Lớp dữ liệu là "adapter": fsAdapter (Firestore thật, SDK tải lười)
    và fakeAdapter (trong bộ nhớ, bật bằng ?rbfake) để kiểm thử UI không cần mạng. Dữ liệu:
    rooms/{mã} {createdAt} · rooms/{mã}/cards/{khóa} {name, qty, by, ts} · rooms/{mã}/log/{id} {nick, name, delta, ts}
@@ -1922,6 +2081,15 @@ const fsAdapter = (() => {
       b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "", delta: total, ts: S.serverTimestamp() });   // 1 mục nhật ký "đã chép N thẻ"
       return b.commit();
     },
+    async editText(code, items, nick, count){                  // sửa bằng văn bản: increment(delta) từng thẻ (chia lô 15) + 1 mục nhật ký name:"*"
+      const { S, db } = await load(); let b = S.writeBatch(db), n = 0;
+      for (const it of items) {
+        b.set(S.doc(db, "rooms", code, "cards", it.key), { name: it.name, qty: S.increment(it.delta), by: nick, ts: S.serverTimestamp() }, { merge: true });
+        if (++n % 15 === 0) { await b.commit(); b = S.writeBatch(db); }
+      }
+      b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "*", delta: count, ts: S.serverTimestamp() });
+      return b.commit();
+    },
   };
   async function trim(code){                                   // best-effort: giữ tối đa ~30 mục nhật ký (thỉnh thoảng mới dọn)
     if (Math.random() > 0.15) return;
@@ -1943,6 +2111,7 @@ const fakeAdapter = (() => {
     const r = rooms[m.code]; if (!r) return;
     const bump = (key, name, d) => { const c = r.cards[key] || { name, qty: 0 }, q = c.qty + d; if (q < 0 || q > 9999) return; r.cards[key] = { name, qty: q }; };
     if (m.t === "card") { bump(m.key, m.name, m.delta); r.log.push({ nick: m.nick, name: m.name, delta: m.delta, ts: m.ts, n: ++seq }); }
+    if (m.t === "edit") { m.items.forEach(it => bump(it.key, it.name, it.delta)); r.log.push({ nick: m.nick, name: "*", delta: m.count, ts: m.ts, n: ++seq }); }
     if (m.t === "copy") { m.items.forEach(it => bump(it.key, it.name, it.qty)); r.log.push({ nick: m.nick, name: "", delta: m.total, ts: m.ts, n: ++seq }); }
   }
   const send = m => { apply(m); emit(); if (window.__rbFakeSend) window.__rbFakeSend(m); };
@@ -1963,6 +2132,7 @@ const fakeAdapter = (() => {
     },
     async change(code, key, name, delta, nick){ fail(); send({ t: "card", code, key, name, delta, nick, ts: Date.now() }); },
     async copyIn(code, items, nick, total){ fail(); send({ t: "copy", code, items, nick, total, ts: Date.now() }); },
+    async editText(code, items, nick, count){ fail(); send({ t: "edit", code, items, nick, count, ts: Date.now() }); },
   };
 })();
 const shAd = () => /[?&]rbfake\b/.test(location.search) ? fakeAdapter : fsAdapter;
@@ -2050,7 +2220,7 @@ function shAgo(ts){
 function paintShLog(){
   const el = $("shLog"); if (!el) return;
   el.innerHTML = `<h3>${t("sh.log")}</h3>` + (SH.log.length ? SH.log.slice(0, 5).map(e => {
-    const what = e.name ? `${e.delta > 0 ? "+" : "−"}${Math.abs(e.delta)} ${esc(e.name)}` : t("sh.logCopy", Math.abs(e.delta));
+    const what = e.name === "*" ? t("sh.logText", Math.abs(e.delta)) : e.name ? `${e.delta > 0 ? "+" : "−"}${Math.abs(e.delta)} ${esc(e.name)}` : t("sh.logCopy", Math.abs(e.delta));
     return `<div class="le"><b>${esc(e.nick)}</b> ${what} <small>· ${shAgo(e.ts)}</small></div>`; }).join("") : `<div class="le"><small>${t("sh.logEmpty")}</small></div>`);
 }
 function drawShared(){
@@ -2085,6 +2255,7 @@ $("shGo").onclick = () => shEnter(false);
 $("shCodeIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); shEnter(false); } };
 $("shNick").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("shCodeIn").focus(); } };
 $("shCodeBtn").onclick = shCopyCode;
+$("shEdit").onclick = () => bkeOpen(true);
 $("shLeave").onclick = shLeave;
 $("shExp").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.expEmpty")); return; } downloadText("riftbound-bulk-shared.txt", sharedText()); toast(t("sh.dl")); };
 $("shShare").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.shrEmpty")); return; } shareText("riftbound-bulk-shared.txt", sharedText()); };
