@@ -34,14 +34,14 @@ Bulk hiện chỉ sửa từng thẻ bằng −/+ và ✕, hoặc nhập/xuất 
 - Cloud không gọi được Firestore thật: kiểm bulk Chung bằng adapter giả `?rbfake` (hai trình duyệt).
 
 ## 6. Definition of Done
-- [ ] Riêng: nút "Sửa văn bản" mở khung chứa đúng văn bản xuất `.txt`; sửa một số lượng, thêm 2 thẻ mới, xóa 1 thẻ, thêm dòng sai tên → xem trước đúng ("Thêm 2 · Đổi 1 · Xóa 1", 1 dòng không nhận ra); Lưu → `rb_bulk` đúng (đối chiếu tay), dòng sai không lưu, thẻ bị bỏ khỏi văn bản bị xóa; xác nhận khi có xóa.
-- [ ] Hoàn tác (Riêng) khôi phục chính xác bản trước (so sánh `rb_bulk` trước/sau).
-- [ ] Cú pháp: `3 Brawl`, `3x Brawl`, `Brawl`, số 0, dòng `Bulk:`, dòng lặp cộng dồn, vượt trần bị cắt và báo; văn bản rỗng cần xác nhận riêng.
-- [ ] Chung (adapter giả, hai trình duyệt A/B cùng phòng): A sửa bằng văn bản → B thấy đổi ngay; khi B vừa thêm thẻ chung trước khi A bấm Lưu, thay đổi của B vẫn còn (không bị ghi đè); thẻ bị xóa về qty 0 và ẩn; nhật ký có mục "đã sửa bulk bằng văn bản (N thẻ)"; lỗi ghi báo rõ, không đóng khung; chưa vào phòng → không cho sửa (nút ẩn/báo).
-- [ ] Back/Hủy khi chưa sửa đóng ngay; đã sửa thì hỏi; lịch sử không kẹt lớp.
-- [ ] i18n vi + en (EN không lộ tiếng Việt ở khối mới); dọc/ngang/chia đôi dùng được, nút Lưu không bị bàn phím che (mô phỏng); không lỗi console.
-- [ ] Các tính năng bulk khác không đổi (−/+/✕, nhập/xuất .txt, quét thẻ thêm, tổng giá trị, deck kiểm bulk).
-- [ ] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
+- [x] Riêng: nút "Sửa văn bản" mở khung chứa đúng văn bản xuất `.txt`; sửa một số lượng, thêm 2 thẻ mới, xóa 1 thẻ, thêm dòng sai tên → xem trước đúng ("Thêm 2 · Đổi 1 · Xóa 1", 1 dòng không nhận ra); Lưu → `rb_bulk` đúng (đối chiếu tay), dòng sai không lưu, thẻ bị bỏ khỏi văn bản bị xóa; xác nhận khi có xóa.
+- [x] Hoàn tác (Riêng) khôi phục chính xác bản trước (so sánh `rb_bulk` trước/sau).
+- [x] Cú pháp: `3 Brawl`, `3x Brawl`, `Brawl`, số 0, dòng `Bulk:`, dòng lặp cộng dồn, vượt trần bị cắt và báo; văn bản rỗng cần xác nhận riêng.
+- [x] Chung (adapter giả, hai trình duyệt A/B cùng phòng): A sửa bằng văn bản → B thấy đổi ngay; khi B vừa thêm thẻ chung trước khi A bấm Lưu, thay đổi của B vẫn còn (không bị ghi đè); thẻ bị xóa về qty 0 và ẩn; nhật ký có mục "đã sửa bulk bằng văn bản (N thẻ)"; lỗi ghi báo rõ, không đóng khung; chưa vào phòng → không cho sửa (nút ẩn/báo).
+- [x] Back/Hủy khi chưa sửa đóng ngay; đã sửa thì hỏi; lịch sử không kẹt lớp.
+- [x] i18n vi + en (EN không lộ tiếng Việt ở khối mới); dọc/ngang/chia đôi dùng được, nút Lưu không bị bàn phím che (mô phỏng); không lỗi console.
+- [x] Các tính năng bulk khác không đổi (−/+/✕, nhập/xuất .txt, quét thẻ thêm, tổng giá trị, deck kiểm bulk).
+- [x] `git diff --stat` chỉ gồm `index.html` + brief; commit + push nhánh `claude/hopeful-mendel-w77kze`.
 
 ## 7. Rủi ro
 - Văn bản lớn (hàng trăm dòng) làm xem trước chậm → debounce + parse O(n) (BY_NAME có sẵn).

@@ -718,6 +718,7 @@ html[data-style=glass][data-theme=dark] .detail.cl .dbar button.pri{background:#
           <div class="stat" id="shStat"></div>
           <div class="note" id="shSum"></div>
           <div class="pc bkval" id="shVal" hidden></div>
+          <button id="shEdit" data-i18n="be.btn">Sửa văn bản</button>
           <div class="row2"><button id="shExp" data-i18n="dk.exp">Xuất .txt</button><button id="shShare" data-i18n="dk.shr" hidden>Chia sẻ</button></div>
           <button id="shCopyIn" data-i18n="sh.copyIn">Chép bulk riêng sang chung</button>
           <div class="group vlist" id="shList"></div>
@@ -893,11 +894,11 @@ vi: {
   "sh.tapCopy":"Chạm để sao chép mã","sh.copied":"Đã sao chép mã phòng","sh.as":"Biệt danh: {0}",
   "sh.leave":"Rời phòng","sh.leaveQ":"Rời phòng này? Dữ liệu phòng vẫn được giữ, bạn có thể vào lại bằng mã.","sh.live":"Thời gian thực · {0}",
   "sh.empty":"Bulk chung đang trống. Thêm thẻ bằng nút \"Vào bulk\" trong chi tiết thẻ (khi đang chọn Chung), hoặc chép bulk riêng sang.",
-  "sh.log":"Hoạt động gần đây","sh.logEmpty":"Chưa có hoạt động.","sh.logCopy":"đã chép {0} thẻ",
+  "sh.log":"Hoạt động gần đây","sh.logEmpty":"Chưa có hoạt động.","sh.logCopy":"đã chép {0} thẻ","sh.logText":"đã sửa bulk bằng văn bản ({0} thẻ)",
   "sh.now":"vừa xong","sh.min":"{0} phút trước","sh.hr":"{0} giờ trước","sh.day":"{0} ngày trước",
   "sh.copyIn":"Chép bulk riêng sang chung","sh.copyQ":"Cộng {0} thẻ khác nhau ({1} bản) từ bulk riêng vào bulk chung?","sh.copyEmpty":"Bulk riêng đang trống, chưa có gì để chép.","sh.copyDone":"Đã chép {0} thẻ sang bulk chung.",
   "sh.dl":"Đã tải file riftbound-bulk-shared.txt.","sh.inBulk":"Có trong bulk chung ×{0}","sh.notIn":"Chưa có trong bulk chung","t.addedShared":"Đã thêm vào bulk chung — hiện có ×{0}",
-  "be.btn":"Sửa văn bản","be.title":"Sửa bulk bằng văn bản","be.titleShr":"Sửa bulk chung bằng văn bản","be.cancel":"Hủy","be.save":"Lưu","be.area":"Nội dung bulk",
+  "be.btn":"Sửa văn bản","be.title":"Sửa bulk bằng văn bản","be.titleShr":"Sửa bulk chung","be.cancel":"Hủy","be.save":"Lưu","be.area":"Nội dung bulk",
   "be.hint":"Mỗi dòng: số lượng rồi tên thẻ (vd. 3 Brawl). Thẻ bỏ khỏi danh sách hoặc số 0 sẽ bị xóa.",
   "be.nochange":"Chưa có thay đổi.","be.sum":"Thêm {0} · Đổi {1} · Xóa {2}","be.total":"Bản mới: {0} thẻ khác nhau · {1} bản",
   "be.unkHead":"{0} dòng không nhận ra (sẽ không được lưu):","be.unkLine":"Dòng {0}: {1}","be.cut":"{0} thẻ vượt trần {1}, đã cắt về {1}.",
@@ -985,16 +986,16 @@ en: {
   "sh.tapCopy":"Tap to copy the code","sh.copied":"Room code copied","sh.as":"Nickname: {0}",
   "sh.leave":"Leave room","sh.leaveQ":"Leave this room? Its data is kept; you can rejoin with the code.","sh.live":"Live · {0}",
   "sh.empty":"The shared bulk is empty. Add cards with the \"Add to bulk\" button in the card detail (while Shared is selected), or copy your private bulk over.",
-  "sh.log":"Recent activity","sh.logEmpty":"No activity yet.","sh.logCopy":"copied {0} cards",
+  "sh.log":"Recent activity","sh.logEmpty":"No activity yet.","sh.logCopy":"copied {0} cards","sh.logText":"edited bulk as text ({0} cards)",
   "sh.now":"just now","sh.min":"{0} min ago","sh.hr":"{0} h ago","sh.day":"{0} d ago",
   "sh.copyIn":"Copy private bulk to shared","sh.copyQ":"Add {0} different cards ({1} copies) from your private bulk to the shared bulk?","sh.copyEmpty":"Your private bulk is empty, nothing to copy.","sh.copyDone":"Copied {0} cards to the shared bulk.",
   "sh.dl":"Downloaded riftbound-bulk-shared.txt.","sh.inBulk":"In shared bulk ×{0}","sh.notIn":"Not in shared bulk","t.addedShared":"Added to shared bulk — now ×{0}",
-  "be.btn":"Edit as text","be.title":"Edit bulk as text","be.titleShr":"Edit shared bulk as text","be.cancel":"Cancel","be.save":"Save","be.area":"Bulk contents",
+  "be.btn":"Edit as text","be.title":"Edit bulk as text","be.titleShr":"Edit shared bulk","be.cancel":"Cancel","be.save":"Save","be.area":"Bulk contents",
   "be.hint":"One card per line: quantity then name (e.g. 3 Brawl). Cards left out of the list, or with quantity 0, are removed.",
   "be.nochange":"No changes yet.","be.sum":"Add {0} · Change {1} · Remove {2}","be.total":"New bulk: {0} different cards · {1} copies",
-  "be.unkHead":"{0} lines not recognized (will not be saved):","be.unkLine":"Line {0}: {1}","be.cut":"{0} cards over the {1} limit were capped at {1}.",
+  "be.unkHead":"Not recognized, will not be saved ({0}):","be.unkLine":"Line {0}: {1}","be.cut":"Over the {1} limit, capped at {1} (cards: {0}).",
   "be.invalid":"No valid lines. To delete the whole bulk, clear all the text.","be.emptyHint":"The text is empty: Save will delete the whole bulk.",
-  "be.confDel":"Saving will remove {0} cards: {1}.","be.confMore":"and {0} more","be.confAll":"The text is empty: Save will DELETE ALL {0} cards in the bulk.",
+  "be.confDel":"Saving will remove {0} card(s): {1}.","be.confMore":"and {0} more","be.confAll":"The text is empty: Save will DELETE ALL {0} card(s) in the bulk.",
   "be.confShr":"This changes the room's shared bulk for everyone and CANNOT be undone.","be.confGo":"Continue?",
   "be.saved":"Bulk saved (+{0} ~{1} −{2})","be.undo":"Undo","be.undone":"Bulk restored.","be.discard":"Discard unsaved changes?",
   "be.savedShr":"Shared bulk saved (+{0} ~{1} −{2})","be.noRoom":"Join a shared bulk room before editing.","be.noop":"Nothing to write (the shared bulk already matches).",
@@ -2003,13 +2004,13 @@ $("bkeSave").onclick = async () => {
     if (d) deltas.push({ key: k, name: shName(k), delta: d });
   });
   if (!deltas.length) { bkeClose(); toast(t("be.noop")); return; }
-  if (!navigator.onLine) { bkeErr(`${shErrText({ code: "unavailable" })} ${t("be.retry")}`); return; }
+  if (!navigator.onLine) { bkeErr(`${shErrText({ code: "unavailable" })}<br>${t("be.retry")}`); return; }
   BKE.busy = true; $("bkeSave").disabled = true; $("bkeSave").textContent = t("be.saving");
   try {
     await withTimeout(shAd().editText(SH.code, deltas, SH.nick, deltas.length), 15000);
     BKE.busy = false; bkeClose(); toast(t("be.savedShr", p.add.length, p.chg.length, p.del.length));
   } catch (e) {
-    bkeErr(e && e.code === "unavailable" && navigator.onLine ? t("be.timeout") : `${shErrText(e)} ${t("be.retry")}`);
+    bkeErr(e && e.code === "unavailable" && navigator.onLine ? t("be.timeout") : `${shErrText(e)}<br>${t("be.retry")}`);
   } finally { BKE.busy = false; $("bkeSave").textContent = t("be.save"); bkePaint(); }
 };
 $("bkEdit").onclick = () => bkeOpen(false);
@@ -2080,6 +2081,15 @@ const fsAdapter = (() => {
       b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "", delta: total, ts: S.serverTimestamp() });   // 1 mục nhật ký "đã chép N thẻ"
       return b.commit();
     },
+    async editText(code, items, nick, count){                  // sửa bằng văn bản: increment(delta) từng thẻ (chia lô 15) + 1 mục nhật ký name:"*"
+      const { S, db } = await load(); let b = S.writeBatch(db), n = 0;
+      for (const it of items) {
+        b.set(S.doc(db, "rooms", code, "cards", it.key), { name: it.name, qty: S.increment(it.delta), by: nick, ts: S.serverTimestamp() }, { merge: true });
+        if (++n % 15 === 0) { await b.commit(); b = S.writeBatch(db); }
+      }
+      b.set(S.doc(S.collection(db, "rooms", code, "log")), { nick, name: "*", delta: count, ts: S.serverTimestamp() });
+      return b.commit();
+    },
   };
   async function trim(code){                                   // best-effort: giữ tối đa ~30 mục nhật ký (thỉnh thoảng mới dọn)
     if (Math.random() > 0.15) return;
@@ -2101,6 +2111,7 @@ const fakeAdapter = (() => {
     const r = rooms[m.code]; if (!r) return;
     const bump = (key, name, d) => { const c = r.cards[key] || { name, qty: 0 }, q = c.qty + d; if (q < 0 || q > 9999) return; r.cards[key] = { name, qty: q }; };
     if (m.t === "card") { bump(m.key, m.name, m.delta); r.log.push({ nick: m.nick, name: m.name, delta: m.delta, ts: m.ts, n: ++seq }); }
+    if (m.t === "edit") { m.items.forEach(it => bump(it.key, it.name, it.delta)); r.log.push({ nick: m.nick, name: "*", delta: m.count, ts: m.ts, n: ++seq }); }
     if (m.t === "copy") { m.items.forEach(it => bump(it.key, it.name, it.qty)); r.log.push({ nick: m.nick, name: "", delta: m.total, ts: m.ts, n: ++seq }); }
   }
   const send = m => { apply(m); emit(); if (window.__rbFakeSend) window.__rbFakeSend(m); };
@@ -2121,6 +2132,7 @@ const fakeAdapter = (() => {
     },
     async change(code, key, name, delta, nick){ fail(); send({ t: "card", code, key, name, delta, nick, ts: Date.now() }); },
     async copyIn(code, items, nick, total){ fail(); send({ t: "copy", code, items, nick, total, ts: Date.now() }); },
+    async editText(code, items, nick, count){ fail(); send({ t: "edit", code, items, nick, count, ts: Date.now() }); },
   };
 })();
 const shAd = () => /[?&]rbfake\b/.test(location.search) ? fakeAdapter : fsAdapter;
@@ -2208,7 +2220,7 @@ function shAgo(ts){
 function paintShLog(){
   const el = $("shLog"); if (!el) return;
   el.innerHTML = `<h3>${t("sh.log")}</h3>` + (SH.log.length ? SH.log.slice(0, 5).map(e => {
-    const what = e.name ? `${e.delta > 0 ? "+" : "−"}${Math.abs(e.delta)} ${esc(e.name)}` : t("sh.logCopy", Math.abs(e.delta));
+    const what = e.name === "*" ? t("sh.logText", Math.abs(e.delta)) : e.name ? `${e.delta > 0 ? "+" : "−"}${Math.abs(e.delta)} ${esc(e.name)}` : t("sh.logCopy", Math.abs(e.delta));
     return `<div class="le"><b>${esc(e.nick)}</b> ${what} <small>· ${shAgo(e.ts)}</small></div>`; }).join("") : `<div class="le"><small>${t("sh.logEmpty")}</small></div>`);
 }
 function drawShared(){
@@ -2243,6 +2255,7 @@ $("shGo").onclick = () => shEnter(false);
 $("shCodeIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); shEnter(false); } };
 $("shNick").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("shCodeIn").focus(); } };
 $("shCodeBtn").onclick = shCopyCode;
+$("shEdit").onclick = () => bkeOpen(true);
 $("shLeave").onclick = shLeave;
 $("shExp").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.expEmpty")); return; } downloadText("riftbound-bulk-shared.txt", sharedText()); toast(t("sh.dl")); };
 $("shShare").onclick = () => { if (!SH.code || !Object.keys(SH.cards).some(k => SH.cards[k].qty > 0)) { toast(t("bk.shrEmpty")); return; } shareText("riftbound-bulk-shared.txt", sharedText()); };
